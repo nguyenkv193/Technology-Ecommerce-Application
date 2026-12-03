@@ -35,7 +35,7 @@
         <div v-if="items && items.length > 5" class="flex items-center gap-1.5">
           <button
             @click="scrollPrev"
-            class="w-8 h-8 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 flex items-center justify-center text-zinc-700 hover:text-zinc-950 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+            class="w-8 h-8 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 flex items-center justify-center text-zinc-700 hover:text-zinc-950 shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
             title="Lùi lại"
             aria-label="Sản phẩm trước"
           >
@@ -43,7 +43,7 @@
           </button>
           <button
             @click="scrollNext"
-            class="w-8 h-8 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 flex items-center justify-center text-zinc-700 hover:text-zinc-950 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+            class="w-8 h-8 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 flex items-center justify-center text-zinc-700 hover:text-zinc-950 shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
             title="Tiếp theo"
             aria-label="Sản phẩm tiếp theo"
           >
@@ -58,7 +58,7 @@
       <div
         v-for="i in 5"
         :key="i"
-        class="w-[calc((100%-16px)/2)] sm:w-[calc((100%-32px)/3)] md:w-[calc((100%-48px)/4)] lg:w-[calc((100%-64px)/5)] shrink-0 bg-white border border-zinc-200/80 rounded-xl p-4 animate-pulse space-y-3"
+        class="w-[calc((100%-16px)/2)] sm:w-[calc((100%-32px)/3)] md:w-[calc((100%-48px)/4)] lg:w-[calc((100%-64px)/5)] shrink-0 bg-white border border-zinc-200/80 rounded-xl p-4  motion-reduce:animate-none space-y-3"
       >
         <div class="bg-zinc-100 rounded-lg aspect-square"></div>
         <div class="h-3.5 bg-zinc-100 rounded w-3/4"></div>
@@ -89,7 +89,7 @@
       <button
         v-if="items.length > 5"
         @click="scrollPrev"
-        class="absolute -left-3.5 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-zinc-800 border border-zinc-200/90 shadow-md hidden sm:flex items-center justify-center opacity-0 group-hover/shelf:opacity-100 transition-all duration-200 active:scale-90 cursor-pointer"
+        class="absolute -left-3.5 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-zinc-800 border border-zinc-200/90 shadow-md hidden sm:flex items-center justify-center opacity-0 group-hover/shelf:opacity-100 transition-colors duration-200 active:scale-90 cursor-pointer"
         aria-label="Sản phẩm trước"
       >
         <ChevronLeft class="w-5 h-5" />
@@ -99,7 +99,7 @@
       <button
         v-if="items.length > 5"
         @click="scrollNext"
-        class="absolute -right-3.5 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-zinc-800 border border-zinc-200/90 shadow-md hidden sm:flex items-center justify-center opacity-0 group-hover/shelf:opacity-100 transition-all duration-200 active:scale-90 cursor-pointer"
+        class="absolute -right-3.5 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-zinc-800 border border-zinc-200/90 shadow-md hidden sm:flex items-center justify-center opacity-0 group-hover/shelf:opacity-100 transition-colors duration-200 active:scale-90 cursor-pointer"
         aria-label="Sản phẩm tiếp theo"
       >
         <ChevronRight class="w-5 h-5" />
@@ -131,7 +131,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import ProductCard from './ProductCard.vue'
-import { PackagePlus, Sparkles, Flame, Zap, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { PackagePlus, Flame, Zap, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import type { Product } from '@/types'
 
 defineEmits<{ retry: [] }>()
@@ -159,9 +159,9 @@ const badgeTheme = computed(() => {
   const text = (props.badge || '').toLowerCase().trim()
   if (text.includes('dành cho bạn') || text.includes('ai') || text.includes('gợi ý')) {
     return {
-      icon: Sparkles,
-      iconClass: 'w-3.5 h-3.5 text-violet-600',
-      badgeClass: 'bg-violet-50 text-violet-700 border-violet-200/80 hover:bg-violet-100/60'
+      icon: TrendingUp,
+      iconClass: 'w-3.5 h-3.5 text-zinc-700',
+      badgeClass: 'bg-zinc-100 text-zinc-800 border-zinc-200/80 hover:bg-zinc-200/60'
     }
   }
   if (text.includes('nổi bật') || text.includes('bán chạy') || text.includes('hot')) {
@@ -274,6 +274,6 @@ onUnmounted(() => {
 }
 
 .collection-kicker {
-  @apply inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-emerald-800;
+  @apply inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold uppercase text-emerald-800;
 }
 </style>

@@ -9,7 +9,7 @@
     <button
       type="button"
       @click="toggleMenu"
-      class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer select-none"
+      class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer select-none"
       :class="isOpen 
         ? 'bg-zinc-900 text-white shadow-sm' 
         : 'bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/70'"
@@ -59,7 +59,7 @@
             <div class="space-y-3">
               <!-- Category Header -->
               <div class="space-y-1">
-                <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                <div class="px-2 py-1 text-[10px] font-bold uppercase text-zinc-400">
                   Danh mục sản phẩm
                 </div>
 
@@ -69,7 +69,7 @@
                     :key="cat.id"
                     @mouseenter="activeCatId = cat.id"
                     @click="activeCatId = cat.id"
-                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-all text-left cursor-pointer"
+                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors text-left cursor-pointer"
                     :class="activeCatId === cat.id 
                       ? 'bg-white text-zinc-950 font-bold shadow-xs border border-zinc-200/80' 
                       : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50 border border-transparent'"
@@ -98,7 +98,7 @@
 
               <!-- Chuyên trang thương hiệu (Brand Portals with Official Logos) -->
               <div class="pt-2 border-t border-zinc-200/70 space-y-1.5">
-                <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
+                <div class="px-2 text-[10px] font-bold uppercase text-zinc-400 flex items-center justify-between">
                   <span>Chuyên trang thương hiệu</span>
                 </div>
 
@@ -158,13 +158,13 @@
                     :key="brand.id"
                     :to="`/products?categoryId=${currentCat.id}&brandId=${brand.id}`"
                     @click="closeMenu"
-                    class="h-8 w-[72px] sm:w-[78px] rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-300 shadow-2xs hover:shadow-xs flex items-center justify-center px-2 py-1 transition-all cursor-pointer group shrink-0"
+                    class="h-8 w-[72px] sm:w-[78px] rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-300 shadow-2xs hover:shadow-xs flex items-center justify-center px-2 py-1 transition-colors cursor-pointer group shrink-0"
                     :title="brand.name"
                   >
                     <img 
                       :src="`${brand.logoUrl}?v=3`" 
                       :alt="brand.name" 
-                      class="max-h-[14px] max-w-[46px] w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                      class="max-h-[14px] max-w-[46px] w-auto h-auto object-contain transition-transform duration-200"
                       loading="lazy"
                     />
                   </router-link>
@@ -173,7 +173,7 @@
 
               <!-- Feature Highlights with Visual Thumbnail Cards (FPT Shop Style) -->
               <div>
-                <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2.5">
+                <div class="text-[10px] font-bold text-zinc-400 uppercase mb-2.5">
                   Phân loại đặc sắc
                 </div>
                 <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -182,9 +182,9 @@
                     :key="hIdx"
                     :to="`/products?categoryId=${currentCat.id}&keyword=${encodeURIComponent(hl.keyword)}`"
                     @click="closeMenu"
-                    class="flex flex-col items-center text-center p-2 rounded-xl bg-zinc-50/80 hover:bg-zinc-100/90 border border-zinc-200/60 hover:border-zinc-300 transition-all group cursor-pointer"
+                    class="flex flex-col items-center text-center p-2 rounded-xl bg-zinc-50/80 hover:bg-zinc-100/90 border border-zinc-200/60 hover:border-zinc-300 transition-colors group cursor-pointer"
                   >
-                    <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center mb-1.5 shadow-2xs border border-zinc-100 group-hover:scale-105 transition-transform">
+                    <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center mb-1.5 shadow-2xs border border-zinc-100 transition-transform">
                       <span class="w-5 h-5 flex items-center justify-center text-zinc-700" v-html="hl.icon"></span>
                     </div>
                     <span class="text-[11px] font-semibold text-zinc-700 group-hover:text-zinc-950 leading-tight">
@@ -229,7 +229,7 @@
           <div class="lg:col-span-3 xl:col-span-3 bg-zinc-50/60 border-t lg:border-t-0 lg:border-l border-zinc-200/80 p-4 flex flex-col justify-between">
             <!-- Services / Perks List -->
             <div class="space-y-3">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 px-1">
+              <div class="text-[11px] font-bold uppercase text-zinc-400 px-1">
                 Dịch vụ & Tiện ích
               </div>
 
@@ -260,7 +260,7 @@
                   <img
                     :src="currentCat.promoBanner.image"
                     :alt="currentCat.promoBanner.title"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-90"
+                    class="w-full h-full object-cover transition-transform duration-500 opacity-80 group-hover:opacity-90"
                     loading="lazy"
                   />
                   <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>

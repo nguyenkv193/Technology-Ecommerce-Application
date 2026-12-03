@@ -14,17 +14,17 @@
             </div>
             <div>
               <div class="font-bold text-white text-xs sm:text-sm flex items-center gap-2">
-                Hệ thống hơn 120 cửa hàng TechStore trên toàn quốc
+                Hệ thống cửa hàng TechStore chính hãng
                 <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-500/20 text-red-300 border border-red-500/30">Miễn phí giữ hàng</span>
               </div>
-              <p class="text-[11px] text-zinc-400">Tìm siêu thị gần nhất để trải nghiệm và mua sắm trực tiếp</p>
+              <p class="text-[11px] text-zinc-400">Trải nghiệm và mua sắm thiết bị công nghệ chính hãng</p>
             </div>
           </div>
 
           <!-- Hotlines Quick Access -->
           <div class="flex flex-wrap items-center gap-3 sm:gap-6 text-[11px]">
             <a href="tel:19008888" class="flex items-center gap-2 group hover:text-red-400 transition-colors">
-              <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 group-hover:scale-105 transition-transform">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 transition-transform">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
               </span>
               <div>
@@ -36,7 +36,7 @@
             <div class="h-6 w-px bg-zinc-800 hidden sm:block"></div>
 
             <a href="tel:19008888" class="flex items-center gap-2 group hover:text-red-400 transition-colors">
-              <span class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/20 group-hover:scale-105 transition-transform">
+              <span class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/20 transition-transform">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
               </span>
               <div>
@@ -48,7 +48,7 @@
             <div class="h-6 w-px bg-zinc-800 hidden sm:block"></div>
 
             <a href="tel:18008889" class="flex items-center gap-2 group hover:text-red-400 transition-colors">
-              <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20 group-hover:scale-105 transition-transform">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20 transition-transform">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
               </span>
               <div>
@@ -75,7 +75,7 @@
           </p>
 
           <div class="pt-1 space-y-2 text-xs">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-200">Tổng đài hỗ trợ (8:00 - 21:30)</div>
+            <div class="text-[11px] font-semibold uppercase text-zinc-200">Tổng đài hỗ trợ (8:00 - 21:30)</div>
             <div class="space-y-1.5 text-[11px]">
               <div class="flex items-center justify-between py-1 border-b border-zinc-800/80">
                 <span class="text-zinc-400">Mua hàng:</span>
@@ -114,39 +114,32 @@
 
         <!-- Column 2: Về TechStore -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-200 mb-3.5">Về TechStore</h4>
+          <h4 class="text-xs font-bold uppercase text-zinc-200 mb-3.5">Điều hướng nhanh</h4>
           <ul class="space-y-2 text-xs">
-            <li><router-link to="/about" class="hover:text-white transition-colors">Giới thiệu về công ty</router-link></li>
-            <li><a href="#" class="hover:text-white transition-colors">Hệ thống 120 cửa hàng</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Quy chế hoạt động sàn TMĐT</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Tuyển dụng nhân tài mới</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Tin tức công nghệ & Khuyến mãi</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Dự án Khách hàng Doanh nghiệp (B2B)</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Tra cứu hóa đơn điện tử</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Tra cứu thông tin bảo hành</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Câu hỏi thường gặp (FAQ)</a></li>
+            <li><router-link to="/products" class="hover:text-white transition-colors">Tất cả sản phẩm</router-link></li>
+            <li><router-link to="/cart" class="hover:text-white transition-colors">Giỏ hàng & Thanh toán</router-link></li>
+            <li><router-link to="/orders" class="hover:text-white transition-colors">Tra cứu đơn hàng</router-link></li>
+            <li><router-link to="/wishlist" class="hover:text-white transition-colors">Danh sách yêu thích</router-link></li>
+            <li><router-link to="/profile" class="hover:text-white transition-colors">Tài khoản & Sổ địa chỉ</router-link></li>
           </ul>
         </div>
 
         <!-- Column 3: Chính sách & Dịch vụ -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-200 mb-3.5">Chính sách & Hỗ trợ</h4>
-          <ul class="space-y-2 text-xs">
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách bảo hành chính hãng</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách đổi trả 1-đổi-1 trong 30 ngày</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách giao hàng hỏa tốc trong 2 giờ</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Hướng dẫn mua hàng & Thanh toán online</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách trả góp 0% lãi suất</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách kiểm hàng & Khui hộp</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách bảo vệ dữ liệu cá nhân</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Hỗ trợ kỹ thuật chuyên sâu</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Quy trình giải quyết phản ánh, khiếu nại</a></li>
+          <h4 class="text-xs font-bold uppercase text-zinc-200 mb-3.5">Chính sách & Cam kết</h4>
+          <ul class="space-y-2 text-xs text-zinc-400">
+            <li>Bảo hành chính hãng toàn quốc</li>
+            <li>Đổi trả 1-đổi-1 trong 30 ngày</li>
+            <li>Giao hàng hỏa tốc nội thành 2 giờ</li>
+            <li>Hỗ trợ trả góp 0% lãi suất</li>
+            <li>Kiểm hàng trước khi thanh toán</li>
+            <li>Bảo mật thông tin khách hàng</li>
           </ul>
         </div>
 
         <!-- Column 4: Danh mục thiết bị -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-200 mb-3.5">Danh mục thiết bị</h4>
+          <h4 class="text-xs font-bold uppercase text-zinc-200 mb-3.5">Danh mục thiết bị</h4>
           <ul class="space-y-2 text-xs">
             <li>
               <router-link to="/products?categoryId=2" class="hover:text-white transition-colors flex items-center justify-between group">
@@ -191,7 +184,7 @@
         <div class="space-y-4">
           <!-- Hỗ trợ thanh toán -->
           <div>
-            <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-200 mb-2.5">Hỗ trợ thanh toán</h4>
+            <h4 class="text-xs font-bold uppercase text-zinc-200 mb-2.5">Hỗ trợ thanh toán</h4>
             <div class="grid grid-cols-4 gap-1.5">
               <!-- Visa -->
               <div class="h-7 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center p-1" title="Visa">
@@ -229,7 +222,7 @@
 
           <!-- Chứng nhận uy tín -->
           <div>
-            <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-200 mb-2.5">Chứng nhận uy tín</h4>
+            <h4 class="text-xs font-bold uppercase text-zinc-200 mb-2.5">Chứng nhận uy tín</h4>
             <div class="flex flex-wrap items-center gap-2">
               <!-- Bộ Công Thương Seal Badge -->
               <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-blue-950/60 border border-blue-800/60 text-[10px] font-bold text-blue-300 shadow-2xs">
@@ -248,7 +241,7 @@
 
           <!-- Tải ứng dụng TechStore -->
           <div class="pt-1">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-200 mb-2">Tải ứng dụng TechStore</h4>
+            <h4 class="text-xs font-bold uppercase text-zinc-200 mb-2">Tải ứng dụng TechStore</h4>
             <div class="flex items-center gap-2.5">
               <!-- Mini QR mockup -->
               <div class="w-14 h-14 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-2xs">

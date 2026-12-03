@@ -5,7 +5,7 @@
       :data-testid="triggerTestId"
       :disabled="disabled"
       @click="toggleMenu"
-      class="bg-white hover:bg-zinc-50 border border-zinc-200 rounded-lg text-zinc-800 shadow-xs flex items-center justify-between gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:bg-zinc-50 disabled:cursor-not-allowed"
+      class="bg-white hover:bg-zinc-50 border border-zinc-200 rounded-lg text-zinc-800 shadow-xs flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:bg-zinc-50 disabled:cursor-not-allowed"
       :class="[
         block ? 'w-full' : '',
         size === 'sm' ? 'h-7 px-2.5 text-[11px]' : 'h-9 px-3 text-xs font-medium'

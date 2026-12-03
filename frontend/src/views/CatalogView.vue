@@ -35,7 +35,7 @@
       <!-- Filter Sidebar -->
       <aside class="bg-white border border-zinc-200/80 rounded-2xl p-5 space-y-5 lg:sticky lg:top-24 shadow-xs">
         <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
-          <h3 class="font-semibold text-zinc-900 text-xs uppercase tracking-wider">Bộ Lọc Tìm Kiếm</h3>
+          <h3 class="font-semibold text-zinc-900 text-xs uppercase">Bộ Lọc Tìm Kiếm</h3>
           <button @click="resetFilters" class="text-xs text-zinc-500 hover:text-zinc-900 transition">Đặt lại</button>
         </div>
 
@@ -47,6 +47,7 @@
             @input="handleKeywordInput"
             @keyup.enter="fetchProducts"
             type="text" 
+            aria-label="Từ khóa tìm kiếm"
             placeholder="Ví dụ: M3, OLED, 16GB..." 
             class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
           />
@@ -117,7 +118,7 @@
       <!-- Products Grid & Pagination -->
       <main class="lg:col-span-3 space-y-8">
         <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-4 animate-pulse space-y-3">
+          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-4  motion-reduce:animate-none space-y-3">
             <div class="bg-zinc-100 rounded-xl aspect-square"></div>
             <div class="h-3.5 bg-zinc-100 rounded w-3/4"></div>
             <div class="h-3 bg-zinc-100 rounded w-1/2"></div>

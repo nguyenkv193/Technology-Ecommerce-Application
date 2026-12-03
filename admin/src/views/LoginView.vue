@@ -29,33 +29,35 @@
       <!-- Form -->
       <form @submit.prevent="handleLogin" class="space-y-4">
         <div>
-          <label class="block text-[11px] font-mono font-medium text-zinc-600 mb-1.5">EMAIL</label>
+          <label for="admin-login-email" class="block text-[11px] font-mono font-medium text-zinc-600 mb-1.5">EMAIL</label>
           <div class="relative">
             <Mail class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
+              id="admin-login-email"
               v-model="email"
               type="email"
               required
               autocomplete="email"
               placeholder="admin@techstore.vn"
-              class="w-full bg-white border border-zinc-200 rounded-lg pl-9 pr-3.5 py-2 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-all text-xs font-mono"
+              class="w-full bg-white border border-zinc-200 rounded-lg pl-9 pr-3.5 py-2 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors text-xs font-mono"
             />
           </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-[11px] font-mono font-medium text-zinc-600">MẬT KHẨU</label>
+            <label for="admin-login-password" class="block text-[11px] font-mono font-medium text-zinc-600">MẬT KHẨU</label>
           </div>
           <div class="relative">
             <Lock class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
+              id="admin-login-password"
               v-model="password"
               :type="showPassword ? 'text' : 'password'"
               required
               autocomplete="current-password"
               placeholder="••••••••"
-              class="w-full bg-white border border-zinc-200 rounded-lg pl-9 pr-9 py-2 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-all text-xs font-mono"
+              class="w-full bg-white border border-zinc-200 rounded-lg pl-9 pr-9 py-2 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors text-xs font-mono"
             />
             <button
               type="button"
@@ -71,9 +73,9 @@
         <button
           type="submit"
           :disabled="isLoading"
-          class="w-full py-2.5 px-4 bg-zinc-900 hover:bg-zinc-800 active:bg-zinc-950 text-white font-medium rounded-lg text-xs transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-mono mt-2"
+          class="w-full py-2.5 px-4 bg-zinc-900 hover:bg-zinc-800 active:bg-zinc-950 text-white font-medium rounded-lg text-xs transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-mono mt-2"
         >
-          <Loader2 v-if="isLoading" class="w-3.5 h-3.5 animate-spin" />
+          <Loader2 v-if="isLoading" class="w-3.5 h-3.5  motion-reduce:animate-none" />
           <span>{{ isLoading ? 'Đang xác thực...' : 'Đăng nhập' }}</span>
         </button>
       </form>

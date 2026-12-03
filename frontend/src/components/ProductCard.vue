@@ -1,5 +1,5 @@
 <template>
-  <div class="group relative bg-white border border-zinc-200/80 hover:border-zinc-300 rounded-xl p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between">
+  <div class="group relative bg-white border border-zinc-200/80 hover:border-zinc-300 rounded-xl p-4 transition-colors duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between">
     <div>
       <!-- Product Image Canvas -->
       <div
@@ -50,7 +50,7 @@
 
         <!-- Brand Badge -->
         <div v-if="brandDisplayName" class="absolute bottom-2.5 left-2.5">
-          <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
+          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
             {{ brandDisplayName }}
           </span>
         </div>
@@ -74,7 +74,7 @@
           type="button"
           @click.stop.prevent="selectVariant(variant)"
           :title="variant.name"
-          class="px-2 py-0.5 rounded-md text-[11px] font-medium border transition-all duration-200 cursor-pointer select-none"
+          class="px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors duration-200 cursor-pointer select-none"
           :class="activeVariant?.id === variant.id 
             ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs ring-1 ring-zinc-900' 
             : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-600 border-zinc-200/80 hover:border-zinc-300'"
@@ -105,7 +105,7 @@
 
       <router-link 
         :to="`/products/${product.id}`"
-        class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white transition-all active:scale-95 shadow-xs shrink-0"
+        class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white transition-colors active:scale-95 shadow-xs shrink-0"
       >
         Chi tiết
       </router-link>

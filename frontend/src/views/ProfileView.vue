@@ -73,8 +73,8 @@
           <form v-if="showAddressForm" data-testid="address-form" @submit.prevent="handleSaveAddress" class="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
             <h3 class="text-sm font-semibold text-zinc-900">{{ editingId ? 'Chỉnh sửa địa chỉ' : 'Thêm địa chỉ mới' }}</h3>
             <div class="grid sm:grid-cols-2 gap-4">
-              <input v-model="addressForm.recipientName" placeholder="Tên người nhận" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
-              <input v-model="addressForm.phone" placeholder="Số điện thoại" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
+              <input v-model="addressForm.recipientName" aria-label="Tên người nhận" placeholder="Tên người nhận" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
+              <input v-model="addressForm.phone" aria-label="Số điện thoại" placeholder="Số điện thoại" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
             </div>
             <p v-if="editingId" class="text-[11px] text-zinc-400">Vui lòng chọn lại Tỉnh / Quận / Phường khi chỉnh sửa. Hiện tại: {{ editingFullAddress }}</p>
             <div class="grid sm:grid-cols-3 gap-4">
@@ -82,7 +82,7 @@
               <CustomSearchSelect v-model="selectedDistrictCode" :options="districts" :disabled="!selectedProvinceCode" :loading="loadingDivisions.districts" placeholder="-- Quận / Huyện --" @change="handleDistrictChange" />
               <CustomSearchSelect v-model="selectedWardCode" :options="wards" :disabled="!selectedDistrictCode" :loading="loadingDivisions.wards" placeholder="-- Phường / Xã --" />
             </div>
-            <input v-model="addressForm.addressDetail" placeholder="Số nhà, tên đường" class="w-full rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
+            <input v-model="addressForm.addressDetail" aria-label="Số nhà, tên đường" placeholder="Số nhà, tên đường" class="w-full rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
             <label class="flex items-center gap-2 text-xs text-zinc-600 cursor-pointer">
               <input type="checkbox" v-model="addressForm.isDefault" /> Đặt làm địa chỉ mặc định
             </label>
@@ -95,7 +95,7 @@
             </div>
           </form>
 
-          <div v-if="loadingAddresses" class="text-center py-10 text-zinc-400 text-xs animate-pulse">Đang tải địa chỉ...</div>
+          <div v-if="loadingAddresses" class="text-center py-10 text-zinc-400 text-xs  motion-reduce:animate-none">Đang tải địa chỉ...</div>
           <div v-else-if="addresses.length === 0 && !showAddressForm" class="text-center py-10 bg-white rounded-2xl border border-zinc-200/80 text-xs text-zinc-500">
             Bạn chưa có địa chỉ nào.
           </div>
@@ -145,6 +145,42 @@
         </form>
         </div>
       </section>
+    </div>
+
+    <div
+      v-if="pendingDeleteAddress"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Xác nhận xóa địa chỉ"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      @click.self="pendingDeleteAddress = null"
+    >
+      <div class="w-full max-w-sm rounded-2xl bg-white border border-zinc-200 p-5 shadow-xl space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-semibold text-zinc-900">Xóa địa chỉ nhận hàng</h3>
+          <p class="text-xs text-zinc-500 leading-relaxed">
+            Bạn có chắc chắn muốn xóa địa chỉ của <span class="font-medium text-zinc-800">{{ pendingDeleteAddress.recipientName }}</span>?
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button
+            type="button"
+            @click="pendingDeleteAddress = null"
+            class="px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 transition cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            type="button"
+            data-testid="confirm-delete-address"
+            :disabled="deletingAddress"
+            @click="confirmDeleteAddress"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 transition cursor-pointer"
+          >
+            {{ deletingAddress ? 'Đang xóa...' : 'Xóa địa chỉ' }}
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -411,14 +447,25 @@ const handleSetDefault = async (addr: UserAddress) => {
   }
 }
 
-const handleDelete = async (addr: UserAddress) => {
-  if (!window.confirm(`Xóa địa chỉ của ${addr.recipientName}?`)) return
+const pendingDeleteAddress = ref<UserAddress | null>(null)
+const deletingAddress = ref(false)
+
+const handleDelete = (addr: UserAddress) => {
+  pendingDeleteAddress.value = addr
+}
+
+const confirmDeleteAddress = async () => {
+  if (!pendingDeleteAddress.value) return
+  deletingAddress.value = true
   try {
-    await authApi.deleteAddress(addr.id)
+    await authApi.deleteAddress(pendingDeleteAddress.value.id)
+    pendingDeleteAddress.value = null
     toast.success('Đã xóa địa chỉ')
     await loadAddresses()
   } catch (e: any) {
     toast.error(e?.message || 'Không thể xóa địa chỉ')
+  } finally {
+    deletingAddress.value = false
   }
 }
 

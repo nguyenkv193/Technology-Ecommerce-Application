@@ -1,16 +1,21 @@
 <template>
   <div
     v-if="order"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Thanh toán VietQR"
+    tabindex="-1"
     data-testid="vietqr-modal"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
     @click.self="emit('close')"
+    @keydown.esc="emit('close')"
   >
     <div class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 max-w-2xl w-full shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
       <!-- Header -->
       <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-zinc-100">
         <div>
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-zinc-900 text-white text-[10px] font-bold tracking-wider uppercase">VietQR</span>
+            <span class="px-2 py-0.5 rounded-md bg-zinc-900 text-white text-[10px] font-bold uppercase">VietQR</span>
             <h3 class="text-base sm:text-lg font-bold text-zinc-900">
               {{ isPaid ? 'Đã Xác Nhận Thanh Toán' : 'Quét Mã QR Để Thanh Toán' }}
             </h3>
@@ -46,7 +51,7 @@
         <!-- QR Code Column -->
         <div class="sm:col-span-5 flex flex-col items-center">
           <div class="relative w-56 h-56 sm:w-full sm:h-auto aspect-square rounded-2xl border border-zinc-200 bg-zinc-50 p-3 flex items-center justify-center overflow-hidden">
-            <div v-if="qrLoading && !qrError" class="text-[11px] text-zinc-400 animate-pulse text-center px-3">
+            <div v-if="qrLoading && !qrError" class="text-[11px] text-zinc-400  motion-reduce:animate-none text-center px-3">
               Đang tạo mã VietQR...
             </div>
             <img
@@ -142,7 +147,7 @@
             data-testid="vietqr-waiting-banner"
             class="p-2.5 rounded-xl bg-blue-50/80 border border-blue-200/80 text-[11px] text-blue-800 flex items-center gap-2"
           >
-            <span class="inline-block w-2 h-2 rounded-full bg-blue-600 animate-ping shrink-0"></span>
+            <span class="inline-block w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
             <span>Đang chờ nhận chuyển khoản... Trạng thái đơn hàng sẽ tự động cập nhật sau 3–5 giây khi giao dịch hoàn tất.</span>
           </div>
         </div>

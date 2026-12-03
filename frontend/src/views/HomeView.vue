@@ -4,8 +4,8 @@
     <section class="space-y-3.5">
       <!-- 1. Top Trending Keyword Tags Bar -->
       <div class="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 px-1">
-        <span class="text-[11px] font-bold text-red-600 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 text-red-600 fill-red-500 animate-pulse" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <span class="text-[11px] font-bold text-red-600 uppercase flex items-center gap-1.5 shrink-0">
+          <svg class="w-3.5 h-3.5 text-red-600 fill-red-500" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.468 5.99 5.99 0 0 0-1.925 3.547 5.975 5.975 0 0 1-2.133-1.001A3.75 3.75 0 0 0 12 18Z" />
           </svg>
@@ -41,7 +41,7 @@
               <img 
                 :src="currentSlide.image" 
                 :alt="currentSlide.title"
-                class="w-full h-full object-cover object-center group-hover/slide:scale-[1.02] transition-transform duration-700 ease-out"
+                class="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
                 loading="eager"
               />
               
@@ -50,8 +50,7 @@
 
               <!-- Minimalist Caption Pill (Tiêu đề tinh tế góc dưới) -->
               <div class="absolute bottom-5 left-5 sm:left-7 right-28 sm:right-36 z-10 pointer-events-none">
-                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
-                  <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0"></span>
+                <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
                   <span class="truncate font-sans">{{ currentSlide.title }}</span>
                 </div>
               </div>
@@ -62,14 +61,14 @@
         <!-- Prev / Next Navigation Arrows (Smooth hover reveal) -->
         <button 
           @click.stop="prevSlide"
-          class="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 active:scale-95 shadow-xl cursor-pointer"
+          class="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer"
           aria-label="Slide trước"
         >
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <button 
           @click.stop="nextSlide"
-          class="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 active:scale-95 shadow-xl cursor-pointer"
+          class="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer"
           aria-label="Slide tiếp theo"
         >
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
@@ -81,24 +80,22 @@
             v-for="(slide, sIdx) in featuredSlides"
             :key="slide.id"
             @click.stop="goToSlide(sIdx)"
-            class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+            class="h-2 rounded-full transition-colors duration-300 cursor-pointer"
             :class="currentSlideIndex === sIdx ? 'w-7 bg-red-500' : 'w-2 bg-white/40 hover:bg-white/75'"
             :title="slide.title"
           ></button>
         </div>
       </div>
 
-      <!-- 3. Minimalist Brand Trust & Service Guarantee Bar (Apple / High-End Tech Style) -->
-      <div class="rounded-2xl border border-zinc-200/80 bg-white/95 backdrop-blur-xs p-3.5 sm:p-4 shadow-sm">
+      <!-- 3. Minimalist Brand Trust & Service Guarantee Bar -->
+      <div class="rounded-2xl border border-zinc-200/80 bg-white p-3.5 sm:p-4 shadow-sm">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 divide-zinc-100">
           <!-- Item 1: 100% Chính Hãng -->
-          <div class="flex items-center gap-3 p-2 rounded-xl transition-all duration-200 hover:bg-zinc-50 group">
-            <div class="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-800 border border-zinc-200/60 flex items-center justify-center shrink-0 group-hover:bg-red-50 group-hover:text-red-600 group-hover:border-red-200 transition-all duration-200">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <polyline points="9 12 11 14 15 10"/>
-              </svg>
-            </div>
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">100% Chính Hãng</div>
               <div class="text-[11px] text-zinc-500 truncate">Ủy quyền & bảo đảm nguồn gốc</div>
@@ -106,12 +103,10 @@
           </div>
 
           <!-- Item 2: Giao Hỏa Tốc 2H -->
-          <div class="flex items-center gap-3 p-2 rounded-xl transition-all duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
-            <div class="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-800 border border-zinc-200/60 flex items-center justify-center shrink-0 group-hover:bg-red-50 group-hover:text-red-600 group-hover:border-red-200 transition-all duration-200">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-              </svg>
-            </div>
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">Giao Hỏa Tốc 2H</div>
               <div class="text-[11px] text-zinc-500 truncate">Nội thành miễn phí từ 500K</div>
@@ -119,13 +114,11 @@
           </div>
 
           <!-- Item 3: Bảo Hành 12 Tháng -->
-          <div class="flex items-center gap-3 p-2 rounded-xl transition-all duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
-            <div class="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-800 border border-zinc-200/60 flex items-center justify-center shrink-0 group-hover:bg-red-50 group-hover:text-red-600 group-hover:border-red-200 transition-all duration-200">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-            </div>
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">Bảo Hành 12 Tháng</div>
               <div class="text-[11px] text-zinc-500 truncate">Toàn diện tại TTBH ủy quyền</div>
@@ -133,14 +126,12 @@
           </div>
 
           <!-- Item 4: Đổi Mới 30 Ngày -->
-          <div class="flex items-center gap-3 p-2 rounded-xl transition-all duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
-            <div class="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-800 border border-zinc-200/60 flex items-center justify-center shrink-0 group-hover:bg-red-50 group-hover:text-red-600 group-hover:border-red-200 transition-all duration-200">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"/>
-                <polyline points="1 20 1 14 7 14"/>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-              </svg>
-            </div>
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">Đổi Mới 30 Ngày</div>
               <div class="text-[11px] text-zinc-500 truncate">Lỗi phần cứng 1-đổi-1 an tâm</div>
@@ -335,135 +326,37 @@ const loadTrendingKeywords = async () => {
 }
 
 // Flagship Showcase Slides
-interface HudSpec {
-  label: string
-  value: string
-  icon: string
-}
-
 interface FeaturedSlide {
   id: number
-  tag: string
-  badge: string
   title: string
-  shortName: string
-  specs: string[]
-  price: number
   image: string
-  bgImage: string
   link: string
-  kicker: string
-  headingLine1: string
-  headingLine2: string
-  description: string
-  primaryCtaText: string
-  secondaryCtaText: string
-  secondaryCtaLink: string
-  themeGlow: string
-  accentDot: string
-  hudSpecs: HudSpec[]
 }
 
 const featuredSlides = ref<FeaturedSlide[]>([
   {
     id: 3,
-    tag: 'Apple Silicon M3',
-    badge: 'Flagship Laptop',
     title: 'MacBook Pro 14 M3 Pro',
-    shortName: 'MacBook Pro M3',
-    specs: ['Apple M3 Pro 11-Core', '18GB Unified RAM', 'Liquid Retina XDR', 'Pin 18h'],
-    price: 49990000,
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=1600&auto=format&fit=crop&q=85',
-    link: '/products/3',
-    kicker: 'Apple Silicon M3 Pro Siêu Phẩm',
-    headingLine1: 'Thiết Kế Đỉnh Cao.',
-    headingLine2: 'Hiệu Năng Vượt Bậc.',
-    description: 'Trang bị vi xử lý Apple M3 Pro thế hệ mới với 18GB RAM Unified, màn hình Liquid Retina XDR 120Hz rực rỡ và thời lượng pin 18 giờ liên tục, đáp ứng hoàn hảo mọi tác vụ đồ họa và lập trình chuyên sâu.',
-    primaryCtaText: 'Khám phá MacBook Pro',
-    secondaryCtaText: 'Xem tất cả Laptop',
-    secondaryCtaLink: '/products?categoryId=1',
-    themeGlow: 'bg-gradient-to-br from-violet-600/35 via-indigo-600/20 to-transparent',
-    accentDot: 'bg-violet-400',
-    hudSpecs: [
-      { label: 'Chipset Siêu Mạnh', value: 'Apple M3 Pro 11-Core', icon: 'cpu' },
-      { label: 'Màn hình Chuẩn Studio', value: 'Liquid Retina XDR 120Hz', icon: 'display' }
-    ]
+    link: '/products/3'
   },
   {
     id: 1,
-    tag: 'Titanium Design',
-    badge: 'Smartphone Đỉnh Cao',
     title: 'iPhone 16 Pro Max 256GB',
-    shortName: 'iPhone 16 Pro',
-    specs: ['Apple A18 Pro 3nm', 'Camera 48MP Zoom 5x', '6.9" 120Hz ProMotion', 'Titan Tự Nhiên'],
-    price: 34990000,
     image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1600&auto=format&fit=crop&q=85',
-    link: '/products/1',
-    kicker: 'Khung Titan & Apple Intelligence',
-    headingLine1: 'Quyền Năng Bứt Phá.',
-    headingLine2: 'Chuẩn Mực Tương Lai.',
-    description: 'Tuyệt tác Flagship hàng đầu với chip vi xử lý Apple A18 Pro 3nm, cụm camera 48MP Fusion zoom quang học 5x sắc nét và màn hình viền siêu mỏng cùng khung titan chuẩn hàng không vũ trụ.',
-    primaryCtaText: 'Khám phá iPhone 16 Pro',
-    secondaryCtaText: 'Xem Flagship Phone',
-    secondaryCtaLink: '/products?categoryId=2',
-    themeGlow: 'bg-gradient-to-br from-amber-500/30 via-orange-600/20 to-transparent',
-    accentDot: 'bg-amber-400',
-    hudSpecs: [
-      { label: 'Vi xử lý Tối Tân', value: 'Apple A18 Pro 3nm', icon: 'cpu' },
-      { label: 'Ống kính Đỉnh Cao', value: '48MP Fusion 5x Tele', icon: 'camera' }
-    ]
+    link: '/products/1'
   },
   {
     id: 5,
-    tag: 'AI Workstation & Gaming',
-    badge: 'Siêu Cấu Hình',
     title: 'ASUS ROG Zephyrus G16 OLED',
-    shortName: 'ROG Zephyrus G16',
-    specs: ['Core Ultra 9 185H', 'RTX 4070 8GB', 'Nebula OLED 240Hz', '32GB LPDDR5X'],
-    price: 64990000,
     image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=1600&auto=format&fit=crop&q=85',
-    link: '/products/5',
-    kicker: 'AI Workstation & Gaming Đỉnh Cao',
-    headingLine1: 'Cỗ Máy Chiến Binh.',
-    headingLine2: 'Đồ Họa & AI Tối Thượng.',
-    description: 'Định nghĩa lại laptop gaming siêu mỏng nhẹ với vi xử lý Intel Core Ultra 9 tích hợp AI NPU, card đồ họa NVIDIA GeForce RTX 4070 và màn hình ROG Nebula OLED 240Hz siêu mượt mà.',
-    primaryCtaText: 'Khám phá ROG Zephyrus',
-    secondaryCtaText: 'Xem Máy trạm Gaming',
-    secondaryCtaLink: '/products?categoryId=1',
-    themeGlow: 'bg-gradient-to-br from-red-600/35 via-rose-600/20 to-transparent',
-    accentDot: 'bg-red-400',
-    hudSpecs: [
-      { label: 'Card Đồ Họa', value: 'GeForce RTX 4070 8GB', icon: 'gpu' },
-      { label: 'Màn hình Gaming', value: 'ROG Nebula OLED 240Hz', icon: 'display' }
-    ]
+    link: '/products/5'
   },
   {
     id: 7,
-    tag: 'Chống Ồn Huyền Thoại',
-    badge: 'Hi-Res Audio',
     title: 'Sony WH-1000XM5 Wireless',
-    shortName: 'Sony WH-1000XM5',
-    specs: ['Bộ xử lý kép V1 + QN1', 'Âm thanh LDAC Hi-Res', 'Pin 30 giờ', 'Màng loa sợi carbon'],
-    price: 7990000,
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1600&auto=format&fit=crop&q=85',
-    link: '/products/7',
-    kicker: 'Chống Ồn Chủ Động & Hi-Res Wireless',
-    headingLine1: 'Tĩnh Lặng Tuyệt Đối.',
-    headingLine2: 'Âm Thanh Chuẩn Studio.',
-    description: 'Đắm chìm vào thế giới âm thanh chân thực đỉnh cao với vi xử lý kép V1 và QN1, màng loa sợi carbon 30mm siêu nhẹ hỗ trợ giải mã LDAC và thời lượng pin vượt bậc lên đến 30 giờ.',
-    primaryCtaText: 'Trải nghiệm Sony XM5',
-    secondaryCtaText: 'Xem Thiết bị Âm thanh',
-    secondaryCtaLink: '/products?categoryId=4',
-    themeGlow: 'bg-gradient-to-br from-cyan-500/35 via-blue-600/20 to-transparent',
-    accentDot: 'bg-cyan-400',
-    hudSpecs: [
-      { label: 'Chipset Chống Ồn', value: 'Kép V1 + HD QN1', icon: 'audio' },
-      { label: 'Thời Lượng Pin', value: '30h Nghe Nhạc Liên Tục', icon: 'battery' }
-    ]
+    link: '/products/7'
   }
 ])
 
@@ -588,7 +481,7 @@ onUnmounted(() => {
 
 <style scoped>
 .catalog-shelf-link {
- @apply inline-flex items-center justify-center gap-1.5 self-start sm:self-auto shrink-0 rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm transition-all hover:border-zinc-300 hover:text-red-600 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2;
+ @apply inline-flex items-center justify-center gap-1.5 self-start sm:self-auto shrink-0 rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm transition-colors hover:border-zinc-300 hover:text-red-600 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2;
 }
 
 /* Card Slide Transition */

@@ -30,7 +30,7 @@
         >
           <!-- Thumbnail -->
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#f6f6f8] p-2 shrink-0 flex items-center justify-center border border-zinc-100">
-            <img :src="item.thumbnailUrl || defaultImage" class="max-w-full max-h-full object-contain" />
+            <img :src="item.thumbnailUrl || defaultImage" :alt="item.productName" class="max-w-full max-h-full object-contain" />
           </div>
 
           <!-- Product Details -->
@@ -94,6 +94,7 @@
               v-model="checkoutForm.recipientName"
               type="text" 
               required 
+              aria-label="Người nhận hàng"
               placeholder="Nguyễn Văn A" 
               class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
             />
@@ -106,6 +107,7 @@
               v-model="checkoutForm.phoneNumber"
               type="tel" 
               required 
+              aria-label="Số điện thoại"
               placeholder="0912345678" 
               class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
             />
@@ -115,7 +117,7 @@
           <div v-if="savedAddresses.length > 0" class="space-y-2 pt-1">
             <label class="block text-xs font-medium text-zinc-700">Chọn địa chỉ giao hàng</label>
             <div class="space-y-2">
-              <div 
+              <label 
                 v-for="addr in savedAddresses" 
                 :key="addr.id"
                 @click="selectSavedAddress(addr)"
@@ -140,10 +142,10 @@
                   </div>
                   <p class="text-zinc-600 text-[11px] mt-0.5 leading-relaxed">{{ addr.fullAddress }}</p>
                 </div>
-              </div>
+              </label>
 
               <!-- Nút chuyển sang nhập địa chỉ mới -->
-              <div 
+              <label 
                 @click="switchToNewAddress"
                 :class="[
                   'p-2.5 rounded-xl border text-xs cursor-pointer transition flex items-center gap-2',
@@ -159,7 +161,7 @@
                   class="accent-zinc-900 shrink-0" 
                 />
                 <span class="text-[11px]">+ Giao đến địa chỉ mới khác</span>
-              </div>
+              </label>
             </div>
           </div>
 
@@ -170,7 +172,7 @@
                 <svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-4.5-8-11.8A8 8 0 0 1 20 9.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="9" r="3"/></svg>
                 Địa chỉ giao hàng (Tỉnh / Huyện / Xã)
               </span>
-              <span v-if="loadingDivisions.provinces" class="text-[10px] text-zinc-400 animate-pulse">Đang nạp dữ liệu...</span>
+              <span v-if="loadingDivisions.provinces" class="text-[10px] text-zinc-400  motion-reduce:animate-none">Đang nạp dữ liệu...</span>
             </div>
 
             <!-- Tỉnh / Thành phố -->
@@ -222,6 +224,7 @@
                 @input="updateComputedShippingAddress"
                 type="text"
                 required
+                aria-label="Số nhà, ngõ ngách, tên đường"
                 placeholder="VD: Số 123 đường Cầu Giấy, Tòa nhà Indochina"
                 class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-zinc-800 transition"
               />
@@ -247,6 +250,7 @@
             <input 
               v-model="checkoutForm.note"
               type="text" 
+              aria-label="Ghi chú vận chuyển"
               placeholder="Giao giờ hành chính, gọi trước..." 
               class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
             />

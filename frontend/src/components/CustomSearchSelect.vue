@@ -1,12 +1,13 @@
 <template>
-  <div class="relative w-full" ref="containerRef">
+  <div class="relative w-full flex items-center" ref="containerRef">
     <!-- Trigger Button -->
     <button
       type="button"
       :disabled="disabled || loading"
       @click="toggleDropdown"
       :class="[
-        'w-full rounded-xl border text-xs text-left px-3 py-2.5 flex items-center justify-between gap-2 transition-all cursor-pointer select-none',
+        'w-full rounded-xl border text-xs text-left px-3 py-2.5 flex items-center justify-between gap-2 transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900',
+        selectedItem && clearable && !disabled ? 'pr-8' : '',
         isOpen
           ? 'border-zinc-900 ring-2 ring-zinc-900/10 bg-white shadow-xs'
           : 'border-zinc-200 hover:border-zinc-300 bg-white hover:bg-zinc-50/50',
@@ -25,7 +26,7 @@
         <!-- Loading spinner -->
         <svg 
           v-if="loading" 
-          class="w-3.5 h-3.5 animate-spin text-zinc-400" 
+          class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none text-zinc-400" 
           viewBox="0 0 24 24" 
           fill="none" 
           stroke="currentColor" 
@@ -35,22 +36,9 @@
           <path d="M12 2a10 10 0 0 1 10 10" />
         </svg>
 
-        <!-- Clear button (if selected and not disabled) -->
-        <span
-          v-else-if="selectedItem && clearable && !disabled"
-          @click.stop="handleClear"
-          class="p-0.5 rounded-full hover:bg-zinc-200/80 text-zinc-400 hover:text-zinc-700 transition"
-          title="Xóa lựa chọn"
-        >
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </span>
-
-        <!-- Chevron Icon -->
+        <!-- Chevron Icon (hidden when clear button is shown in sibling slot) -->
         <svg 
-          v-else
+          v-else-if="!(selectedItem && clearable && !disabled)"
           :class="[
             'w-3.5 h-3.5 text-zinc-400 transition-transform duration-200',
             isOpen ? 'rotate-180 text-zinc-800' : ''
@@ -65,10 +53,25 @@
       </div>
     </button>
 
+    <!-- Sibling Clear Button (keyboard-accessible, not nested inside trigger button) -->
+    <button
+      v-if="!loading && selectedItem && clearable && !disabled"
+      type="button"
+      @click="handleClear"
+      aria-label="Xóa lựa chọn"
+      title="Xóa lựa chọn"
+      class="absolute right-2.5 p-1 rounded-full hover:bg-zinc-200/80 text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+    >
+      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+
     <!-- Dropdown Menu Popover -->
     <div
       v-if="isOpen"
-      class="absolute left-0 right-0 z-50 mt-1.5 bg-white border border-zinc-200 rounded-xl shadow-xl overflow-hidden animate-fade-in"
+      class="absolute left-0 right-0 z-50 mt-1.5 bg-white border border-zinc-200 rounded-xl shadow-xl overflow-hidden  motion-reduce:animate-none"
     >
       <!-- Search Input Box -->
       <div class="p-2 border-b border-zinc-100 bg-zinc-50/70">
@@ -81,6 +84,7 @@
             ref="searchInputRef"
             v-model="searchQuery"
             type="text"
+            aria-label="Tìm kiếm lựa chọn"
             :placeholder="searchPlaceholder || 'Gõ để tìm nhanh...'"
             class="w-full pl-8 pr-7 py-1.5 bg-white border border-zinc-200 rounded-lg text-xs text-zinc-900 focus:outline-none focus:border-zinc-800 transition"
             @keydown.esc="closeDropdown"
@@ -104,12 +108,13 @@
         ref="listRef"
         class="max-h-56 overflow-y-auto p-1.5 space-y-0.5 scrollbar-thin"
       >
-        <div
+        <button
           v-for="(option, idx) in filteredOptions"
           :key="option.code"
+          type="button"
           @click="selectOption(option)"
           :class="[
-            'px-3 py-2 rounded-lg text-xs flex items-center justify-between cursor-pointer transition select-none',
+            'w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between cursor-pointer transition select-none',
             isSelected(option)
               ? 'bg-zinc-900 text-white font-semibold'
               : highlightedIndex === idx
@@ -129,7 +134,7 @@
           >
             <polyline points="20 6 9 17 4 12" />
           </svg>
-        </div>
+        </button>
 
         <!-- Empty state when no matches -->
         <div 

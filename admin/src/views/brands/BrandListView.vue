@@ -15,7 +15,7 @@
       <button
         type="button"
         @click="openAddModal"
-        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-all self-start sm:self-auto"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-colors self-start sm:self-auto"
       >
         <Plus class="w-3.5 h-3.5" />
         <span>Thêm thương hiệu</span>
@@ -29,6 +29,7 @@
         <input
           v-model="keyword"
           type="text"
+          aria-label="Tìm kiếm thương hiệu"
           placeholder="Tìm theo tên thương hiệu, slug, xuất xứ..."
           class="w-full h-9 bg-zinc-50/70 focus:bg-white border border-zinc-200 rounded-lg pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
         />
@@ -80,7 +81,7 @@
             <tr v-if="isLoading">
               <td colspan="6" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
-                  <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                  <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                   <span>Đang tải danh sách thương hiệu...</span>
                 </div>
               </td>
@@ -166,6 +167,7 @@
               @input="autoGenerateSlug"
               type="text"
               required
+              aria-label="Tên thương hiệu"
               placeholder="e.g. Apple, ASUS, Dell, Sony"
               class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
             />
@@ -177,6 +179,7 @@
               v-model="modalForm.slug"
               type="text"
               required
+              aria-label="Slug URL"
               placeholder="e.g. apple, asus"
               class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
             />
@@ -187,6 +190,7 @@
             <input
               v-model="modalForm.originCountry"
               type="text"
+              aria-label="Quốc gia xuất xứ"
               placeholder="e.g. Hoa Kỳ, Đài Loan, Nhật Bản"
               class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
             />
@@ -197,6 +201,7 @@
             <input
               v-model="modalForm.logoUrl"
               type="url"
+              aria-label="URL Logo"
               placeholder="https://example.com/logo.png"
               class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
             />
@@ -213,9 +218,9 @@
             <button
               type="submit"
               :disabled="isSubmitting"
-              class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm flex items-center gap-2 transition-all disabled:opacity-50 font-mono"
+              class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm flex items-center gap-2 transition-colors disabled:opacity-50 font-mono"
             >
-              <Loader2 v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin" />
+              <Loader2 v-if="isSubmitting" class="w-3.5 h-3.5  motion-reduce:animate-none" />
               <span>{{ isSubmitting ? 'Đang lưu...' : 'Lưu thương hiệu' }}</span>
             </button>
           </div>

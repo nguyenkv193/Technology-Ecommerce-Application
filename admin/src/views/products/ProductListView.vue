@@ -14,7 +14,7 @@
 
       <router-link
         to="/products/create"
-        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-all self-start sm:self-auto"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-colors self-start sm:self-auto"
       >
         <Plus class="w-3.5 h-3.5" />
         <span>Thêm sản phẩm</span>
@@ -30,6 +30,7 @@
           v-model="keyword"
           @keyup.enter="handleSearch"
           type="text"
+          aria-label="Tìm kiếm sản phẩm"
           placeholder="Tìm theo tên sản phẩm, slug..."
           class="w-full h-9 bg-zinc-50/70 focus:bg-white border border-zinc-200 rounded-lg pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
         />
@@ -96,7 +97,7 @@
             <tr v-if="isLoading">
               <td colspan="7" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
-                  <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                  <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                   <span>Đang tải danh sách sản phẩm...</span>
                 </div>
               </td>

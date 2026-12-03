@@ -50,7 +50,7 @@
               type="button"
               @click="switchTab(true)"
               :class="isLogin ? 'bg-white text-zinc-900 shadow-sm font-semibold' : 'text-zinc-500 hover:text-zinc-800 font-medium'"
-              class="flex-1 py-1.5 text-xs rounded-xl transition-all duration-200 cursor-pointer text-center"
+              class="flex-1 py-1.5 text-xs rounded-xl transition-colors duration-200 cursor-pointer text-center"
             >
               Đăng nhập
             </button>
@@ -58,7 +58,7 @@
               type="button"
               @click="switchTab(false)"
               :class="!isLogin ? 'bg-white text-zinc-900 shadow-sm font-semibold' : 'text-zinc-500 hover:text-zinc-800 font-medium'"
-              class="flex-1 py-1.5 text-xs rounded-xl transition-all duration-200 cursor-pointer text-center"
+              class="flex-1 py-1.5 text-xs rounded-xl transition-colors duration-200 cursor-pointer text-center"
             >
               Đăng ký
             </button>
@@ -83,7 +83,7 @@
           </div>
 
           <!-- Error Alert Message -->
-          <div v-if="authError" class="mb-4 p-2.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-600 text-xs animate-shake">
+          <div v-if="authError" class="mb-4 p-2.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-red-600 text-xs animate-shake motion-reduce:animate-none">
             <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
@@ -101,6 +101,7 @@
                 v-bind="loginEmailAttrs"
                 @input="clearAuthError"
                 type="email"
+                aria-label="Địa chỉ Email"
                 autocomplete="email"
                 :class="loginErrors.email ? 'border-red-400 focus:border-red-500 ring-1 ring-red-100 bg-red-50/20' : 'border-zinc-200 focus:border-zinc-900 bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white'"
                 class="w-full border rounded-xl px-3.5 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition shadow-2xs"
@@ -123,6 +124,7 @@
                   v-bind="loginPasswordAttrs"
                   @input="clearAuthError"
                   :type="showPassword ? 'text' : 'password'"
+                  aria-label="Mật khẩu"
                   autocomplete="current-password"
                   :class="loginErrors.password ? 'border-red-400 focus:border-red-500 ring-1 ring-red-100 bg-red-50/20' : 'border-zinc-200 focus:border-zinc-900 bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white'"
                   class="w-full border rounded-xl px-3.5 py-2.5 pr-10 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition shadow-2xs"
@@ -168,9 +170,9 @@
             <button
               type="submit"
               :disabled="authLoading || !agreeTerms"
-              class="w-full mt-2 py-2.5 bg-zinc-900 hover:bg-black active:scale-[0.99] text-white font-medium rounded-xl text-xs shadow-md shadow-zinc-900/10 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+              class="w-full mt-2 py-2.5 bg-zinc-900 hover:bg-black active:scale-[0.99] text-white font-medium rounded-xl text-xs shadow-md shadow-zinc-900/10 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
-              <svg v-if="authLoading" class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+              <svg v-if="authLoading" class=" motion-reduce:animate-none h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
@@ -187,6 +189,7 @@
                 v-bind="registerFullNameAttrs"
                 @input="clearAuthError"
                 type="text"
+                aria-label="Họ và tên"
                 :class="registerErrors.fullName ? 'border-red-400 focus:border-red-500 ring-1 ring-red-100 bg-red-50/20' : 'border-zinc-200 focus:border-zinc-900 bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white'"
                 class="w-full border rounded-xl px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition shadow-2xs"
                 placeholder="Nguyễn Văn A"
@@ -204,6 +207,7 @@
                 v-bind="registerEmailAttrs"
                 @input="clearAuthError"
                 type="email"
+                aria-label="Địa chỉ Email đăng ký"
                 autocomplete="email"
                 :class="registerErrors.email ? 'border-red-400 focus:border-red-500 ring-1 ring-red-100 bg-red-50/20' : 'border-zinc-200 focus:border-zinc-900 bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white'"
                 class="w-full border rounded-xl px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition shadow-2xs"
@@ -222,6 +226,7 @@
                 v-bind="registerPhoneNumberAttrs"
                 @input="clearAuthError"
                 type="tel"
+                aria-label="Số điện thoại"
                 :class="registerErrors.phoneNumber ? 'border-red-400 focus:border-red-500 ring-1 ring-red-100 bg-red-50/20' : 'border-zinc-200 focus:border-zinc-900 bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white'"
                 class="w-full border rounded-xl px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition shadow-2xs"
                 placeholder="0912345678"
@@ -240,6 +245,7 @@
                   v-bind="registerPasswordAttrs"
                   @input="clearAuthError"
                   :type="showPassword ? 'text' : 'password'"
+                  aria-label="Mật khẩu đăng ký"
                   autocomplete="new-password"
                   :class="registerErrors.password ? 'border-red-400 focus:border-red-500 ring-1 ring-red-100 bg-red-50/20' : 'border-zinc-200 focus:border-zinc-900 bg-zinc-50/70 hover:bg-zinc-50 focus:bg-white'"
                   class="w-full border rounded-xl px-3 py-2 pr-10 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition shadow-2xs"
@@ -285,9 +291,9 @@
             <button
               type="submit"
               :disabled="authLoading || !agreeTerms"
-              class="w-full mt-2 py-2.5 bg-zinc-900 hover:bg-black active:scale-[0.99] text-white font-medium rounded-xl text-xs shadow-md shadow-zinc-900/10 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+              class="w-full mt-2 py-2.5 bg-zinc-900 hover:bg-black active:scale-[0.99] text-white font-medium rounded-xl text-xs shadow-md shadow-zinc-900/10 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
-              <svg v-if="authLoading" class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+              <svg v-if="authLoading" class=" motion-reduce:animate-none h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
@@ -442,15 +448,15 @@ const handleClose = () => {
 }
 
 const alertForgotPassword = () => {
-  alert('Vui lòng liên hệ bộ phận hỗ trợ khách hàng (support@techstore.com) để được cấp lại mật khẩu.')
+  toast.info('Vui lòng liên hệ bộ phận hỗ trợ (support@techstore.vn) để được cấp lại mật khẩu.')
 }
 
 const alertTerms = () => {
-  alert('Điều khoản sử dụng dịch vụ TechStore: Cam kết cung cấp sản phẩm công nghệ chính hãng, bảo hành minh bạch và bảo đảm đầy đủ quyền lợi khách hàng.')
+  toast.info('Điều khoản sử dụng TechStore: Cam kết sản phẩm chính hãng, bảo hành minh bạch và đảm bảo quyền lợi khách hàng.')
 }
 
 const alertPrivacy = () => {
-  alert('Chính sách quyền riêng tư TechStore: Bảo mật dữ liệu cá nhân và thông tin giao dịch theo tiêu chuẩn an toàn.')
+  toast.info('Chính sách quyền riêng tư TechStore: Bảo mật dữ liệu cá nhân và thông tin giao dịch.')
 }
 
 const startGoogleLogin = () => {

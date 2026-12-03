@@ -1,8 +1,13 @@
 <template>
   <div
     v-if="isOpen"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-fade-in"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="title"
+    tabindex="-1"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm"
     @click.self="emit('cancel')"
+    @keydown.esc="emit('cancel')"
   >
     <div class="w-full max-w-md bg-white border border-zinc-200 rounded-xl p-5 shadow-2xl relative">
       <div class="flex items-start gap-3.5">
@@ -31,10 +36,10 @@
           type="button"
           @click="emit('confirm')"
           :disabled="isLoading"
-          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shadow-sm flex items-center gap-2 disabled:opacity-50"
           :class="isDanger ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-zinc-900 hover:bg-zinc-800 text-white'"
         >
-          <Loader2 v-if="isLoading" class="w-3.5 h-3.5 animate-spin" />
+          <Loader2 v-if="isLoading" class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />
           <span>{{ confirmText }}</span>
         </button>
       </div>

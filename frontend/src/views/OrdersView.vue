@@ -43,6 +43,7 @@
             <input
               v-model="keyword"
               type="text"
+              aria-label="Tìm kiếm đơn hàng"
               data-testid="order-search-input"
               @keyup.enter="handleSearch"
               placeholder="Tìm theo mã đơn hàng, tên sản phẩm..."
@@ -75,7 +76,7 @@
           </button>
         </div>
 
-        <div v-if="loading" class="text-center py-16 text-zinc-400 text-xs animate-pulse bg-white rounded-2xl border border-zinc-200/80">
+        <div v-if="loading" class="text-center py-16 text-zinc-400 text-xs  motion-reduce:animate-none bg-white rounded-2xl border border-zinc-200/80">
           Đang tải danh sách đơn hàng...
         </div>
 
@@ -164,7 +165,7 @@
               >
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="w-12 h-12 rounded-xl bg-[#f6f6f8] p-1.5 shrink-0 border border-zinc-100 flex items-center justify-center">
-                    <img :src="item.thumbnailUrl || defaultImage" class="max-w-full max-h-full object-contain" />
+                    <img :src="item.thumbnailUrl || defaultImage" :alt="item.productName" class="max-w-full max-h-full object-contain" />
                   </div>
                   <div class="truncate">
                     <h4 class="text-xs font-semibold text-zinc-900 truncate">{{ item.productName }}</h4>
@@ -245,12 +246,49 @@
       @close="qrOrder = null"
       @confirmed="handleQrConfirmed"
     />
+
+    <div
+      v-if="pendingCancelOrderId !== null"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Xác nhận hủy đơn hàng"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      @click.self="pendingCancelOrderId = null"
+    >
+      <div class="w-full max-w-sm rounded-2xl bg-white border border-zinc-200 p-5 shadow-xl space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-semibold text-zinc-900">Xác nhận hủy đơn hàng</h3>
+          <p class="text-xs text-zinc-500 leading-relaxed">
+            Bạn có chắc chắn muốn hủy đơn hàng này? Hệ thống sẽ tự động hoàn tồn kho cho sản phẩm.
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button
+            type="button"
+            @click="pendingCancelOrderId = null"
+            class="px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 transition cursor-pointer"
+          >
+            Đóng
+          </button>
+          <button
+            type="button"
+            data-testid="confirm-cancel-order"
+            :disabled="cancellingOrder"
+            @click="confirmCancelOrder"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 transition cursor-pointer"
+          >
+            {{ cancellingOrder ? 'Đang hủy...' : 'Xác nhận hủy' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, getCurrentInstance } from 'vue'
 import { Search } from 'lucide-vue-next'
+import { toast } from 'vue-sonner'
 import { orderApi } from '@/api/orderApi'
 import AccountSidebar, { type AccountTabKey } from '@/components/AccountSidebar.vue'
 import VietQrPaymentModal from '@/components/VietQrPaymentModal.vue'
@@ -400,16 +438,25 @@ const changePage = (page: number) => {
   fetchOrders()
 }
 
-const handleCancelOrder = async (orderId: number) => {
-  if (!confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Hệ thống sẽ tự động hoàn tồn kho cho sản phẩm.')) {
-    return
-  }
+const pendingCancelOrderId = ref<number | null>(null)
+const cancellingOrder = ref(false)
 
+const handleCancelOrder = (orderId: number) => {
+  pendingCancelOrderId.value = orderId
+}
+
+const confirmCancelOrder = async () => {
+  if (pendingCancelOrderId.value === null) return
+  cancellingOrder.value = true
   try {
-    await orderApi.cancelOrder(orderId)
+    await orderApi.cancelOrder(pendingCancelOrderId.value)
+    pendingCancelOrderId.value = null
+    toast.success('Đã hủy đơn hàng')
     await fetchOrders()
   } catch (err: any) {
-    alert(err.message)
+    toast.error(err?.message || 'Không thể hủy đơn hàng')
+  } finally {
+    cancellingOrder.value = false
   }
 }
 

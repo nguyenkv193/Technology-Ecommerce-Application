@@ -21,7 +21,7 @@
         <div class="space-y-1">
           <router-link
             to="/"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -44,7 +44,7 @@
         <div class="space-y-1">
           <router-link
             to="/products"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/products')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -59,7 +59,7 @@
 
           <router-link
             to="/categories"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/categories')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -74,7 +74,7 @@
 
           <router-link
             to="/brands"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/brands')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -89,7 +89,7 @@
 
           <router-link
             to="/banners"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/banners')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -104,7 +104,7 @@
 
           <router-link
             to="/orders"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/orders')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -119,7 +119,7 @@
 
           <router-link
             to="/users"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/users')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'

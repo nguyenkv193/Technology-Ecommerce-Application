@@ -7,7 +7,7 @@
           <img 
             src="/logo.png" 
             alt="TechStore Logo" 
-            class="h-10 sm:h-11 w-auto max-w-[170px] object-contain transition-transform duration-200 group-hover:scale-[1.03]" 
+            class="h-10 sm:h-11 w-auto max-w-[170px] object-contain transition-transform duration-200" 
           />
         </router-link>
 

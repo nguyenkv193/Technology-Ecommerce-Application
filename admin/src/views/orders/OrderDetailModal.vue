@@ -1,8 +1,13 @@
 <template>
   <div
     v-if="isOpen && order"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-fade-in"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="`Chi tiết đơn hàng ${order.orderCode}`"
+    tabindex="-1"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm"
     @click.self="emit('close')"
+    @keydown.esc="emit('close')"
   >
     <div class="w-full max-w-2xl bg-white border border-zinc-200 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Header -->
@@ -29,13 +34,13 @@
         <!-- Customer & Delivery Information -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
           <div class="space-y-1.5">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Khách hàng nhận</span>
+            <span class="font-mono text-[10px] uppercase text-zinc-500 font-semibold">Khách hàng nhận</span>
             <p class="font-semibold text-zinc-900 text-sm">{{ order.recipientName }}</p>
             <p class="text-zinc-600 font-mono text-[11px]">SĐT: <span class="text-zinc-900 font-medium">{{ order.phoneNumber }}</span></p>
             <p v-if="order.note" class="text-zinc-600 text-[11px]">Ghi chú: <span class="text-zinc-900">{{ order.note }}</span></p>
           </div>
           <div class="space-y-1.5">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Giao hàng & Thanh toán</span>
+            <span class="font-mono text-[10px] uppercase text-zinc-500 font-semibold">Giao hàng & Thanh toán</span>
             <p class="text-zinc-700 leading-relaxed text-[11px]">{{ order.shippingAddress }}</p>
             <div class="pt-1.5 flex items-center gap-2">
               <span class="px-2 py-0.5 rounded font-mono text-[10px] bg-white text-zinc-800 border border-zinc-200 font-medium shadow-xs">
@@ -49,7 +54,7 @@
         <!-- Items Table -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-900">Danh mục sản phẩm</h4>
+            <h4 class="text-xs font-mono font-semibold uppercase text-zinc-900">Danh mục sản phẩm</h4>
             <span class="text-[10px] font-mono text-zinc-500">{{ (order.items || []).length }} mặt hàng</span>
           </div>
           <div class="border border-zinc-200 rounded-xl overflow-hidden shadow-xs">
@@ -128,7 +133,7 @@
             type="button"
             @click="advanceStatus('CONFIRMED')"
             :disabled="isProcessing"
-            class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-all"
+            class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-colors"
           >
             <Check class="w-3.5 h-3.5" />
             <span>Xác nhận đơn</span>
@@ -139,7 +144,7 @@
             type="button"
             @click="advanceStatus('SHIPPING')"
             :disabled="isProcessing"
-            class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-all"
+            class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-colors"
           >
             <Truck class="w-3.5 h-3.5" />
             <span>Giao vận chuyển</span>
@@ -150,7 +155,7 @@
             type="button"
             @click="advanceStatus('DELIVERED')"
             :disabled="isProcessing"
-            class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-all"
+            class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-colors"
           >
             <CheckCircle class="w-3.5 h-3.5" />
             <span>Giao thành công</span>

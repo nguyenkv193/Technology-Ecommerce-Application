@@ -14,9 +14,9 @@
 
       <button
         @click="loadOrders"
-        class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-all self-start sm:self-auto font-mono"
+        class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-colors self-start sm:self-auto font-mono"
       >
-        <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
+        <RefreshCw class="w-3.5 h-3.5" :class="{ ' motion-reduce:animate-none': isLoading }" />
         <span>Làm mới</span>
       </button>
     </div>
@@ -27,7 +27,7 @@
         v-for="tab in statusTabs"
         :key="tab.value"
         @click="selectTab(tab.value)"
-        class="px-3 py-1.5 rounded-lg text-xs transition-all shrink-0 flex items-center gap-1.5"
+        class="px-3 py-1.5 rounded-lg text-xs transition-colors shrink-0 flex items-center gap-1.5"
         :class="[
           currentStatusTab === tab.value
             ? 'bg-zinc-900 text-white font-medium shadow-xs border border-zinc-900'
@@ -45,6 +45,7 @@
         <input
           v-model="keyword"
           type="text"
+          aria-label="Tìm kiếm đơn hàng"
           placeholder="Tìm theo mã đơn, tên khách, SĐT..."
           class="w-full h-9 bg-zinc-50/70 focus:bg-white border border-zinc-200 rounded-lg pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
         />
@@ -97,7 +98,7 @@
             <tr v-if="isLoading">
               <td colspan="7" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
-                  <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                  <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                   <span>Đang tải danh sách đơn hàng...</span>
                 </div>
               </td>
