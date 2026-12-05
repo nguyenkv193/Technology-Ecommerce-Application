@@ -45,8 +45,8 @@
   <!-- Subtle Ambient Petals & Corner Lanterns (pointer-events-none, non-blocking) -->
   <div class="tet-ambient fixed inset-0 z-30 pointer-events-none overflow-hidden select-none" aria-hidden="true">
     <!-- Left Lantern -->
-    <div class="hidden xl:block absolute top-16 left-5 opacity-90 tet-lantern-sway">
-      <svg class="w-16 h-32 drop-shadow-md" viewBox="0 0 80 150" fill="none">
+    <div class="hidden xl:block absolute top-16 left-3 opacity-90 tet-lantern-sway">
+      <svg class="w-11 h-[84px] drop-shadow-md" viewBox="0 0 80 150" fill="none">
         <defs>
           <radialGradient id="tetLanternGlowL" cx="50%" cy="45%" r="55%">
             <stop offset="0%" stop-color="#fb923c" />
@@ -106,8 +106,8 @@
     </div>
 
     <!-- Right Lantern -->
-    <div class="hidden xl:block absolute top-16 right-5 opacity-90 tet-lantern-sway-delayed">
-      <svg class="w-16 h-32 drop-shadow-md" viewBox="0 0 80 150" fill="none">
+    <div class="hidden xl:block absolute top-16 right-3 opacity-90 tet-lantern-sway-delayed">
+      <svg class="w-11 h-[84px] drop-shadow-md" viewBox="0 0 80 150" fill="none">
         <defs>
           <radialGradient id="tetLanternGlowR" cx="50%" cy="45%" r="55%">
             <stop offset="0%" stop-color="#fb923c" />
