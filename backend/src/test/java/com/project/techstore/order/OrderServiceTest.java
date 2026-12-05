@@ -5,6 +5,7 @@ import com.project.techstore.cart.entity.CartItem;
 import com.project.techstore.cart.repository.CartRepository;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
+import com.project.techstore.notification.service.NotificationService;
 import com.project.techstore.order.dto.CreateOrderFromCartRequest;
 import com.project.techstore.order.dto.OrderResponse;
 import com.project.techstore.order.entity.Order;
@@ -49,6 +50,9 @@ class OrderServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private OrderService orderService;

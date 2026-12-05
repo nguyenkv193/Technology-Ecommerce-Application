@@ -31,7 +31,7 @@ public class TechNewsCrawlerService {
     private static final String USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-    private static final int MAX_ITEMS_PER_SOURCE = 12;
+    private static final int MAX_ITEMS_PER_SOURCE = 35;
 
     private static final Safelist CONTENT_SAFELIST = Safelist.relaxed()
             .addTags("figure", "figcaption")
@@ -41,7 +41,15 @@ public class TechNewsCrawlerService {
 
     private static final List<RssSource> SOURCES = List.of(
             new RssSource("VnExpress Số hóa", "https://vnexpress.net/rss/so-hoa.rss", "article.fck_detail"),
-            new RssSource("Thanh Niên Công nghệ", "https://thanhnien.vn/rss/cong-nghe.rss", "div.detail-content")
+            new RssSource("VnExpress Khoa học", "https://vnexpress.net/rss/khoa-hoc.rss", "article.fck_detail"),
+            new RssSource("Thanh Niên Công nghệ", "https://thanhnien.vn/rss/cong-nghe.rss", "div.detail-content"),
+            new RssSource("Thanh Niên Xu hướng", "https://thanhnien.vn/rss/cong-nghe/xu-huong.rss", "div.detail-content"),
+            new RssSource("Tuổi Trẻ Công nghệ", "https://tuoitre.vn/rss/cong-nghe.rss", "div.detail-content"),
+            new RssSource("Tuổi Trẻ Nhịp sống số", "https://tuoitre.vn/rss/nhip-song-so.rss", "div.detail-content"),
+            new RssSource("VietnamNet Công nghệ", "https://vietnamnet.vn/rss/cong-nghe.rss", "div.maincontent"),
+            new RssSource("VietnamNet TT&TT", "https://vietnamnet.vn/rss/thong-tin-truyen-thong.rss", "div.maincontent"),
+            new RssSource("Znews Công nghệ", "https://znews.vn/rss/cong-nghe.rss", "div.the-article-body"),
+            new RssSource("VTC News Công nghệ", "https://vtcnews.vn/rss/khoa-hoc-cong-nghe.rss", "div.edittor-content")
     );
 
     private final TechNewsRepository techNewsRepository;
@@ -130,7 +138,7 @@ public class TechNewsCrawlerService {
         try {
             Document doc = Jsoup.connect(articleUrl)
                     .userAgent(USER_AGENT)
-                    .timeout(8000)
+                    .timeout(5000)
                     .get();
 
             Element container = doc.selectFirst(selector);
@@ -181,12 +189,18 @@ public class TechNewsCrawlerService {
 
     private LocalDateTime parsePubDate(String rawDate) {
         if (!StringUtils.hasText(rawDate)) return LocalDateTime.now();
+        String cleaned = rawDate.replace('\u202F', ' ').replace('\u00A0', ' ').trim();
         try {
-            ZonedDateTime zdt = ZonedDateTime.parse(rawDate.trim(), DateTimeFormatter.RFC_1123_DATE_TIME);
+            ZonedDateTime zdt = ZonedDateTime.parse(cleaned, DateTimeFormatter.RFC_1123_DATE_TIME);
             return zdt.withZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDateTime();
-        } catch (Exception e) {
-            return LocalDateTime.now();
+        } catch (Exception ignored) {
         }
+        try {
+            DateTimeFormatter tuoitreFmt = DateTimeFormatter.ofPattern("M/d/yyyy h:mm:ss a", Locale.ENGLISH);
+            return LocalDateTime.parse(cleaned, tuoitreFmt);
+        } catch (Exception ignored) {
+        }
+        return LocalDateTime.now();
     }
 
     String detectCategoryTag(String title, String summary) {

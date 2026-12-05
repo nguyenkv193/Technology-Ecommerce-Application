@@ -6,6 +6,7 @@ import com.project.techstore.cart.repository.CartRepository;
 import com.project.techstore.common.dto.PageResponse;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
+import com.project.techstore.notification.service.NotificationService;
 import com.project.techstore.order.dto.CreateOrderFromCartRequest;
 import com.project.techstore.order.dto.OrderResponse;
 import com.project.techstore.order.dto.UpdateOrderStatusRequest;
@@ -57,6 +58,7 @@ public class OrderService {
     private final ProductVariantRepository productVariantRepository;
     private final UserRepository userRepository;
     private final PointTransactionRepository pointTransactionRepository;
+    private final NotificationService notificationService;
 
     @Value("${payment.vietqr.expire-minutes:15}")
     private long vietQrExpireMinutes = 15;
@@ -281,6 +283,7 @@ public class OrderService {
 
         OrderStatus oldStatus = order.getOrderStatus();
         OrderStatus newStatus = request.getOrderStatus();
+        PaymentStatus oldPaymentStatus = order.getPaymentStatus();
 
         // Nếu admin chuyển trạng thái sang CANCELLED mà trước đó chưa hủy -> hoàn tồn kho
         if (newStatus == OrderStatus.CANCELLED && oldStatus != OrderStatus.CANCELLED) {
@@ -297,6 +300,10 @@ public class OrderService {
             refundUsedPointsIfNeeded(saved);
         }
         awardPointsIfEligible(saved);
+        notificationService.notifyOrderStatusChanged(saved, oldStatus, newStatus);
+        if (request.getPaymentStatus() != null) {
+            notificationService.notifyPaymentStatusChanged(saved, oldPaymentStatus, request.getPaymentStatus());
+        }
         log.info("Admin đã cập nhật trạng thái đơn hàng mã={} từ {} sang {}", order.getOrderCode(), oldStatus, newStatus);
         return OrderResponse.from(saved);
     }
