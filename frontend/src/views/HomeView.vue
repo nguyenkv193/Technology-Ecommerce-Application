@@ -24,66 +24,100 @@
       </div>
 
 
-      <!-- 2. Main Full-Width Hero Banner Slider (Apple / Flagship Cinema Style) -->
-      <div 
-        class="w-full relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm flex flex-col justify-between h-[320px] sm:h-[400px] lg:h-[450px] group select-none"
-        @mouseenter="stopSlideTimer"
-        @mouseleave="startSlideTimer"
-      >
-        <!-- Full-bleed Image Banner Slide with Smooth Cross-Fade Transition -->
-        <div class="relative w-full h-full flex-1 overflow-hidden">
-          <Transition name="hero-slide-fade" mode="out-in">
-            <router-link
-              :key="currentSlide.id"
-              :to="currentSlide.link"
-              class="absolute inset-0 block w-full h-full cursor-pointer group/slide"
-            >
-              <img 
-                :src="currentSlide.image" 
-                :alt="currentSlide.title"
-                class="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
-                loading="eager"
-              />
-              
-              <!-- Bottom subtle gradient overlay for readability -->
-              <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
+      <!-- 2. Main Hero Slider + Side Promo Banners Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        <div 
+          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
+          @mouseenter="stopSlideTimer"
+          @mouseleave="startSlideTimer"
+        >
+          <!-- Full-bleed Image Banner Slide with Smooth Cross-Fade Transition -->
+          <div class="relative w-full h-full flex-1 overflow-hidden">
+            <Transition name="hero-slide-fade" mode="out-in">
+              <router-link
+                :key="currentSlide.id"
+                :to="currentSlide.link"
+                @click="trackBannerClick(currentSlide)"
+                class="absolute inset-0 block w-full h-full cursor-pointer group/slide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+              >
+                <img 
+                  :src="currentSlide.image" 
+                  :alt="currentSlide.title"
+                  class="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
+                  loading="eager"
+                />
+                
+                <!-- Bottom subtle gradient overlay for readability -->
+                <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
 
-              <!-- Minimalist Caption Pill (Tiêu đề tinh tế góc dưới) -->
-              <div class="absolute bottom-5 left-5 sm:left-7 right-28 sm:right-36 z-10 pointer-events-none">
-                <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
-                  <span class="truncate font-sans">{{ currentSlide.title }}</span>
+                <!-- Minimalist Caption Pill (Tiêu đề tinh tế góc dưới) -->
+                <div class="absolute bottom-5 left-5 sm:left-7 right-28 sm:right-36 z-10 pointer-events-none">
+                  <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
+                    <span class="truncate font-sans">{{ currentSlide.title }}</span>
+                  </div>
                 </div>
-              </div>
-            </router-link>
-          </Transition>
+              </router-link>
+            </Transition>
+          </div>
+
+          <!-- Prev / Next Navigation Arrows (Smooth hover reveal) -->
+          <button 
+            type="button"
+            @click.stop="prevSlide"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label="Slide trước"
+          >
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button 
+            type="button"
+            @click.stop="nextSlide"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label="Slide tiếp theo"
+          >
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <!-- Bottom Navigation Indicators (Dots & Active Pill) -->
+          <div class="absolute bottom-5 right-5 sm:right-7 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 shadow-md">
+            <button
+              v-for="(slide, sIdx) in featuredSlides"
+              :key="slide.id"
+              type="button"
+              @click.stop="goToSlide(sIdx)"
+              class="h-2 rounded-full transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              :class="currentSlideIndex === sIdx ? 'w-7 bg-red-500' : 'w-2 bg-white/40 hover:bg-white/75'"
+              :aria-label="`Chuyển tới slide ${sIdx + 1}: ${slide.title}`"
+              :title="slide.title"
+            ></button>
+          </div>
         </div>
 
-        <!-- Prev / Next Navigation Arrows (Smooth hover reveal) -->
-        <button 
-          @click.stop="prevSlide"
-          class="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer"
-          aria-label="Slide trước"
-        >
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <button 
-          @click.stop="nextSlide"
-          class="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer"
-          aria-label="Slide tiếp theo"
-        >
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-
-        <!-- Bottom Navigation Indicators (Dots & Active Pill) -->
-        <div class="absolute bottom-5 right-5 sm:right-7 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 shadow-md">
-          <button
-            v-for="(slide, sIdx) in featuredSlides"
-            :key="slide.id"
-            @click.stop="goToSlide(sIdx)"
-            class="h-2 rounded-full transition-colors duration-300 cursor-pointer"
-            :class="currentSlideIndex === sIdx ? 'w-7 bg-red-500' : 'w-2 bg-white/40 hover:bg-white/75'"
-            :title="slide.title"
-          ></button>
+        <!-- Side Promo Banners (SIDE_PROMO) -->
+        <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5 lg:h-[420px]">
+          <component
+            :is="isExternalUrl(promo.link) ? 'a' : 'router-link'"
+            v-for="promo in sidePromoBanners.slice(0, 2)"
+            :key="promo.id"
+            :to="!isExternalUrl(promo.link) ? promo.link : undefined"
+            :href="isExternalUrl(promo.link) ? promo.link : undefined"
+            :target="isExternalUrl(promo.link) ? '_blank' : undefined"
+            :rel="isExternalUrl(promo.link) ? 'noopener noreferrer' : undefined"
+            @click="trackBannerClick(promo)"
+            class="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm h-[140px] sm:h-[180px] lg:h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+          >
+            <img
+              :src="promo.image"
+              :alt="promo.title"
+              class="w-full h-full object-cover object-center transition-opacity duration-300 group-hover:opacity-90"
+              loading="eager"
+            />
+            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none"></div>
+            <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 pointer-events-none">
+              <span class="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-2">{{ promo.title }}</span>
+              <span class="text-xs font-semibold text-white/90 shrink-0" aria-hidden="true">→</span>
+            </div>
+          </component>
         </div>
       </div>
 
@@ -172,6 +206,47 @@
         <router-link to="/products" class="catalog-shelf-link">Khám phá sản phẩm <span aria-hidden="true">→</span></router-link>
       </template>
     </RecommendationCarousel>
+
+    <!-- Mid-Page Promotional Banners (BOTTOM_CARD) -->
+    <section v-if="bottomPromoBanners.length > 0" aria-label="Ưu đãi & Khuyến mãi nổi bật" class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight">Ưu Đãi Nổi Bật</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">Chương trình khuyến mãi và bộ sưu tập đang diễn ra</p>
+        </div>
+        <router-link to="/products" class="catalog-shelf-link">
+          Xem tất cả <span aria-hidden="true">→</span>
+        </router-link>
+      </div>
+      <div class="relative overflow-hidden rounded-2xl select-none pointer-events-none">
+        <div class="flex w-max promo-marquee-track">
+          <div
+            v-for="copy in 2"
+            :key="copy"
+            :aria-hidden="copy === 2 ? 'true' : undefined"
+            class="flex shrink-0 gap-4 pr-4"
+          >
+            <div
+              v-for="card in promoMarqueeItems"
+              :key="`${copy}-${card.id}`"
+              class="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm h-40 sm:h-44 w-[290px] sm:w-[360px] lg:w-[400px] shrink-0"
+            >
+              <img
+                :src="card.image"
+                :alt="copy === 1 ? card.title : ''"
+                class="w-full h-full object-cover object-center"
+                loading="lazy"
+                draggable="false"
+              />
+              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+              <div class="absolute bottom-3.5 left-4 right-4">
+                <span class="text-sm font-semibold text-white leading-snug line-clamp-2">{{ card.title }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <template v-for="shelf in catalogShelves" :key="shelf.key">
       <RecommendationCarousel
@@ -325,12 +400,59 @@ const loadTrendingKeywords = async () => {
   }
 }
 
-// Flagship Showcase Slides
+// Flagship Showcase & Promo Banners
 interface FeaturedSlide {
   id: number
   title: string
   image: string
   link: string
+  isLive?: boolean
+}
+
+const sidePromoBanners = ref<FeaturedSlide[]>([
+  {
+    id: -101,
+    title: 'Laptop AI & Ultrabook 2026 — Ưu đãi sinh viên',
+    image: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=800&auto=format&fit=crop&q=80',
+    link: '/products?keyword=Laptop'
+  },
+  {
+    id: -102,
+    title: 'Phụ kiện bàn phím cơ & âm thanh Hi-Res',
+    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&auto=format&fit=crop&q=80',
+    link: '/products?keyword=Bàn+phím'
+  }
+])
+
+const bottomPromoBanners = ref<FeaturedSlide[]>([
+  {
+    id: -201,
+    title: 'Hệ sinh thái Apple — MacBook, iPhone, iPad chính hãng',
+    image: '/banners/promo-apple.jpg',
+    link: '/products?keyword=Apple'
+  },
+  {
+    id: -202,
+    title: 'Góc Gaming ROG & Màn hình tần số quét cao',
+    image: '/banners/promo-gaming.jpg',
+    link: '/products?keyword=Gaming'
+  },
+  {
+    id: -203,
+    title: 'Tai nghe chống ồn & Loa không dây cao cấp',
+    image: '/banners/promo-audio.jpg',
+    link: '/products?keyword=Tai+nghe'
+  }
+])
+
+const promoMarqueeItems = computed(() => bottomPromoBanners.value.slice(0, 3))
+
+const isExternalUrl = (url?: string): boolean => Boolean(url && /^https?:\/\//i.test(url))
+
+const trackBannerClick = (banner: FeaturedSlide) => {
+  if (banner.isLive && banner.id > 0) {
+    void bannerApi.recordClick(banner.id).catch(() => {})
+  }
 }
 
 const featuredSlides = ref<FeaturedSlide[]>([
@@ -410,21 +532,31 @@ const formatCurrency = (value?: number | null): string => {
 
 
 
-const loadHeroBanners = async () => {
+const mapBannerToSlide = (b: { id: number; title: string; imageUrl: string; linkUrl: string }): FeaturedSlide => ({
+  id: b.id,
+  title: b.title,
+  image: b.imageUrl,
+  link: b.linkUrl || '/products',
+  isLive: true
+})
+
+const loadBannersByPosition = async (position: string, target: { value: FeaturedSlide[] }) => {
   try {
-    const res = await bannerApi.getActiveBanners('HERO_SLIDER')
+    const res = await bannerApi.getActiveBanners(position)
     if (res.success && res.data && res.data.length > 0) {
-      featuredSlides.value = res.data.map(b => ({
-        id: b.id,
-        title: b.title,
-        image: b.imageUrl,
-        link: b.linkUrl
-      }))
+      target.value = res.data.map(mapBannerToSlide)
     }
-  } catch (err) {
-    // Keep fallback featuredSlides
+  } catch {
+    // Keep fallback banners when API is unavailable or empty
   }
 }
+
+const loadHeroBanners = () =>
+  Promise.allSettled([
+    loadBannersByPosition('HERO_SLIDER', featuredSlides),
+    loadBannersByPosition('SIDE_PROMO', sidePromoBanners),
+    loadBannersByPosition('BOTTOM_CARD', bottomPromoBanners)
+  ])
 
 const loadBestSellers = async () => {
   loadingBestSellers.value = true
@@ -582,6 +714,26 @@ onUnmounted(() => {
 .hero-slide-fade-enter-from,
 .hero-slide-fade-leave-to {
   opacity: 0;
+}
+
+@keyframes promo-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.promo-marquee-track {
+  animation: promo-marquee 22s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-marquee-track {
+    animation: none;
+  }
 }
 
 </style>

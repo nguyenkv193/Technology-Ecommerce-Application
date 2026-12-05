@@ -223,10 +223,10 @@
             <label class="block text-xs font-semibold text-zinc-700 mb-1">URL Ảnh Banner (Desktop) *</label>
             <input
               v-model="form.imageUrl"
-              type="url"
+              type="text"
               required
               aria-label="URL Ảnh Banner"
-              placeholder="https://images.unsplash.com/..."
+              placeholder="/banners/promo-apple.jpg hoặc https://..."
               class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
             />
             <!-- Image live preview -->
@@ -235,17 +235,20 @@
             </div>
           </div>
 
-          <div>
+          <div v-if="form.position !== 'BOTTOM_CARD'">
             <label class="block text-xs font-semibold text-zinc-700 mb-1">Đường dẫn khi Click (Link URL) *</label>
             <input
               v-model="form.linkUrl"
               type="text"
-              required
+              :required="form.position !== 'BOTTOM_CARD'"
               aria-label="Đường dẫn khi Click"
               placeholder="/products/3 hoặc https://..."
               class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
             />
           </div>
+          <p v-else class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            Vị trí Ưu đãi nổi bật hiển thị tối đa 3 slide chạy chuyển động tự động trên trang chủ và không bấm vào được.
+          </p>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -278,7 +281,7 @@
               />
             </div>
 
-            <div>
+            <div v-if="form.position !== 'BOTTOM_CARD'">
               <label class="block text-xs font-semibold text-zinc-700 mb-1">Mở liên kết</label>
               <CustomSelect
                 v-model="form.targetType"
@@ -337,7 +340,7 @@ const selectedStatus = ref<string>('ALL')
 const bannerPositionOptions: CustomSelectOption[] = [
   { value: 'HERO_SLIDER', label: 'Hero Slider (Chính giữa)' },
   { value: 'SIDE_PROMO', label: 'Side Promo (Góc phải)' },
-  { value: 'BOTTOM_CARD', label: 'Bottom Card (Dưới cùng)' },
+  { value: 'BOTTOM_CARD', label: 'Ưu đãi nổi bật (Slide chạy)' },
   { value: 'POPUP', label: 'Popup khuyến mãi' }
 ]
 
@@ -450,10 +453,14 @@ const saveBanner = async () => {
   formError.value = ''
   isSubmitting.value = true
   try {
+    const payload = {
+      ...form.value,
+      linkUrl: form.value.position === 'BOTTOM_CARD' ? (form.value.linkUrl.trim() || '#') : form.value.linkUrl
+    }
     if (isEditing.value && currentBannerId.value) {
-      await updateBanner(currentBannerId.value, form.value)
+      await updateBanner(currentBannerId.value, payload)
     } else {
-      await createBanner(form.value)
+      await createBanner(payload)
     }
     closeModal()
     await loadBanners()
@@ -501,7 +508,7 @@ const formatPosition = (pos: string) => {
   switch (pos) {
     case 'HERO_SLIDER': return 'Hero Slider'
     case 'SIDE_PROMO': return 'Side Promo'
-    case 'BOTTOM_CARD': return 'Bottom Card'
+    case 'BOTTOM_CARD': return 'Ưu đãi nổi bật'
     case 'POPUP': return 'Popup'
     default: return pos
   }
