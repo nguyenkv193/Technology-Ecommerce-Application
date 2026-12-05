@@ -42,129 +42,8 @@
     </div>
   </div>
 
-  <!-- Subtle Ambient Petals & Corner Lanterns (pointer-events-none, non-blocking) -->
+  <!-- Subtle Ambient Petals (pointer-events-none, non-blocking) -->
   <div class="tet-ambient fixed inset-0 z-30 pointer-events-none overflow-hidden select-none" aria-hidden="true">
-    <!-- Left Lantern -->
-    <div
-      class="hidden xl:block absolute left-3 opacity-90 tet-lantern-sway transition-[top] duration-200"
-      :class="dismissed ? 'top-16' : 'top-[100px]'"
-    >
-      <svg class="w-11 h-[84px] drop-shadow-md" viewBox="0 0 80 150" fill="none">
-        <defs>
-          <radialGradient id="tetLanternGlowL" cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stop-color="#fb923c" />
-            <stop offset="38%" stop-color="#dc2626" />
-            <stop offset="82%" stop-color="#991b1b" />
-            <stop offset="100%" stop-color="#6b1010" />
-          </radialGradient>
-          <linearGradient id="tetGoldTrimL" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#b45309" />
-            <stop offset="35%" stop-color="#fde68a" />
-            <stop offset="65%" stop-color="#f59e0b" />
-            <stop offset="100%" stop-color="#92400e" />
-          </linearGradient>
-          <linearGradient id="tetTasselL" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#dc2626" />
-            <stop offset="70%" stop-color="#b91c1c" />
-            <stop offset="100%" stop-color="#fbbf24" />
-          </linearGradient>
-        </defs>
-        <!-- Hanging cord & ornamental knot -->
-        <line x1="40" y1="0" x2="40" y2="16" stroke="#d97706" stroke-width="2" />
-        <path d="M40 12L45 17L40 22L35 17Z" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2" />
-        <circle cx="40" cy="24" r="2.2" fill="#fde68a" />
-
-        <!-- Top ornate collar -->
-        <rect x="27" y="26" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimL)" />
-        <rect x="30" y="24.5" width="20" height="2" rx="1" fill="#fde68a" />
-
-        <!-- Glowing lantern body -->
-        <path
-          d="M27 32C12 36 8 52 10 66C12 80 18 90 27 94L53 94C62 90 68 80 70 66C72 52 68 36 53 32Z"
-          fill="url(#tetLanternGlowL)"
-          stroke="#f59e0b"
-          stroke-width="1.2"
-        />
-        <!-- Curved bamboo ribs -->
-        <path d="M33 32C22 44 21 78 33 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
-        <path d="M47 32C58 44 59 78 47 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
-        <line x1="40" y1="32" x2="40" y2="94" stroke="#fca5a5" stroke-opacity="0.28" stroke-width="1" />
-
-        <!-- Center gold diamond medallion -->
-        <path d="M40 48L54 62L40 76L26 62Z" fill="#7f1d1d" fill-opacity="0.88" stroke="#fde68a" stroke-width="1.4" />
-        <path d="M40 51L51 62L40 73L29 62Z" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="0.8" />
-        <text x="40" y="66.5" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700" font-family="serif">福</text>
-
-        <!-- Bottom ornate collar & gold bead -->
-        <rect x="27" y="93" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimL)" />
-        <circle cx="40" cy="103" r="3.2" fill="url(#tetGoldTrimL)" />
-
-        <!-- Flowing multi-strand silk tassel -->
-        <path d="M35 106C33 119 32 132 31 142" stroke="url(#tetTasselL)" stroke-width="1.6" stroke-linecap="round" />
-        <path d="M38 106C37 120 37 134 36.5 146" stroke="url(#tetTasselL)" stroke-width="1.8" stroke-linecap="round" />
-        <path d="M40 106L40 148" stroke="url(#tetTasselL)" stroke-width="2" stroke-linecap="round" />
-        <path d="M42 106C43 120 43 134 43.5 146" stroke="url(#tetTasselL)" stroke-width="1.8" stroke-linecap="round" />
-        <path d="M45 106C47 119 48 132 49 142" stroke="url(#tetTasselL)" stroke-width="1.6" stroke-linecap="round" />
-      </svg>
-    </div>
-
-    <!-- Right Lantern -->
-    <div
-      class="hidden xl:block absolute right-3 opacity-90 tet-lantern-sway-delayed transition-[top] duration-200"
-      :class="dismissed ? 'top-16' : 'top-[100px]'"
-    >
-      <svg class="w-11 h-[84px] drop-shadow-md" viewBox="0 0 80 150" fill="none">
-        <defs>
-          <radialGradient id="tetLanternGlowR" cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stop-color="#fb923c" />
-            <stop offset="38%" stop-color="#dc2626" />
-            <stop offset="82%" stop-color="#991b1b" />
-            <stop offset="100%" stop-color="#6b1010" />
-          </radialGradient>
-          <linearGradient id="tetGoldTrimR" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#b45309" />
-            <stop offset="35%" stop-color="#fde68a" />
-            <stop offset="65%" stop-color="#f59e0b" />
-            <stop offset="100%" stop-color="#92400e" />
-          </linearGradient>
-          <linearGradient id="tetTasselR" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#dc2626" />
-            <stop offset="70%" stop-color="#b91c1c" />
-            <stop offset="100%" stop-color="#fbbf24" />
-          </linearGradient>
-        </defs>
-        <line x1="40" y1="0" x2="40" y2="16" stroke="#d97706" stroke-width="2" />
-        <path d="M40 12L45 17L40 22L35 17Z" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2" />
-        <circle cx="40" cy="24" r="2.2" fill="#fde68a" />
-
-        <rect x="27" y="26" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimR)" />
-        <rect x="30" y="24.5" width="20" height="2" rx="1" fill="#fde68a" />
-
-        <path
-          d="M27 32C12 36 8 52 10 66C12 80 18 90 27 94L53 94C62 90 68 80 70 66C72 52 68 36 53 32Z"
-          fill="url(#tetLanternGlowR)"
-          stroke="#f59e0b"
-          stroke-width="1.2"
-        />
-        <path d="M33 32C22 44 21 78 33 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
-        <path d="M47 32C58 44 59 78 47 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
-        <line x1="40" y1="32" x2="40" y2="94" stroke="#fca5a5" stroke-opacity="0.28" stroke-width="1" />
-
-        <path d="M40 48L54 62L40 76L26 62Z" fill="#7f1d1d" fill-opacity="0.88" stroke="#fde68a" stroke-width="1.4" />
-        <path d="M40 51L51 62L40 73L29 62Z" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="0.8" />
-        <text x="40" y="66.5" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700" font-family="serif">祿</text>
-
-        <rect x="27" y="93" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimR)" />
-        <circle cx="40" cy="103" r="3.2" fill="url(#tetGoldTrimR)" />
-
-        <path d="M35 106C33 119 32 132 31 142" stroke="url(#tetTasselR)" stroke-width="1.6" stroke-linecap="round" />
-        <path d="M38 106C37 120 37 134 36.5 146" stroke="url(#tetTasselR)" stroke-width="1.8" stroke-linecap="round" />
-        <path d="M40 106L40 148" stroke="url(#tetTasselR)" stroke-width="2" stroke-linecap="round" />
-        <path d="M42 106C43 120 43 134 43.5 146" stroke="url(#tetTasselR)" stroke-width="1.8" stroke-linecap="round" />
-        <path d="M45 106C47 119 48 132 49 142" stroke="url(#tetTasselR)" stroke-width="1.6" stroke-linecap="round" />
-      </svg>
-    </div>
-
     <!-- Subtle Falling Hoa Mai & Hoa Đào Petals -->
     <span
       v-for="petal in petals"
@@ -228,29 +107,10 @@ const petals = [
   }
 }
 
-@keyframes lanternSway {
-  0%, 100% {
-    transform: rotate(-2.5deg);
-    transform-origin: top center;
-  }
-  50% {
-    transform: rotate(2.5deg);
-    transform-origin: top center;
-  }
-}
-
 .tet-petal {
   animation-name: tetFall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-}
-
-.tet-lantern-sway {
-  animation: lanternSway 5s ease-in-out infinite;
-}
-
-.tet-lantern-sway-delayed {
-  animation: lanternSway 5.6s ease-in-out -2s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
