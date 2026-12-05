@@ -41,6 +41,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -76,15 +77,16 @@ public class OrderService {
         BigDecimal totalAmount = BigDecimal.ZERO;
         int pointsEarned = 0;
 
-        for (CartItem item : cart.getItems()) {
+        List<CartItem> sortedItems = new ArrayList<>(cart.getItems());
+        sortedItems.sort(Comparator.comparing(item -> item.getVariant().getId()));
+
+        for (CartItem item : sortedItems) {
             ProductVariant variant = item.getVariant();
-            if (variant.getStock() < item.getQuantity()) {
+            int updated = productVariantRepository.decrementStockIfAvailable(variant.getId(), item.getQuantity());
+            if (updated == 0) {
                 throw new AppException(ErrorCode.OUT_OF_STOCK,
-                        "Sản phẩm " + variant.getName() + " (SKU: " + variant.getSku() + ") chỉ còn " + variant.getStock() + " trong kho");
+                        "Sản phẩm " + variant.getName() + " (SKU: " + variant.getSku() + ") không đủ số lượng trong kho");
             }
-            // Khấu trừ tồn kho
-            variant.setStock(variant.getStock() - item.getQuantity());
-            productVariantRepository.save(variant);
 
             BigDecimal lineTotal = variant.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             totalAmount = totalAmount.add(lineTotal);
@@ -258,13 +260,7 @@ public class OrderService {
         }
 
         // Hoàn lại số lượng tồn kho cho từng biến thể
-        for (OrderItem item : order.getItems()) {
-            ProductVariant variant = item.getVariant();
-            if (variant != null) {
-                variant.setStock(variant.getStock() + item.getQuantity());
-                productVariantRepository.save(variant);
-            }
-        }
+        restoreOrderStock(order);
 
         order.setOrderStatus(OrderStatus.CANCELLED);
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
@@ -287,13 +283,7 @@ public class OrderService {
 
         // Nếu admin chuyển trạng thái sang CANCELLED mà trước đó chưa hủy -> hoàn tồn kho
         if (newStatus == OrderStatus.CANCELLED && oldStatus != OrderStatus.CANCELLED) {
-            for (OrderItem item : order.getItems()) {
-                ProductVariant variant = item.getVariant();
-                if (variant != null) {
-                    variant.setStock(variant.getStock() + item.getQuantity());
-                    productVariantRepository.save(variant);
-                }
-            }
+            restoreOrderStock(order);
         }
 
         order.setOrderStatus(newStatus);
@@ -352,13 +342,7 @@ public class OrderService {
                 );
 
         for (Order order : expiredOrders) {
-            for (OrderItem item : order.getItems()) {
-                ProductVariant variant = item.getVariant();
-                if (variant != null) {
-                    variant.setStock(variant.getStock() + item.getQuantity());
-                    productVariantRepository.save(variant);
-                }
-            }
+            restoreOrderStock(order);
             order.setOrderStatus(OrderStatus.CANCELLED);
             order.setPaymentStatus(PaymentStatus.FAILED);
             Order savedExpired = orderRepository.save(order);
@@ -367,6 +351,14 @@ public class OrderService {
         }
 
         return expiredOrders.size();
+    }
+
+    private void restoreOrderStock(Order order) {
+        if (order.getItems() == null) return;
+        order.getItems().stream()
+                .filter(item -> item.getVariant() != null)
+                .sorted(Comparator.comparing(item -> item.getVariant().getId()))
+                .forEach(item -> productVariantRepository.incrementStock(item.getVariant().getId(), item.getQuantity()));
     }
 
     private void refundUsedPointsIfNeeded(Order order) {

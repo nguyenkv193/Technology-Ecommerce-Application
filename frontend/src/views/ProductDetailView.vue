@@ -75,14 +75,10 @@
           </div>
         </div>
 
-        <div v-if="storefront.storePolicy.officialProductText || selectedCityAvailability?.deliveryEstimate" class="hidden md:flex items-center gap-3">
-          <div v-if="storefront.storePolicy.officialProductText" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+        <div v-if="storefront.storePolicy.officialProductText" class="hidden md:flex items-center gap-3">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>{{ storefront.storePolicy.officialProductText }}</span>
-          </div>
-          <div v-if="selectedCityAvailability?.deliveryEstimate" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">
-            <svg class="w-3.5 h-3.5 text-amber-600 fill-current shrink-0" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>{{ selectedCityAvailability.deliveryEstimate }}</span>
           </div>
         </div>
       </div>
@@ -496,38 +492,16 @@
           </div>
         </div>
 
-        <!-- Store Location & Stock Status -->
-        <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5 text-zinc-600 font-medium">
-              <svg class="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Xem siêu thị có hàng:</span>
-            </div>
-            <select v-if="activeCityAvailability.length"
-              v-model="selectedCity"
-              aria-label="Chọn thành phố xem tồn kho"
-              class="bg-white border border-zinc-200 rounded-lg px-2 py-1 text-xs font-semibold text-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
-            >
-              <option v-for="city in activeCityAvailability" :key="city.cityCode" :value="city.cityCode">
-                {{ city.cityName }}<template v-if="city.storeCount != null"> ({{ city.storeCount }} siêu thị)</template>
-              </option>
-            </select>
-            <span v-else class="text-[11px] text-zinc-400">Chưa có dữ liệu tồn kho theo siêu thị</span>
-          </div>
-
-          <div class="flex items-center gap-2 pt-1">
-            <span v-if="selectedCityAvailability?.stockCount != null && selectedCityAvailability.stockCount > 0" class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span v-if="selectedCityAvailability.storeCount != null">Có hàng tại {{ selectedCityAvailability.storeCount }} siêu thị ({{ selectedCityAvailability.stockCount }} sản phẩm)</span>
-              <span v-else>Còn {{ selectedCityAvailability.stockCount }} sản phẩm trong khu vực</span>
-            </span>
-            <span v-else-if="selectedCityAvailability" class="inline-flex items-center gap-1.5 text-zinc-500 font-medium bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
-              <span>{{ selectedCityAvailability.stockCount === 0 ? 'Tạm hết hàng tại khu vực này' : selectedCityAvailability.deliveryEstimate || 'Chưa có thông tin tồn kho khu vực' }}</span>
-            </span>
-            <span v-else class="inline-flex items-center gap-1.5 text-zinc-500 font-medium bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
-              <span>Tồn kho phiên bản đang chọn: {{ currentStock }}</span>
-            </span>
-          </div>
+        <!-- Stock Status -->
+        <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-2 text-xs">
+          <span class="text-zinc-600 font-medium">Tình trạng kho:</span>
+          <span v-if="currentStock > 0" class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Còn {{ currentStock }} sản phẩm</span>
+          </span>
+          <span v-else class="inline-flex items-center gap-1.5 text-zinc-500 font-medium bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
+            <span>Tạm hết hàng</span>
+          </span>
         </div>
 
         <!-- Khuyến mãi chính -->
@@ -1167,7 +1141,6 @@ const showMoreOffers = ref<boolean>(false)
 const showReviewForm = ref<boolean>(false)
 const showStickySubNav = ref<boolean>(false)
 const showStickyBottomBar = ref<boolean>(false)
-const selectedCity = ref<string>('')
 const feedbackState = ref<'yes' | 'no' | null>(null)
 
 // Dialog Modals
@@ -1299,8 +1272,6 @@ const activePaymentOffers = computed(() => storefront.value.paymentOffers.filter
 const activeBundleOffers = computed(() => storefront.value.bundleOffers.filter(offer => isDatedOfferActive(offer.startsAt, offer.endsAt)))
 const activeInstallmentPlans = computed(() => storefront.value.installmentPlans.filter(plan => isDatedOfferActive(plan.startsAt, plan.endsAt)))
 const activeTradeInOffers = computed(() => storefront.value.tradeInOffers.filter(offer => isDatedOfferActive(offer.startsAt, offer.endsAt)))
-const activeCityAvailability = computed(() => storefront.value.cityAvailability)
-const selectedCityAvailability = computed(() => activeCityAvailability.value.find(city => city.cityCode === selectedCity.value) || null)
 const hasReviews = computed(() => reviewSummary.value.totalReviews > 0)
 const selectedTradeInOffer = computed(() => activeTradeInOffers.value[selectedTradeInIndex.value] || activeTradeInOffers.value[0] || null)
 const displayedPromotions = computed(() => showMoreOffers.value ? activePromotions.value : activePromotions.value.slice(0, 3))
@@ -1601,7 +1572,6 @@ const loadProductData = async (id: number | string) => {
   selectedVariant.value = null
   activeImage.value = ''
   activeImageIndex.value = 0
-  selectedCity.value = ''
   reviewSummary.value = {
     productId, averageRating: 0, totalReviews: 0, ratingBreakdown: [],
     reviews: { content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, last: true }
@@ -1641,7 +1611,6 @@ const loadStorefrontContent = async (productId: number, requestId: number) => {
     if (requestId !== productRequestId || product.value?.id !== productId) return
     if (response.success && response.data) {
       storefront.value = { ...emptyStorefrontContent(), ...response.data }
-      if (activeCityAvailability.value.length) selectedCity.value = activeCityAvailability.value[0].cityCode
     }
   } catch (error) {
     if (requestId === productRequestId) console.error('Không thể tải nội dung trang sản phẩm:', error)

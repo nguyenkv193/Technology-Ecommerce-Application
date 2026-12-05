@@ -8,6 +8,7 @@ import com.project.techstore.user.dto.*;
 import com.project.techstore.user.entity.Role;
 import com.project.techstore.user.entity.User;
 import com.project.techstore.user.entity.UserStatus;
+import com.project.techstore.user.repository.PointTransactionRepository;
 import com.project.techstore.user.service.AddressService;
 import com.project.techstore.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +45,9 @@ class UserControllerTest {
 
     @MockBean
     private AddressService addressService;
+
+    @MockBean
+    private PointTransactionRepository pointTransactionRepository;
 
     @MockBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;

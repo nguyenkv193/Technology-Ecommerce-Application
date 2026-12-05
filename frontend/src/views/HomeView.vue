@@ -152,7 +152,6 @@
                 <span class="text-xs font-semibold text-white/90 shrink-0" aria-hidden="true">→</span>
               </div>
             </template>
-            </div>
           </component>
         </div>
       </div>
@@ -521,10 +520,10 @@ const trackBannerClick = (banner: FeaturedSlide) => {
 const featuredSlides = ref<FeaturedSlide[]>([
   {
     id: 3,
-    title: 'Bật ý tưởng mới cùng laptop',
+    title: 'Tết lên đời công nghệ cùng MacBook Pro',
     subtitle: 'Góc làm việc mới, cảm hứng mới',
     image: '/banners/tet-laptop.png',
-    link: '/products?keyword=Laptop',
+    link: '/products/3',
     isTet: true
   },
   {
@@ -604,7 +603,7 @@ const formatCurrency = (value?: number | null): string => {
 
 
 const seasonalSeedOverrides = [
-  { match: 'photo-1517336714731-489689fd1ca8', title: 'Bật ý tưởng mới cùng laptop', subtitle: 'Góc làm việc mới, cảm hứng mới', image: '/banners/tet-laptop.png', link: '/products?keyword=Laptop' },
+  { match: 'photo-1517336714731-489689fd1ca8', title: 'Tết lên đời công nghệ cùng MacBook Pro', subtitle: 'Góc làm việc mới, cảm hứng mới', image: '/banners/tet-laptop.png', link: '/products/3' },
   { match: 'photo-1695048133142-1a20484d2569', title: 'Mở lộc đầu năm, sắm công nghệ mới', subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới', image: '/banners/tet-devices.png', link: '/products?keyword=Điện+thoại' },
   { match: 'photo-1603302576837-37561b2e2302', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
   { match: 'photo-1505740420928-5e560c06d30e', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-gaming.png', link: '/products?keyword=Tai+nghe' },

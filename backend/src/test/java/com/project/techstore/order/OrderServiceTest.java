@@ -99,6 +99,7 @@ class OrderServiceTest {
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(sampleUser));
         when(cartRepository.findWithDetailsByUserId(1L)).thenReturn(Optional.of(sampleCart));
+        when(productVariantRepository.decrementStockIfAvailable(20L, 2)).thenReturn(1);
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
             Order o = inv.getArgument(0);
             o.setId(1001L);
@@ -114,9 +115,9 @@ class OrderServiceTest {
         assertEquals("PENDING", response.getOrderStatus());
         assertEquals(1, response.getItems().size());
 
-        // Kiểm tra tồn kho đã bị trừ (10 - 2 = 8)
-        assertEquals(8, sampleVariant.getStock());
-        verify(productVariantRepository, times(1)).save(sampleVariant);
+        // Kiểm tra tồn kho được trừ nguyên tử qua repository
+        verify(productVariantRepository, times(1)).decrementStockIfAvailable(20L, 2);
+        verify(productVariantRepository, never()).save(any());
 
         // Giỏ hàng phải được xóa trắng sau khi checkout
         assertTrue(sampleCart.getItems().isEmpty());
@@ -140,6 +141,24 @@ class OrderServiceTest {
     }
 
     @Test
+    void testCheckoutOutOfStockWhenConcurrentDecrementFails() {
+        CreateOrderFromCartRequest request = CreateOrderFromCartRequest.builder()
+                .recipientName("Nguyễn Văn A")
+                .phoneNumber("0987654321")
+                .shippingAddress("Hà Nội")
+                .paymentMethod(PaymentMethod.COD)
+                .build();
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(sampleUser));
+        when(cartRepository.findWithDetailsByUserId(1L)).thenReturn(Optional.of(sampleCart));
+        when(productVariantRepository.decrementStockIfAvailable(20L, 2)).thenReturn(0);
+
+        AppException ex = assertThrows(AppException.class, () -> orderService.createOrderFromCart(1L, request));
+        assertEquals(ErrorCode.OUT_OF_STOCK, ex.getErrorCode());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
     void testCancelOrderRestoresInventory() {
         sampleVariant.setStock(8);
 
@@ -160,14 +179,15 @@ class OrderServiceTest {
         orderItem.setOrder(order);
 
         when(orderRepository.findWithDetailsById(1001L)).thenReturn(Optional.of(order));
+        when(productVariantRepository.incrementStock(20L, 2)).thenReturn(1);
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
         OrderResponse res = orderService.cancelOrder(1L, 1001L, false);
 
         assertNotNull(res);
         assertEquals("CANCELLED", res.getOrderStatus());
-        // Tồn kho phải được hoàn lại (8 + 2 = 10)
-        assertEquals(10, sampleVariant.getStock());
-        verify(productVariantRepository, times(1)).save(sampleVariant);
+        // Tồn kho được hoàn lại nguyên tử qua repository
+        verify(productVariantRepository, times(1)).incrementStock(20L, 2);
+        verify(productVariantRepository, never()).save(any());
     }
 }
