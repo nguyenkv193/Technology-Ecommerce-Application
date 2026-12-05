@@ -136,10 +136,10 @@
           </router-link>
 
           <!-- Notification Bell -->
-          <div v-if="authStore.isAuthenticated" class="relative">
+          <div v-if="authStore.isAuthenticated" ref="notifContainer" class="relative">
             <button
               type="button"
-              @click="toggleNotifications"
+              @click.stop="toggleNotifications"
               class="relative p-2 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition cursor-pointer"
               title="Thông báo"
             >
@@ -151,12 +151,6 @@
                 {{ notificationStore.unreadCount > 99 ? '99+' : notificationStore.unreadCount }}
               </span>
             </button>
-
-            <div
-              v-if="notifOpen"
-              class="fixed inset-0 z-40"
-              @click="notifOpen = false"
-            ></div>
 
             <div
               v-if="notifOpen"
@@ -306,7 +300,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bell, Search } from 'lucide-vue-next'
 import CategoryMegaMenu from '@/components/CategoryMegaMenu.vue'
@@ -326,7 +320,32 @@ const notificationStore = useNotificationStore()
 
 const userMenuOpen = ref<boolean>(false)
 const notifOpen = ref<boolean>(false)
+const notifContainer = ref<HTMLElement | null>(null)
 const mobileSearchOpen = ref<boolean>(false)
+
+const handleDocumentClick = (event: MouseEvent) => {
+  if (!notifOpen.value) return
+  const target = event.target as Node | null
+  if (target && notifContainer.value && !notifContainer.value.contains(target)) {
+    notifOpen.value = false
+  }
+}
+
+const handleDocumentKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    notifOpen.value = false
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleDocumentClick)
+  document.addEventListener('keydown', handleDocumentKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleDocumentClick)
+  document.removeEventListener('keydown', handleDocumentKeydown)
+})
 
 const toggleNotifications = () => {
   userMenuOpen.value = false
