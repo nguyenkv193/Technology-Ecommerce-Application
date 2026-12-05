@@ -6,10 +6,10 @@
     </div>
 
     <div class="space-y-1">
-      <div class="text-2xl font-semibold text-zinc-900 tracking-tight font-mono tabular-nums">
+      <div class="text-2xl font-semibold text-zinc-900 tracking-tight tabular-nums">
         {{ value }}
       </div>
-      <div v-if="change" class="flex items-center gap-1.5 text-xs font-mono">
+      <div v-if="change" class="flex items-center gap-1.5 text-xs">
         <span
           class="font-medium inline-flex items-center gap-0.5"
           :class="isPositive ? 'text-emerald-600' : 'text-rose-600'"
@@ -19,7 +19,7 @@
         </span>
         <span class="text-zinc-500">so với tháng trước</span>
       </div>
-      <div v-else-if="subtitle" class="text-xs text-zinc-500 font-mono">
+      <div v-else-if="subtitle" class="text-xs text-zinc-500">
         {{ subtitle }}
       </div>
     </div>

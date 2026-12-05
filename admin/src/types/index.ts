@@ -39,6 +39,25 @@ export interface AuthLoginResponse {
   user: User
 }
 
+export interface CategoryHighlightItem {
+  label: string
+  keyword: string
+  iconKey?: string
+}
+
+export interface CategoryPromoBanner {
+  tag?: string
+  title?: string
+  subtitle?: string
+  imageUrl?: string
+  link?: string
+}
+
+export interface CategoryMegaMenuConfig {
+  highlights?: CategoryHighlightItem[]
+  promoBanner?: CategoryPromoBanner
+}
+
 export interface Category {
   id: number
   name: string
@@ -48,6 +67,7 @@ export interface Category {
   iconUrl?: string
   displayOrder?: number
   productCount?: number
+  megaMenuConfig?: CategoryMegaMenuConfig | null
   children?: Category[]
 }
 

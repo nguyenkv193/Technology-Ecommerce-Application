@@ -260,13 +260,37 @@
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">Hình thức thanh toán</label>
             <div class="grid grid-cols-2 gap-2 text-xs">
-              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 cursor-pointer hover:border-zinc-400 transition">
-                <input type="radio" value="COD" v-model="checkoutForm.paymentMethod" class="accent-zinc-900" />
-                <span class="text-zinc-800">COD (Tiền mặt)</span>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'COD' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="COD" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="COD" />
+                <span class="text-zinc-800 leading-tight">COD (Tiền mặt)</span>
               </label>
-              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 cursor-pointer hover:border-zinc-400 transition">
-                <input type="radio" value="BANK_TRANSFER" v-model="checkoutForm.paymentMethod" class="accent-zinc-900" />
-                <span class="text-zinc-800">VietQR (Chuyển khoản)</span>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'BANK_TRANSFER' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="BANK_TRANSFER" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="BANK_TRANSFER" />
+                <span class="text-zinc-800 leading-tight">VietQR (Chuyển khoản)</span>
+              </label>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'VNPAY' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="VNPAY" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="VNPAY" />
+                <span class="text-zinc-800 leading-tight">VNPay (ATM / QR)</span>
+              </label>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'MOMO' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="MOMO" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="MOMO" />
+                <span class="text-zinc-800 leading-tight">Ví MoMo</span>
               </label>
             </div>
           </div>
@@ -398,6 +422,7 @@ import { authApi } from '@/api/authApi'
 import { behaviorApi } from '@/api/behaviorApi'
 import CustomSearchSelect from '@/components/CustomSearchSelect.vue'
 import VietQrPaymentModal from '@/components/VietQrPaymentModal.vue'
+import PaymentMethodLogo from '@/components/common/PaymentMethodLogo.vue'
 import { 
   vietnamAddressApi, 
   type VietnamProvince, 
@@ -659,6 +684,19 @@ const handleCheckout = async () => {
 
       await Promise.all([cartStore.fetchCart(), authStore.fetchProfile()])
       checkoutForm.pointsToUse = 0
+
+      if (res.data.paymentMethod === 'VNPAY' || res.data.paymentMethod === 'MOMO') {
+        try {
+          const payRes = await orderApi.createPaymentUrl(res.data.id)
+          if (payRes.success && payRes.data?.paymentUrl) {
+            window.location.href = payRes.data.paymentUrl
+            return
+          }
+        } catch (payErr: any) {
+          toast.error(payErr?.message || 'Không thể mở cổng thanh toán, vui lòng thanh toán lại trong Đơn hàng')
+        }
+      }
+
       toast.success('Đặt hàng thành công!')
     }
   } catch (err: any) {

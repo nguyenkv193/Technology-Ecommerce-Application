@@ -15,7 +15,7 @@
     <nav class="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
       <!-- Section: Tổng quan -->
       <div>
-        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase font-mono">
+        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
           Tổng quan
         </div>
         <div class="space-y-1">
@@ -38,7 +38,7 @@
 
       <!-- Section: Quản lý thương mại -->
       <div>
-        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase font-mono">
+        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
           Thương mại & Kho
         </div>
         <div class="space-y-1">
@@ -144,7 +144,7 @@
           </div>
           <div class="truncate">
             <p class="text-xs font-medium text-zinc-800 truncate">{{ authStore.user?.fullName || 'Quản trị viên' }}</p>
-            <p class="text-[10px] font-mono text-zinc-500 truncate">{{ authStore.user?.email || 'admin@techstore.vn' }}</p>
+            <p class="text-[10px] text-zinc-500 truncate">{{ authStore.user?.email || 'admin@techstore.vn' }}</p>
           </div>
         </div>
         <button

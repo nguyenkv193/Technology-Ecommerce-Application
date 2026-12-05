@@ -1,6 +1,27 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
 import CategoryMegaMenu from '../CategoryMegaMenu.vue'
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ fullPath: '/' })
+}))
+
+vi.mock('@/api/catalogApi', () => ({
+  catalogApi: {
+    getCategories: vi.fn().mockResolvedValue({
+      success: true,
+      data: [{ id: 1, name: 'Laptop', slug: 'laptop' }]
+    }),
+    getBrands: vi.fn().mockResolvedValue({
+      success: true,
+      data: [{ id: 1, name: 'Apple', slug: 'apple', logoUrl: '/brands/apple.svg' }]
+    }),
+    getProducts: vi.fn().mockResolvedValue({
+      success: true,
+      data: { content: [] }
+    })
+  }
+}))
 
 describe('CategoryMegaMenu.vue', () => {
   beforeEach(() => {
@@ -39,7 +60,7 @@ describe('CategoryMegaMenu.vue', () => {
 
     // Click to open
     await triggerBtn.trigger('click')
-    await wrapper.vm.$nextTick()
+    await flushPromises()
     expect(wrapper.text()).toContain('Danh mục sản phẩm')
     expect(wrapper.text()).toContain('Chuyên trang thương hiệu')
 

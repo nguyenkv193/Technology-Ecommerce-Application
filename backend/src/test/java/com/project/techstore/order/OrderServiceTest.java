@@ -11,6 +11,7 @@ import com.project.techstore.order.entity.Order;
 import com.project.techstore.order.entity.OrderItem;
 import com.project.techstore.order.entity.OrderStatus;
 import com.project.techstore.order.entity.PaymentMethod;
+import com.project.techstore.order.entity.PaymentStatus;
 import com.project.techstore.order.repository.OrderRepository;
 import com.project.techstore.order.service.OrderService;
 import com.project.techstore.product.entity.Product;
@@ -189,5 +190,50 @@ class OrderServiceTest {
         // Tồn kho được hoàn lại nguyên tử qua repository
         verify(productVariantRepository, times(1)).incrementStock(20L, 2);
         verify(productVariantRepository, never()).save(any());
+    }
+
+    @Test
+    void testChangePaymentMethodSuccess() {
+        Order order = Order.builder()
+                .user(sampleUser)
+                .orderCode("ORD-456")
+                .orderStatus(OrderStatus.PENDING)
+                .paymentMethod(PaymentMethod.VNPAY)
+                .paymentStatus(PaymentStatus.FAILED)
+                .items(new ArrayList<>())
+                .build();
+        order.setId(2001L);
+
+        when(orderRepository.findWithDetailsById(2001L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponse res = orderService.changePaymentMethod(1L, 2001L, false, PaymentMethod.MOMO);
+
+        assertEquals("MOMO", res.getPaymentMethod());
+        assertEquals("PENDING", res.getPaymentStatus());
+        assertNotNull(order.getPaymentExpiresAt());
+
+        OrderResponse codRes = orderService.changePaymentMethod(1L, 2001L, false, PaymentMethod.COD);
+        assertEquals("COD", codRes.getPaymentMethod());
+        assertNull(order.getPaymentExpiresAt());
+    }
+
+    @Test
+    void testChangePaymentMethodRejectsPaidOrder() {
+        Order order = Order.builder()
+                .user(sampleUser)
+                .orderCode("ORD-789")
+                .orderStatus(OrderStatus.PENDING)
+                .paymentMethod(PaymentMethod.VNPAY)
+                .paymentStatus(PaymentStatus.PAID)
+                .items(new ArrayList<>())
+                .build();
+        order.setId(2002L);
+
+        when(orderRepository.findWithDetailsById(2002L)).thenReturn(Optional.of(order));
+
+        AppException ex = assertThrows(AppException.class,
+                () -> orderService.changePaymentMethod(1L, 2002L, false, PaymentMethod.COD));
+        assertEquals(ErrorCode.INVALID_REQUEST, ex.getErrorCode());
     }
 }

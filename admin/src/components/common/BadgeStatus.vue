@@ -1,6 +1,6 @@
 <template>
   <span
-    class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium border"
+    class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border"
     :class="statusClass"
   >
     <span>{{ statusLabel }}</span>

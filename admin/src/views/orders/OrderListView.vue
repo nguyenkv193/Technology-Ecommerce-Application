@@ -5,16 +5,16 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Quản lý Đơn hàng</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
             {{ totalElements }} đơn
           </span>
         </div>
-        <p class="text-xs text-zinc-500 mt-1 font-mono">Theo dõi, duyệt đơn thanh toán và điều phối giao vận toàn sàn</p>
+        <p class="text-xs text-zinc-500 mt-1">Theo dõi, duyệt đơn thanh toán và điều phối giao vận toàn sàn</p>
       </div>
 
       <button
         @click="loadOrders"
-        class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-colors self-start sm:self-auto font-mono"
+        class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-colors self-start sm:self-auto"
       >
         <RefreshCw class="w-3.5 h-3.5" :class="{ ' motion-reduce:animate-none': isLoading }" />
         <span>Làm mới</span>
@@ -22,7 +22,7 @@
     </div>
 
     <!-- Status Tabs (Linear Style) -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-zinc-200 font-mono">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-zinc-200">
       <button
         v-for="tab in statusTabs"
         :key="tab.value"
@@ -83,9 +83,9 @@
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-zinc-700">
-          <thead class="text-[11px] font-mono font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
+          <thead class="text-[11px] font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
             <tr>
-              <th class="py-3 px-5 font-mono">Mã đơn hàng</th>
+              <th class="py-3 px-5">Mã đơn hàng</th>
               <th class="py-3 px-4">Khách hàng</th>
               <th class="py-3 px-4">Thanh toán</th>
               <th class="py-3 px-4">Tổng tiền</th>
@@ -94,7 +94,7 @@
               <th class="py-3 px-5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100 font-mono">
+          <tbody class="divide-y divide-zinc-100">
             <tr v-if="isLoading">
               <td colspan="7" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
@@ -120,10 +120,10 @@
               </td>
               <td class="py-3 px-4 font-sans">
                 <div class="font-medium text-zinc-900 text-xs">{{ order.recipientName }}</div>
-                <div class="text-[11px] font-mono text-zinc-500">{{ order.phoneNumber }}</div>
+                <div class="text-[11px] text-zinc-500">{{ order.phoneNumber }}</div>
               </td>
               <td class="py-3 px-4 text-xs">
-                <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700 font-mono text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px]">
                   {{ order.paymentMethod }}
                 </span>
               </td>
@@ -150,7 +150,7 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="p-3.5 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-500 font-mono">
+      <div class="p-3.5 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-500">
         <div>
           Tổng số <span class="font-semibold text-zinc-900">{{ totalElements }}</span> đơn hàng
         </div>

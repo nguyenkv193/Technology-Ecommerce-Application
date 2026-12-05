@@ -7,6 +7,7 @@ import com.project.techstore.common.response.ApiResponse;
 import com.project.techstore.order.dto.CreateOrderFromCartRequest;
 import com.project.techstore.order.dto.OrderResponse;
 import com.project.techstore.order.dto.UpdateOrderStatusRequest;
+import com.project.techstore.order.dto.UpdatePaymentMethodRequest;
 import com.project.techstore.order.entity.OrderStatus;
 import com.project.techstore.order.service.OrderService;
 import com.project.techstore.user.entity.Role;
@@ -91,6 +92,21 @@ public class OrderController {
         boolean isAdmin = currentUser.getRole() == Role.ADMIN;
         OrderResponse order = orderService.cancelOrder(currentUser.getId(), id, isAdmin);
         return ResponseEntity.ok(ApiResponse.success("Đã hủy đơn hàng thành công", order));
+    }
+
+    @PutMapping("/{id}/payment-method")
+    @Operation(summary = "Đổi phương thức thanh toán cho đơn hàng đang chờ thanh toán")
+    public ResponseEntity<ApiResponse<OrderResponse>> changePaymentMethod(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable Long id,
+            @Valid @RequestBody UpdatePaymentMethodRequest request
+    ) {
+        if (currentUser == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        boolean isAdmin = currentUser.getRole() == Role.ADMIN;
+        OrderResponse updated = orderService.changePaymentMethod(currentUser.getId(), id, isAdmin, request.getPaymentMethod());
+        return ResponseEntity.ok(ApiResponse.success("Đã đổi phương thức thanh toán", updated));
     }
 
     @PutMapping("/{id}/confirm-payment")

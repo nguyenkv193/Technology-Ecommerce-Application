@@ -43,6 +43,25 @@ export interface RegisterRequest extends LoginRequest {
   phoneNumber?: string
 }
 
+export interface CategoryHighlightItem {
+  label: string
+  keyword: string
+  iconKey?: string
+}
+
+export interface CategoryPromoBanner {
+  tag?: string
+  title?: string
+  subtitle?: string
+  imageUrl?: string
+  link?: string
+}
+
+export interface CategoryMegaMenuConfig {
+  highlights?: CategoryHighlightItem[]
+  promoBanner?: CategoryPromoBanner
+}
+
 export interface Category {
   id: number
   name: string
@@ -50,6 +69,8 @@ export interface Category {
   description?: string
   imageUrl?: string
   parentId?: number
+  megaMenuConfig?: CategoryMegaMenuConfig | null
+  subCategories?: Category[]
   children?: Category[]
 }
 

@@ -5,7 +5,7 @@
         <label class="block text-xs font-semibold uppercase text-zinc-700">
           Thông số kỹ thuật
         </label>
-        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
           {{ specs.length }} thông số
         </span>
       </div>
@@ -44,7 +44,7 @@
             type="text"
             aria-label="Giá trị thông số"
             placeholder="Giá trị (e.g. Apple M3 Max 14-core, 36GB Unified)"
-            class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
+            class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
           />
         </div>
         <button

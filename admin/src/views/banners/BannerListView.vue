@@ -5,11 +5,11 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Quản lý Banner & Slider</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
             {{ filteredBanners.length }} banner
           </span>
         </div>
-        <p class="text-xs text-zinc-500 mt-1 font-mono">Quản trị các hình ảnh banner quảng cáo trang chủ, hero slider và sự kiện khuyến mãi</p>
+        <p class="text-xs text-zinc-500 mt-1">Quản trị các hình ảnh banner quảng cáo trang chủ, hero slider và sự kiện khuyến mãi</p>
       </div>
 
       <button
@@ -71,7 +71,7 @@
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-zinc-700">
-          <thead class="text-[11px] font-mono font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
+          <thead class="text-[11px] font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
             <tr>
               <th class="py-3 px-5 w-32">Ảnh Banner</th>
               <th class="py-3 px-4">Tiêu đề & Thông tin</th>
@@ -82,7 +82,7 @@
               <th class="py-3 px-5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100 font-mono">
+          <tbody class="divide-y divide-zinc-100">
             <tr v-if="isLoading">
               <td colspan="7" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
@@ -124,7 +124,7 @@
                 <div class="font-semibold text-zinc-900 truncate" :title="b.title">
                   {{ b.title }}
                 </div>
-                <div class="text-[11px] font-mono text-blue-600 truncate mt-0.5" :title="b.linkUrl">
+                <div class="text-[11px] text-blue-600 truncate mt-0.5" :title="b.linkUrl">
                   {{ b.linkUrl }}
                 </div>
               </td>
@@ -140,12 +140,12 @@
               </td>
 
               <!-- Display Order -->
-              <td class="py-3 px-4 text-center font-mono font-bold text-zinc-800">
+              <td class="py-3 px-4 text-center font-bold text-zinc-800">
                 #{{ b.displayOrder }}
               </td>
 
               <!-- Click Count -->
-              <td class="py-3 px-4 text-center font-mono text-zinc-600">
+              <td class="py-3 px-4 text-center text-zinc-600">
                 {{ b.clickCount || 0 }}
               </td>
 
@@ -228,7 +228,7 @@
                 required
                 aria-label="URL Ảnh Banner"
                 placeholder="/banners/promo-apple.jpg hoặc https://..."
-                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
+                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
               />
               <ImageUploadButton folder="banners" @uploaded="(url) => (form.imageUrl = url)" />
             </div>
@@ -246,7 +246,7 @@
               :required="form.position !== 'BOTTOM_CARD'"
               aria-label="Đường dẫn khi Click"
               placeholder="/products/3 hoặc https://..."
-              class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
+              class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
             />
           </div>
           <p v-else class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
@@ -269,7 +269,7 @@
                 v-model.number="form.displayOrder"
                 type="number"
                 min="0"
-                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
+                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
               />
             </div>
           </div>

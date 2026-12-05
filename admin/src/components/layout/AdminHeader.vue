@@ -2,7 +2,7 @@
   <header class="h-14 bg-white/80 backdrop-blur-md border-b border-zinc-200 px-6 flex items-center justify-between shrink-0 relative z-10">
     <!-- Left: Breadcrumb Navigation -->
     <div class="flex items-center gap-2 text-xs">
-      <span class="text-zinc-400 font-mono">TechStore</span>
+      <span class="text-zinc-400">TechStore</span>
       <ChevronRight class="w-3.5 h-3.5 text-zinc-400" />
       <h2 class="font-semibold text-zinc-900 tracking-tight">{{ currentTitle }}</h2>
     </div>
@@ -21,7 +21,7 @@
       </a>
 
       <!-- Role Badge -->
-      <div class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+      <div class="px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
         {{ authStore.user?.role || 'ADMIN' }}
       </div>
     </div>

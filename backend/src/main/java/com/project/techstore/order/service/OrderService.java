@@ -123,7 +123,8 @@ public class OrderService {
         String orderCode = "ORD" + timestamp + shortId;
 
         boolean isQrPayment = request.getPaymentMethod() == PaymentMethod.BANK_TRANSFER
-                || request.getPaymentMethod() == PaymentMethod.VNPAY;
+                || request.getPaymentMethod() == PaymentMethod.VNPAY
+                || request.getPaymentMethod() == PaymentMethod.MOMO;
         Instant paymentExpiresAt = isQrPayment
                 ? Instant.now().plus(Math.max(1, vietQrExpireMinutes), ChronoUnit.MINUTES)
                 : null;
@@ -313,8 +314,10 @@ public class OrderService {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Không thể xác nhận thanh toán cho đơn hàng đã hủy");
         }
 
-        if (order.getPaymentMethod() != PaymentMethod.BANK_TRANSFER && order.getPaymentMethod() != PaymentMethod.VNPAY) {
-            throw new AppException(ErrorCode.INVALID_REQUEST, "Chỉ hỗ trợ xác nhận thanh toán chuyển khoản cho đơn VietQR");
+        if (order.getPaymentMethod() != PaymentMethod.BANK_TRANSFER
+                && order.getPaymentMethod() != PaymentMethod.VNPAY
+                && order.getPaymentMethod() != PaymentMethod.MOMO) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Chỉ hỗ trợ xác nhận thanh toán trực tuyến cho đơn VietQR, VNPay hoặc MoMo");
         }
 
         order.setPaymentStatus(PaymentStatus.PAID);
@@ -332,12 +335,44 @@ public class OrderService {
     }
 
     @Transactional
+    public OrderResponse changePaymentMethod(Long userId, Long orderId, boolean isAdmin, PaymentMethod newMethod) {
+        Order order = orderRepository.findWithDetailsById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND, "Không tìm thấy đơn hàng với ID: " + orderId));
+
+        if (!isAdmin && !order.getUser().getId().equals(userId)) {
+            throw new AppException(ErrorCode.ACCESS_DENIED, "Bạn không có quyền thay đổi phương thức thanh toán cho đơn hàng này");
+        }
+        if (order.getOrderStatus() != OrderStatus.PENDING) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Chỉ có thể đổi phương thức thanh toán khi đơn hàng đang ở trạng thái chờ xử lý");
+        }
+        if (order.getPaymentStatus() == PaymentStatus.PAID || order.getPaymentStatus() == PaymentStatus.REFUNDED) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Không thể đổi phương thức cho đơn hàng đã thanh toán");
+        }
+
+        order.setPaymentMethod(newMethod);
+        if (order.getPaymentStatus() == PaymentStatus.FAILED) {
+            order.setPaymentStatus(PaymentStatus.PENDING);
+        }
+
+        boolean isOnline = newMethod == PaymentMethod.BANK_TRANSFER
+                || newMethod == PaymentMethod.VNPAY
+                || newMethod == PaymentMethod.MOMO;
+        order.setPaymentExpiresAt(isOnline
+                ? Instant.now().plus(Math.max(1, vietQrExpireMinutes), ChronoUnit.MINUTES)
+                : null);
+
+        Order saved = orderRepository.save(order);
+        log.info("Đơn hàng mã={} đã đổi phương thức thanh toán sang {}", order.getOrderCode(), newMethod);
+        return OrderResponse.from(saved);
+    }
+
+    @Transactional
     public int expireOverdueQrOrders() {
         List<Order> expiredOrders = orderRepository
                 .findByOrderStatusAndPaymentStatusAndPaymentMethodInAndPaymentExpiresAtBefore(
                         OrderStatus.PENDING,
                         PaymentStatus.PENDING,
-                        List.of(PaymentMethod.BANK_TRANSFER, PaymentMethod.VNPAY),
+                        List.of(PaymentMethod.BANK_TRANSFER, PaymentMethod.VNPAY, PaymentMethod.MOMO),
                         Instant.now()
                 );
 

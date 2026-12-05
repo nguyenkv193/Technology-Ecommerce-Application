@@ -39,6 +39,9 @@ public class CategoryResponse {
     @Schema(description = "URL hình ảnh đại diện")
     private String imageUrl;
 
+    @Schema(description = "Cấu hình hiển thị Mega Menu")
+    private CategoryMegaMenuConfig megaMenuConfig;
+
     @Schema(description = "Danh sách các danh mục con (nếu có)")
     private List<CategoryResponse> subCategories;
 
@@ -79,6 +82,7 @@ public class CategoryResponse {
                 .parentId(category.getParent() != null ? category.getParent().getId() : null)
                 .parentName(category.getParent() != null ? category.getParent().getName() : null)
                 .imageUrl(category.getImageUrl())
+                .megaMenuConfig(category.getMegaMenuConfig())
                 .subCategories(subs)
                 .status(category.getStatus())
                 .productCount(directCount + subProductCount)
