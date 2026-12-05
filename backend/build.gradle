@@ -50,6 +50,9 @@ dependencies {
     // 7. OpenAPI / Swagger Documentation
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
 
+    // 7b. Jsoup for Tech News RSS & HTML Crawling
+    implementation 'org.jsoup:jsoup:1.18.3'
+
     // 8. MapStruct
     implementation 'org.mapstruct:mapstruct:1.6.2'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'

@@ -8,6 +8,8 @@ import WishlistView from '@/views/WishlistView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import OAuthCallbackView from '@/views/OAuthCallbackView.vue'
 import PaymentResultView from '@/views/PaymentResultView.vue'
+import NewsListView from '@/views/NewsListView.vue'
+import NewsDetailView from '@/views/NewsDetailView.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const routes: Array<RouteRecordRaw> = [
@@ -55,6 +57,16 @@ const routes: Array<RouteRecordRaw> = [
     path: '/payment/result',
     name: 'payment-result',
     component: PaymentResultView
+  },
+  {
+    path: '/news',
+    name: 'news-list',
+    component: NewsListView
+  },
+  {
+    path: '/news/:slug',
+    name: 'news-detail',
+    component: NewsDetailView
   },
   {
     path: '/login',

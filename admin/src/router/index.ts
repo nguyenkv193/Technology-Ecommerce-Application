@@ -56,6 +56,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: 'Quản lý Banner & Slider' }
       },
       {
+        path: 'news',
+        name: 'news',
+        component: () => import('@/views/news/NewsListView.vue'),
+        meta: { title: 'Quản lý Tin công nghệ' }
+      },
+      {
         path: 'orders',
         name: 'orders',
         component: () => import('@/views/orders/OrderListView.vue'),

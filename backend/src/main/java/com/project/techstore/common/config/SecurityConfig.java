@@ -107,6 +107,8 @@ public class SecurityConfig {
                                 "/api/v1/behaviors/trending-keywords",
                                 "/api/v1/banners",
                                 "/api/v1/banners/*",
+                                "/api/v1/news",
+                                "/api/v1/news/**",
                                 "/api/v1/payments/vnpay/ipn",
                                 "/api/v1/payments/vnpay/return"
                         ).permitAll()

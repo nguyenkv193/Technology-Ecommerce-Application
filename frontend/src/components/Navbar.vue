@@ -131,6 +131,9 @@
           <router-link to="/products" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 px-3 py-2 rounded-lg hover:bg-zinc-100 transition hidden sm:inline-block">
             Sản phẩm
           </router-link>
+          <router-link to="/news" class="text-xs font-medium text-zinc-600 hover:text-[#991b1b] px-3 py-2 rounded-lg hover:bg-amber-50/80 transition hidden sm:inline-block">
+            Tin công nghệ
+          </router-link>
 
           <!-- Wishlist -->
           <router-link to="/wishlist" class="relative p-2 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition" title="Danh sách yêu thích">
