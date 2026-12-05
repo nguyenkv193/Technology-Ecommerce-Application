@@ -6,7 +6,7 @@
         <h1 class="text-xl font-semibold tracking-tight text-zinc-900">
           Xin chào, {{ authStore.user?.fullName || 'Quản trị viên' }}
         </h1>
-        <p class="text-xs text-zinc-500 mt-1 font-mono">
+        <p class="text-xs text-zinc-500 mt-1">
           {{ formattedDate }} • Dữ liệu đơn hàng và doanh thu theo thời gian thực
         </p>
       </div>
@@ -22,7 +22,7 @@
         />
         <router-link
           to="/products/create"
-          class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm flex items-center gap-2 transition-all"
+          class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm flex items-center gap-2 transition-colors"
         >
           <Plus class="w-3.5 h-3.5" />
           <span>Thêm sản phẩm</span>
@@ -30,9 +30,9 @@
         <button
           type="button"
           @click="loadData"
-          class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-all font-mono"
+          class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-colors"
         >
-          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
+          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin motion-reduce:animate-none': isLoading }" />
           <span>Làm mới</span>
         </button>
       </div>
@@ -80,13 +80,13 @@
             <p class="text-xs text-zinc-500 mt-0.5">Biểu đồ tổng hợp từ dữ liệu đơn hàng thực tế</p>
           </div>
 
-          <div class="flex items-center gap-1 p-1 rounded-lg bg-zinc-100 border border-zinc-200 text-xs font-mono self-start sm:self-auto shrink-0">
+          <div class="flex items-center gap-1 p-1 rounded-lg bg-zinc-100 border border-zinc-200 text-xs self-start sm:self-auto shrink-0">
             <button
               v-for="range in timeRanges"
               :key="range.id"
               :data-testid="`revenue-range-${range.id}`"
               @click="activeRange = range.id"
-              class="px-2.5 py-1 rounded-md transition-all text-[11px]"
+              class="px-2.5 py-1 rounded-md transition-colors text-[11px]"
               :class="activeRange === range.id ? 'bg-white text-zinc-900 font-semibold shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
             >
               {{ range.label }}
@@ -104,14 +104,14 @@
               v-model="revenueFrom"
               type="date"
               data-testid="revenue-from"
-              class="h-8 px-2.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-700 focus:outline-none focus:border-zinc-900"
+              class="h-8 px-2.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:border-zinc-900"
             />
             <span class="text-zinc-400">–</span>
             <input
               v-model="revenueTo"
               type="date"
               data-testid="revenue-to"
-              class="h-8 px-2.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-700 focus:outline-none focus:border-zinc-900"
+              class="h-8 px-2.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:border-zinc-900"
             />
             <span v-if="revenueRangeError" class="text-[11px] text-rose-600 font-medium">
               {{ revenueRangeError }}
@@ -135,12 +135,12 @@
               <p class="text-xs text-zinc-500 mt-0.5">Theo dõi lượt xem (click), lượt tym, thêm giỏ hàng và mua hàng</p>
             </div>
 
-            <div class="flex items-center gap-1 p-1 rounded-lg bg-zinc-100 border border-zinc-200 text-xs font-mono self-start sm:self-auto shrink-0">
+            <div class="flex items-center gap-1 p-1 rounded-lg bg-zinc-100 border border-zinc-200 text-xs self-start sm:self-auto shrink-0">
               <button
                 v-for="opt in interactionDayOptions"
                 :key="opt.days"
                 @click="changeInteractionDays(opt.days)"
-                class="px-2.5 py-1 rounded-md transition-all text-[11px]"
+                class="px-2.5 py-1 rounded-md transition-colors text-[11px]"
                 :class="interactionMode === 'preset' && interactionDays === opt.days ? 'bg-white text-zinc-900 font-semibold shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
               >
                 {{ opt.label }}
@@ -149,7 +149,7 @@
                 type="button"
                 data-testid="interaction-custom-btn"
                 @click="enableCustomInteractionRange"
-                class="px-2.5 py-1 rounded-md transition-all text-[11px]"
+                class="px-2.5 py-1 rounded-md transition-colors text-[11px]"
                 :class="interactionMode === 'custom' ? 'bg-white text-zinc-900 font-semibold shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
               >
                 Tùy chỉnh
@@ -200,7 +200,7 @@
               <Eye class="w-3.5 h-3.5" />
               <span>Lượt xem</span>
             </div>
-            <div class="text-base font-bold font-mono text-zinc-900 mt-1 tabular-nums">
+            <div class="text-base font-bold text-zinc-900 mt-1 tabular-nums">
               {{ behaviorAnalytics.summary.totalViews.toLocaleString('vi-VN') }}
             </div>
           </div>
@@ -210,7 +210,7 @@
               <Heart class="w-3.5 h-3.5" />
               <span>Lượt tym</span>
             </div>
-            <div class="text-base font-bold font-mono text-zinc-900 mt-1 tabular-nums">
+            <div class="text-base font-bold text-zinc-900 mt-1 tabular-nums">
               {{ behaviorAnalytics.summary.totalWishlists.toLocaleString('vi-VN') }}
             </div>
           </div>
@@ -220,7 +220,7 @@
               <ShoppingCart class="w-3.5 h-3.5" />
               <span>Thêm giỏ</span>
             </div>
-            <div class="text-base font-bold font-mono text-zinc-900 mt-1 tabular-nums">
+            <div class="text-base font-bold text-zinc-900 mt-1 tabular-nums">
               {{ behaviorAnalytics.summary.totalAddToCart.toLocaleString('vi-VN') }}
             </div>
           </div>
@@ -230,7 +230,7 @@
               <CheckCircle2 class="w-3.5 h-3.5" />
               <span>Mua hàng</span>
             </div>
-            <div class="text-base font-bold font-mono text-zinc-900 mt-1 tabular-nums">
+            <div class="text-base font-bold text-zinc-900 mt-1 tabular-nums">
               {{ behaviorAnalytics.summary.totalPurchases.toLocaleString('vi-VN') }}
             </div>
           </div>
@@ -258,7 +258,7 @@
         </div>
 
         <div v-if="isLoadingAnalytics" class="py-12 text-center text-zinc-500 text-xs">
-          <Loader2 class="w-4 h-4 animate-spin mx-auto mb-2 text-zinc-500" />
+          <Loader2 class="w-4 h-4  motion-reduce:animate-none mx-auto mb-2 text-zinc-500" />
           <span>Đang tải bảng xếp hạng...</span>
         </div>
 
@@ -274,7 +274,7 @@
           >
             <!-- Rank Badge -->
             <div
-              class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold shrink-0"
+              class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0"
               :class="rankBadgeClass(idx)"
             >
               {{ idx + 1 }}
@@ -300,7 +300,7 @@
               >
                 {{ item.productName }}
               </router-link>
-              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-mono text-zinc-500 mt-1">
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-zinc-500 mt-1">
                 <span class="text-blue-600 font-medium">{{ item.viewCount }} xem</span>
                 <span class="text-rose-600 font-medium">{{ item.wishlistCount }} tym</span>
                 <span class="text-amber-600 font-medium">{{ item.addToCartCount }} giỏ</span>
@@ -310,10 +310,10 @@
 
             <!-- Score -->
             <div class="text-right shrink-0">
-              <div class="text-xs font-bold font-mono text-zinc-900 tabular-nums">
+              <div class="text-xs font-bold text-zinc-900 tabular-nums">
                 {{ Math.round(item.interactionScore) }}đ
               </div>
-              <div v-if="item.minPrice" class="text-[10px] font-mono text-zinc-400 tabular-nums">
+              <div v-if="item.minPrice" class="text-[10px] text-zinc-400 tabular-nums">
                 {{ formatCompactCurrency(item.minPrice) }}
               </div>
             </div>
@@ -342,7 +342,7 @@
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs text-zinc-700">
-            <thead class="text-[11px] font-mono font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
+            <thead class="text-[11px] font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
               <tr>
                 <th class="py-2.5 px-3 rounded-l-lg">Mã đơn</th>
                 <th class="py-2.5 px-3">Khách hàng</th>
@@ -351,11 +351,11 @@
                 <th class="py-2.5 px-3 text-right rounded-r-lg">Hành động</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-zinc-100 font-mono">
+            <tbody class="divide-y divide-zinc-100">
               <tr v-if="isLoading" class="text-center py-8">
                 <td colspan="5" class="py-8 text-zinc-500">
                   <div class="flex items-center justify-center gap-2">
-                    <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                    <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                     <span>Đang tải dữ liệu...</span>
                   </div>
                 </td>
@@ -377,7 +377,7 @@
                 </td>
                 <td class="py-3 px-3 font-sans">
                   <div class="font-medium text-zinc-900">{{ order.recipientName }}</div>
-                  <div class="text-[11px] font-mono text-zinc-500">{{ order.phoneNumber }}</div>
+                  <div class="text-[11px] text-zinc-500">{{ order.phoneNumber }}</div>
                 </td>
                 <td class="py-3 px-3 font-semibold text-zinc-900 tabular-nums">
                   {{ formatCurrency(order.finalAmount ?? order.totalAmount) }}
@@ -404,13 +404,13 @@
         <!-- Order Status Breakdown (Truly Dynamic) -->
         <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h2 class="text-xs font-semibold text-zinc-900 uppercase tracking-wider font-mono">
+            <h2 class="text-xs font-semibold text-zinc-900 uppercase">
               Trạng thái đơn hàng
             </h2>
-            <span class="text-[10px] font-mono text-zinc-400">Phân loại</span>
+            <span class="text-[10px] text-zinc-400">Phân loại</span>
           </div>
 
-          <div class="space-y-2 text-xs font-mono">
+          <div class="space-y-2 text-xs">
             <router-link
               to="/orders?status=PENDING"
               class="flex items-center justify-between p-2 rounded-lg hover:bg-zinc-50 border border-transparent hover:border-zinc-200 transition-colors"
@@ -481,7 +481,7 @@
         <!-- Quick Shortcuts -->
         <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h2 class="text-xs font-semibold text-zinc-900 uppercase tracking-wider font-mono">
+            <h2 class="text-xs font-semibold text-zinc-900 uppercase">
               Phím tắt thao tác
             </h2>
           </div>
@@ -489,21 +489,21 @@
           <div class="space-y-2 font-sans">
             <router-link
               to="/products/create"
-              class="w-full flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/70 transition-all text-xs"
+              class="w-full flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/70 transition-colors text-xs"
             >
               <span class="text-zinc-800 font-medium">Tạo sản phẩm & SKU mới</span>
               <ChevronRight class="w-3.5 h-3.5 text-zinc-400" />
             </router-link>
             <router-link
               to="/orders"
-              class="w-full flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/70 transition-all text-xs"
+              class="w-full flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/70 transition-colors text-xs"
             >
               <span class="text-zinc-800 font-medium">Xử lý toàn bộ đơn hàng</span>
               <ChevronRight class="w-3.5 h-3.5 text-zinc-400" />
             </router-link>
             <router-link
               to="/users"
-              class="w-full flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/70 transition-all text-xs"
+              class="w-full flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/70 transition-colors text-xs"
             >
               <span class="text-zinc-800 font-medium">Quản lý tài khoản người dùng</span>
               <ChevronRight class="w-3.5 h-3.5 text-zinc-400" />

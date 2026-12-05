@@ -5,18 +5,18 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Quản lý Người dùng</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
             {{ totalElements }} tài khoản
           </span>
         </div>
-        <p class="text-xs text-zinc-500 mt-1 font-mono">Theo dõi tài khoản khách hàng, phân quyền vai trò và khóa/mở khóa truy cập</p>
+        <p class="text-xs text-zinc-500 mt-1">Theo dõi tài khoản khách hàng, phân quyền vai trò và khóa/mở khóa truy cập</p>
       </div>
 
       <button
         @click="loadUsers"
-        class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-all self-start sm:self-auto font-mono"
+        class="px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 text-xs font-medium border border-zinc-200 shadow-xs flex items-center gap-2 transition-colors self-start sm:self-auto"
       >
-        <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
+        <RefreshCw class="w-3.5 h-3.5" :class="{ ' motion-reduce:animate-none': isLoading }" />
         <span>Làm mới</span>
       </button>
     </div>
@@ -28,6 +28,7 @@
         <input
           v-model="keyword"
           type="text"
+          aria-label="Tìm kiếm người dùng"
           placeholder="Tìm theo họ tên, email, số điện thoại..."
           @keyup.enter="handleSearch"
           class="w-full h-9 pl-9 pr-3 rounded-lg bg-zinc-50/70 focus:bg-white border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
@@ -69,7 +70,7 @@
     <div class="bg-white border border-zinc-200 rounded-xl shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-zinc-700">
-          <thead class="text-[11px] font-mono font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
+          <thead class="text-[11px] font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
             <tr>
               <th class="py-3 px-5">Người dùng</th>
               <th class="py-3 px-4">Số điện thoại</th>
@@ -84,7 +85,7 @@
             <tr v-if="isLoading">
               <td colspan="7" class="py-12 text-center text-zinc-500">
                 <div class="flex items-center justify-center gap-2">
-                  <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                  <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                   <span>Đang tải danh sách người dùng...</span>
                 </div>
               </td>
@@ -118,19 +119,19 @@
                       <span>{{ user.fullName }}</span>
                       <span
                         v-if="isSelf(user.id)"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-100 text-zinc-600 border border-zinc-200"
+                        class="px-1.5 py-0.5 rounded text-[10px] bg-zinc-100 text-zinc-600 border border-zinc-200"
                       >
                         Bạn
                       </span>
                     </div>
-                    <div class="text-[11px] font-mono text-zinc-500 truncate">{{ user.email }}</div>
+                    <div class="text-[11px] text-zinc-500 truncate">{{ user.email }}</div>
                   </div>
                 </div>
               </td>
-              <td class="py-3 px-4 font-mono text-zinc-600">
+              <td class="py-3 px-4 text-zinc-600">
                 {{ user.phone || user.phoneNumber || '—' }}
               </td>
-              <td class="py-3 px-4 font-mono">
+              <td class="py-3 px-4">
                 <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px]">
                   {{ user.authProvider || 'LOCAL' }}
                 </span>
@@ -152,7 +153,7 @@
                   {{ getStatusLabel(user.status) }}
                 </span>
               </td>
-              <td class="py-3 px-4 font-mono text-zinc-500 tabular-nums">
+              <td class="py-3 px-4 text-zinc-500 tabular-nums">
                 {{ formatDate(user.createdAt) }}
               </td>
               <td class="py-3 px-5 text-right">
@@ -183,7 +184,7 @@
       <!-- Pagination -->
       <div
         v-if="totalPages > 1"
-        class="px-5 py-3 border-t border-zinc-200 bg-zinc-50/50 flex items-center justify-between text-xs font-mono text-zinc-600"
+        class="px-5 py-3 border-t border-zinc-200 bg-zinc-50/50 flex items-center justify-between text-xs text-zinc-600"
       >
         <span>Trang {{ currentPage + 1 }} / {{ totalPages }}</span>
         <div class="flex items-center gap-2">

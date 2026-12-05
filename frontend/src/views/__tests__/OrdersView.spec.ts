@@ -89,9 +89,6 @@ describe('OrdersView.vue', () => {
       data: {} as any
     })
 
-    // Confirm prompt mock
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
-
     const wrapper = mount(OrdersView, {
       global: {
         stubs: {
@@ -106,13 +103,16 @@ describe('OrdersView.vue', () => {
     expect(wrapper.text()).toContain('iPad Air 5')
     expect(wrapper.text()).toContain('Tran Van C')
 
-    // Click cancel button
+    // Click cancel button then confirm in dialog
     const cancelBtn = wrapper.findAll('button').find(b => b.text().includes('Hủy đơn'))
     expect(cancelBtn).toBeTruthy()
     await cancelBtn!.trigger('click')
 
+    const confirmBtn = wrapper.find('[data-testid="confirm-cancel-order"]')
+    expect(confirmBtn.exists()).toBe(true)
+    await confirmBtn.trigger('click')
+
     expect(wrapper.find('[data-testid="tab-orders"]').attributes('aria-selected')).toBe('true')
-    expect(confirmSpy).toHaveBeenCalled()
     expect(orderApi.cancelOrder).toHaveBeenCalledWith(10)
   })
 

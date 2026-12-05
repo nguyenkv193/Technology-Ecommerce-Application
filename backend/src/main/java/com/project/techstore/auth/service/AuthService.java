@@ -170,7 +170,9 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser(User currentUser) {
-        return UserResponse.from(currentUser);
+        User freshUser = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND, "Không tìm thấy người dùng"));
+        return UserResponse.from(freshUser);
     }
 
     @Transactional(readOnly = true)

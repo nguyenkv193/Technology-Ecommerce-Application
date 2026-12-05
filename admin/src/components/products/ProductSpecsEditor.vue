@@ -2,17 +2,17 @@
   <div class="space-y-4">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-700">
+        <label class="block text-xs font-semibold uppercase text-zinc-700">
           Thông số kỹ thuật
         </label>
-        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
           {{ specs.length }} thông số
         </span>
       </div>
       <button
         type="button"
         @click="addSpec"
-        class="text-xs font-medium text-zinc-700 hover:text-zinc-900 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 shadow-xs transition-all"
+        class="text-xs font-medium text-zinc-700 hover:text-zinc-900 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 shadow-xs transition-colors"
       >
         <Plus class="w-3.5 h-3.5" />
         <span>Thêm thông số</span>
@@ -33,6 +33,7 @@
           <input
             v-model="spec.name"
             type="text"
+            aria-label="Tên thông số"
             placeholder="Tên thông số (e.g. CPU, RAM, GPU)"
             class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
           />
@@ -41,8 +42,9 @@
           <input
             v-model="spec.value"
             type="text"
+            aria-label="Giá trị thông số"
             placeholder="Giá trị (e.g. Apple M3 Max 14-core, 36GB Unified)"
-            class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
+            class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
           />
         </div>
         <button

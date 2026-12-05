@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-[#fafafc] text-zinc-900 flex flex-col font-sans antialiased">
     <router-view />
-    <Toaster position="top-right" :duration="3000" :closeButton="true" richColors />
+    <Toaster position="bottom-right" :duration="2500" :closeButton="false" :richColors="false" theme="light" />
   </div>
 </template>
 

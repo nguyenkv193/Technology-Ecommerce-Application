@@ -29,4 +29,7 @@ public class CategoryRequest {
 
     @Schema(description = "URL hình ảnh đại diện", example = "https://res.cloudinary.com/.../laptop.jpg")
     private String imageUrl;
+
+    @Schema(description = "Cấu hình hiển thị Mega Menu của danh mục")
+    private CategoryMegaMenuConfig megaMenuConfig;
 }

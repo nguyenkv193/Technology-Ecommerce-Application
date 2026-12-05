@@ -79,6 +79,7 @@ public class CategoryService {
                 .description(request.getDescription())
                 .parent(parent)
                 .imageUrl(request.getImageUrl())
+                .megaMenuConfig(request.getMegaMenuConfig())
                 .status("ACTIVE")
                 .build();
 
@@ -99,6 +100,9 @@ public class CategoryService {
         }
         if (request.getImageUrl() != null) {
             category.setImageUrl(request.getImageUrl());
+        }
+        if (request.getMegaMenuConfig() != null) {
+            category.setMegaMenuConfig(request.getMegaMenuConfig());
         }
         if (request.getParentId() != null) {
             if (request.getParentId().equals(id)) {

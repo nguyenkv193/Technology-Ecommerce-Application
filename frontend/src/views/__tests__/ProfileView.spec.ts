@@ -92,9 +92,9 @@ describe('ProfileView.vue', () => {
     await flushPromises()
     expect(authApi.setDefaultAddress).toHaveBeenCalledWith(9)
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     vi.mocked(authApi.deleteAddress).mockResolvedValue({ success: true } as any)
     await wrapper.find('[data-testid="delete-address"]').trigger('click')
+    await wrapper.find('[data-testid="confirm-delete-address"]').trigger('click')
     await flushPromises()
     expect(authApi.deleteAddress).toHaveBeenCalledWith(9)
   })

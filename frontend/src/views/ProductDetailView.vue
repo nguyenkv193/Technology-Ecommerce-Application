@@ -1,7 +1,7 @@
 <template>
   <!-- Loading Skeleton -->
   <div v-if="loading" class="py-24 text-center space-y-4">
-    <div class="inline-block w-10 h-10 border-3 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+    <div class="inline-block w-10 h-10 border-3 border-red-600 border-t-transparent rounded-full  motion-reduce:animate-none"></div>
     <div class="text-xs text-zinc-500 font-medium">Đang tải thông tin sản phẩm...</div>
   </div>
 
@@ -75,14 +75,10 @@
           </div>
         </div>
 
-        <div v-if="storefront.storePolicy.officialProductText || selectedCityAvailability?.deliveryEstimate" class="hidden md:flex items-center gap-3">
-          <div v-if="storefront.storePolicy.officialProductText" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <div v-if="storefront.storePolicy.officialProductText" class="hidden md:flex items-center gap-3">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>{{ storefront.storePolicy.officialProductText }}</span>
-          </div>
-          <div v-if="selectedCityAvailability?.deliveryEstimate" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">
-            <svg class="w-3.5 h-3.5 text-amber-600 fill-current shrink-0" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>{{ selectedCityAvailability.deliveryEstimate }}</span>
           </div>
         </div>
       </div>
@@ -93,7 +89,7 @@
       <Transition name="fade-slide">
         <div 
           v-if="showStickySubNav"
-          class="fixed top-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm py-2 px-4 transition-all"
+          class="fixed top-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm py-2 px-4 transition-colors"
         >
           <div class="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto scrollbar-none px-2 sm:px-4">
             <div class="flex items-center gap-1 sm:gap-2">
@@ -131,7 +127,7 @@
         >
           <!-- Top Left Tag Badges -->
           <div class="absolute top-4 left-4 z-10 flex flex-col gap-2">
-            <span v-if="activeInstallmentPlans.length" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-red-600 text-white shadow-xs">
+            <span v-if="activeInstallmentPlans.length" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-red-600 text-white shadow-xs">
               <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
               <span>Trả góp</span>
             </span>
@@ -164,7 +160,7 @@
           <img v-if="activeImage"
             :src="activeImage"
             :alt="product.name"
-            class="object-contain max-h-[85%] max-w-[85%] transition-transform duration-500 group-hover:scale-105 select-none text-xs text-zinc-400 text-center"
+            class="object-contain max-h-[85%] max-w-[85%] transition-transform duration-500 select-none text-xs text-zinc-400 text-center"
           />
           <div v-else class="text-xs text-zinc-400">Chưa có hình ảnh sản phẩm</div>
 
@@ -305,7 +301,7 @@
 
           <!-- Editorial Article Body with Collapsible Read More -->
           <div 
-            class="space-y-4 text-xs sm:text-sm text-zinc-700 leading-relaxed overflow-hidden transition-all duration-300"
+            class="space-y-4 text-xs sm:text-sm text-zinc-700 leading-relaxed overflow-hidden transition-colors duration-300"
             :class="isExpandedStory ? 'max-h-none' : 'max-h-[320px]'"
           >
             <p v-if="product.description" class="font-medium text-zinc-800 text-sm sm:text-base">
@@ -362,7 +358,7 @@
           <!-- Flash Sale Header with Animated Fire & Live Countdown -->
           <div class="flex items-center justify-between pb-3 border-b border-red-100">
             <div class="flex items-center gap-2">
-              <span class="flex h-6 px-2.5 rounded-lg text-white font-extrabold text-[11px] uppercase items-center gap-1 shadow-xs" :class="primaryPromotion ? 'bg-red-600 animate-pulse' : 'bg-zinc-700'">
+              <span class="flex h-6 px-2.5 rounded-lg text-white font-extrabold text-[11px] uppercase items-center gap-1 shadow-xs" :class="primaryPromotion ? 'bg-red-600' : 'bg-zinc-700'">
                 <svg v-if="primaryPromotion" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                 <span>{{ primaryPromotion?.title || 'Giá bán' }}</span>
               </span>
@@ -417,9 +413,9 @@
         </div>
 
         <!-- Thu Cũ Đổi Mới Banner (Trade-In Offer) -->
-        <div v-if="activeTradeInOffers.length" class="p-3.5 rounded-lg bg-gradient-to-r from-blue-50/80 to-indigo-50/80 border border-blue-200/80 flex items-center justify-between shadow-2xs">
+        <div v-if="activeTradeInOffers.length" class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80 flex items-center justify-between shadow-2xs">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
             </div>
             <div>
@@ -440,7 +436,7 @@
 
         <!-- Variant Selector: Storage Options (Phiên bản cấu hình) -->
         <div v-if="availableVariants.length > 0" class="space-y-2.5">
-          <label class="block text-xs font-bold text-zinc-800 uppercase tracking-wider flex items-center justify-between">
+          <label class="block text-xs font-bold text-zinc-800 uppercase flex items-center justify-between">
             <span>Phiên bản cấu hình / Bộ nhớ:</span>
             <span class="text-zinc-400 font-normal normal-case">Chọn phiên bản phù hợp</span>
           </label>
@@ -471,7 +467,7 @@
 
         <!-- Color Selector (Màu sắc sản phẩm) -->
         <div v-if="colorOptions.length" class="space-y-2.5">
-          <label class="block text-xs font-bold text-zinc-800 uppercase tracking-wider flex items-center justify-between">
+          <label class="block text-xs font-bold text-zinc-800 uppercase flex items-center justify-between">
             <span>Màu sắc:</span>
             <span class="text-zinc-600 font-semibold normal-case">{{ selectedColorName || 'Chưa có thông tin màu' }}</span>
           </label>
@@ -496,37 +492,16 @@
           </div>
         </div>
 
-        <!-- Store Location & Stock Status -->
-        <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5 text-zinc-600 font-medium">
-              <svg class="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Xem siêu thị có hàng:</span>
-            </div>
-            <select v-if="activeCityAvailability.length"
-              v-model="selectedCity"
-              class="bg-white border border-zinc-200 rounded-lg px-2 py-1 text-xs font-semibold text-zinc-800 focus:outline-none"
-            >
-              <option v-for="city in activeCityAvailability" :key="city.cityCode" :value="city.cityCode">
-                {{ city.cityName }}<template v-if="city.storeCount != null"> ({{ city.storeCount }} siêu thị)</template>
-              </option>
-            </select>
-            <span v-else class="text-[11px] text-zinc-400">Chưa có dữ liệu tồn kho theo siêu thị</span>
-          </div>
-
-          <div class="flex items-center gap-2 pt-1">
-            <span v-if="selectedCityAvailability?.stockCount != null && selectedCityAvailability.stockCount > 0" class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
-              <span v-if="selectedCityAvailability.storeCount != null">Có hàng tại {{ selectedCityAvailability.storeCount }} siêu thị ({{ selectedCityAvailability.stockCount }} sản phẩm)</span>
-              <span v-else>Còn {{ selectedCityAvailability.stockCount }} sản phẩm trong khu vực</span>
-            </span>
-            <span v-else-if="selectedCityAvailability" class="inline-flex items-center gap-1.5 text-zinc-500 font-medium bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
-              <span>{{ selectedCityAvailability.stockCount === 0 ? 'Tạm hết hàng tại khu vực này' : selectedCityAvailability.deliveryEstimate || 'Chưa có thông tin tồn kho khu vực' }}</span>
-            </span>
-            <span v-else class="inline-flex items-center gap-1.5 text-zinc-500 font-medium bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
-              <span>Tồn kho phiên bản đang chọn: {{ currentStock }}</span>
-            </span>
-          </div>
+        <!-- Stock Status -->
+        <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-2 text-xs">
+          <span class="text-zinc-600 font-medium">Tình trạng kho:</span>
+          <span v-if="currentStock > 0" class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Còn {{ currentStock }} sản phẩm</span>
+          </span>
+          <span v-else class="inline-flex items-center gap-1.5 text-zinc-500 font-medium bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200">
+            <span>Tạm hết hàng</span>
+          </span>
         </div>
 
         <!-- Khuyến mãi chính -->
@@ -534,7 +509,7 @@
           <div class="bg-gradient-to-r from-red-600 to-rose-600 px-4 py-2.5 flex items-center justify-between text-white">
             <div class="flex items-center gap-2">
               <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-              <h4 class="text-xs font-bold uppercase tracking-wider">Khuyến mãi chính</h4>
+              <h4 class="text-xs font-bold uppercase">Khuyến mãi chính</h4>
             </div>
             <span v-if="primaryPromotion?.endsAt" class="text-[11px] font-semibold bg-white/20 px-2 py-0.5 rounded-full">Đến {{ new Date(primaryPromotion.endsAt).toLocaleDateString('vi-VN') }}</span>
           </div>
@@ -639,9 +614,9 @@
             <button 
               @click="handleBuyNow"
               :disabled="currentStock <= 0 || addingToCart"
-              class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold shadow-md transition-all active:scale-98 disabled:opacity-40 disabled:pointer-events-none flex flex-col items-center justify-center cursor-pointer"
+              class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold shadow-md transition-colors active:scale-98 disabled:opacity-40 disabled:pointer-events-none flex flex-col items-center justify-center cursor-pointer"
             >
-              <span class="text-sm uppercase tracking-wide">MUA NGAY</span>
+              <span class="text-sm uppercase">MUA NGAY</span>
               <span v-if="storefront.storePolicy.shippingText" class="text-[11px] font-normal opacity-90">{{ storefront.storePolicy.shippingText }}</span>
             </button>
 
@@ -649,9 +624,9 @@
             <button v-if="activeInstallmentPlans.length"
               @click="openInstallmentModal"
               :disabled="currentStock <= 0"
-              class="py-3.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold shadow-md transition-all active:scale-98 disabled:opacity-40 disabled:pointer-events-none flex flex-col items-center justify-center cursor-pointer"
+              class="py-3.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold shadow-md transition-colors active:scale-98 disabled:opacity-40 disabled:pointer-events-none flex flex-col items-center justify-center cursor-pointer"
             >
-              <span class="text-sm uppercase tracking-wide">TRẢ GÓP</span>
+              <span class="text-sm uppercase">TRẢ GÓP</span>
               <span class="text-[11px] font-normal opacity-90">{{ activeInstallmentPlans[0].providerName }}</span>
             </button>
           </div>
@@ -660,14 +635,14 @@
           <button 
             @click="handleAddToCart"
             :disabled="currentStock <= 0 || addingToCart"
-            class="w-full py-3 px-4 rounded-xl border-2 border-red-600 text-red-600 hover:bg-red-50 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
+            class="w-full py-3 px-4 rounded-xl border-2 border-red-600 text-red-600 hover:bg-red-50 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
           >
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
             <span>{{ addingToCart ? 'Đang thêm vào giỏ...' : 'Thêm vào giỏ hàng' }}</span>
           </button>
 
           <!-- Toast Message Feedback -->
-          <div v-if="toastMessage" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-semibold text-center animate-fade-in">
+          <div v-if="toastMessage" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-semibold text-center  motion-reduce:animate-none">
             {{ toastMessage }}
           </div>
 
@@ -729,7 +704,7 @@
             </div>
             <div class="flex-1 h-2.5 bg-zinc-200 rounded-full overflow-hidden">
               <div 
-                class="h-full bg-red-600 rounded-full transition-all duration-500" 
+                class="h-full bg-red-600 rounded-full transition-colors duration-500" 
                 :style="{ width: `${bar.percent}%` }"
               ></div>
             </div>
@@ -744,9 +719,9 @@
       <form 
         v-if="showReviewForm" 
         @submit.prevent="handleSubmitReview" 
-        class="p-5 sm:p-6 bg-red-50/40 rounded-xl border border-red-200 space-y-4 animate-fade-in"
+        class="p-5 sm:p-6 bg-red-50/40 rounded-xl border border-red-200 space-y-4  motion-reduce:animate-none"
       >
-        <h4 class="text-xs font-bold text-zinc-800 uppercase tracking-wider">Gửi nhận xét trải nghiệm thiết bị</h4>
+        <h4 class="text-xs font-bold text-zinc-800 uppercase">Gửi nhận xét trải nghiệm thiết bị</h4>
         
         <div class="flex items-center gap-3">
           <span class="text-xs font-semibold text-zinc-700">Đánh giá chung:</span>
@@ -772,6 +747,7 @@
             v-model="newReview.comment"
             rows="3"
             required
+            aria-label="Nội dung đánh giá sản phẩm"
             placeholder="Chia sẻ trải nghiệm thực tế của bạn về sản phẩm..."
             class="w-full bg-white border border-zinc-300 rounded-lg p-3.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition"
           ></textarea>
@@ -945,14 +921,14 @@
           <button 
             @click="handleBuyNow"
             :disabled="currentStock <= 0 || addingToCart"
-            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-black text-xs uppercase tracking-wider shadow-sm transition active:scale-95 disabled:opacity-40 cursor-pointer"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-black text-xs uppercase shadow-sm transition active:scale-95 disabled:opacity-40 cursor-pointer"
           >
             MUA NGAY
           </button>
 
           <button v-if="activeInstallmentPlans.length"
             @click="openInstallmentModal"
-            class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider transition active:scale-95 cursor-pointer hidden sm:block"
+            class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs uppercase transition active:scale-95 cursor-pointer hidden sm:block"
           >
             {{ activeInstallmentPlans[0]?.interestRatePercent === 0 ? 'TRẢ GÓP 0%' : 'TRẢ GÓP' }}
           </button>
@@ -1165,7 +1141,6 @@ const showMoreOffers = ref<boolean>(false)
 const showReviewForm = ref<boolean>(false)
 const showStickySubNav = ref<boolean>(false)
 const showStickyBottomBar = ref<boolean>(false)
-const selectedCity = ref<string>('')
 const feedbackState = ref<'yes' | 'no' | null>(null)
 
 // Dialog Modals
@@ -1297,8 +1272,6 @@ const activePaymentOffers = computed(() => storefront.value.paymentOffers.filter
 const activeBundleOffers = computed(() => storefront.value.bundleOffers.filter(offer => isDatedOfferActive(offer.startsAt, offer.endsAt)))
 const activeInstallmentPlans = computed(() => storefront.value.installmentPlans.filter(plan => isDatedOfferActive(plan.startsAt, plan.endsAt)))
 const activeTradeInOffers = computed(() => storefront.value.tradeInOffers.filter(offer => isDatedOfferActive(offer.startsAt, offer.endsAt)))
-const activeCityAvailability = computed(() => storefront.value.cityAvailability)
-const selectedCityAvailability = computed(() => activeCityAvailability.value.find(city => city.cityCode === selectedCity.value) || null)
 const hasReviews = computed(() => reviewSummary.value.totalReviews > 0)
 const selectedTradeInOffer = computed(() => activeTradeInOffers.value[selectedTradeInIndex.value] || activeTradeInOffers.value[0] || null)
 const displayedPromotions = computed(() => showMoreOffers.value ? activePromotions.value : activePromotions.value.slice(0, 3))
@@ -1599,7 +1572,6 @@ const loadProductData = async (id: number | string) => {
   selectedVariant.value = null
   activeImage.value = ''
   activeImageIndex.value = 0
-  selectedCity.value = ''
   reviewSummary.value = {
     productId, averageRating: 0, totalReviews: 0, ratingBreakdown: [],
     reviews: { content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, last: true }
@@ -1639,7 +1611,6 @@ const loadStorefrontContent = async (productId: number, requestId: number) => {
     if (requestId !== productRequestId || product.value?.id !== productId) return
     if (response.success && response.data) {
       storefront.value = { ...emptyStorefrontContent(), ...response.data }
-      if (activeCityAvailability.value.length) selectedCity.value = activeCityAvailability.value[0].cityCode
     }
   } catch (error) {
     if (requestId === productRequestId) console.error('Không thể tải nội dung trang sản phẩm:', error)
@@ -1702,7 +1673,7 @@ const handleSubmitReview = async () => {
     showReviewForm.value = false
     loadReviews(product.value.id)
   } catch (err: any) {
-    alert(err.message)
+    toast.error(err?.message || 'Không thể gửi đánh giá')
   } finally {
     submittingReview.value = false
   }
@@ -1738,7 +1709,7 @@ onBeforeUnmount(() => {
   to { transform: translateY(0); }
 }
 
-.animate-fade-in {
+.animate-fadeIn {
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 

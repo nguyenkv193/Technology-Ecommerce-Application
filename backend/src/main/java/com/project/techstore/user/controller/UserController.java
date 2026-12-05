@@ -8,6 +8,7 @@ import com.project.techstore.user.dto.*;
 import com.project.techstore.user.entity.Role;
 import com.project.techstore.user.entity.User;
 import com.project.techstore.user.entity.UserStatus;
+import com.project.techstore.user.repository.PointTransactionRepository;
 import com.project.techstore.user.service.AddressService;
 import com.project.techstore.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,6 +33,7 @@ public class UserController {
 
     private final UserService userService;
     private final AddressService addressService;
+    private final PointTransactionRepository pointTransactionRepository;
 
     private User ensureAuthenticated(User currentUser) {
         if (currentUser == null) {
@@ -67,6 +69,20 @@ public class UserController {
     ) {
         userService.changePassword(ensureAuthenticated(currentUser).getId(), request);
         return ResponseEntity.ok(ApiResponse.success("Đổi mật khẩu thành công", null));
+    }
+
+    @GetMapping("/me/points-history")
+    @Operation(summary = "Lấy lịch sử biến động điểm thưởng TechRewards của người dùng hiện tại")
+    public ResponseEntity<ApiResponse<List<PointTransactionResponse>>> getMyPointsHistory(
+            @AuthenticationPrincipal User currentUser
+    ) {
+        Long userId = ensureAuthenticated(currentUser).getId();
+        List<PointTransactionResponse> history = pointTransactionRepository
+                .findTop50ByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(PointTransactionResponse::from)
+                .toList();
+        return ResponseEntity.ok(ApiResponse.success(history));
     }
 
     // ==========================================

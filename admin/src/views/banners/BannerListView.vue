@@ -5,17 +5,17 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Quản lý Banner & Slider</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
             {{ filteredBanners.length }} banner
           </span>
         </div>
-        <p class="text-xs text-zinc-500 mt-1 font-mono">Quản trị các hình ảnh banner quảng cáo trang chủ, hero slider và sự kiện khuyến mãi</p>
+        <p class="text-xs text-zinc-500 mt-1">Quản trị các hình ảnh banner quảng cáo trang chủ, hero slider và sự kiện khuyến mãi</p>
       </div>
 
       <button
         type="button"
         @click="openAddModal"
-        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-all self-start sm:self-auto cursor-pointer"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-colors self-start sm:self-auto cursor-pointer"
       >
         <Plus class="w-3.5 h-3.5" />
         <span>Thêm Banner</span>
@@ -23,12 +23,17 @@
     </div>
 
     <!-- Filters Bar -->
+    <div v-if="listError" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+      {{ listError }}
+    </div>
+
     <div class="bg-white border border-zinc-200 rounded-xl p-2.5 flex flex-wrap items-center gap-2.5 shadow-xs">
       <div class="relative flex-1 min-w-[220px]">
         <Search class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           v-model="keyword"
           type="text"
+          aria-label="Tìm kiếm banner"
           placeholder="Tìm theo tiêu đề banner, link đích..."
           class="w-full h-9 bg-zinc-50/70 focus:bg-white border border-zinc-200 rounded-lg pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
         />
@@ -66,7 +71,7 @@
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-zinc-700">
-          <thead class="text-[11px] font-mono font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
+          <thead class="text-[11px] font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
             <tr>
               <th class="py-3 px-5 w-32">Ảnh Banner</th>
               <th class="py-3 px-4">Tiêu đề & Thông tin</th>
@@ -77,11 +82,11 @@
               <th class="py-3 px-5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100 font-mono">
+          <tbody class="divide-y divide-zinc-100">
             <tr v-if="isLoading">
               <td colspan="7" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
-                  <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                  <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                   <span>Đang tải danh sách banner...</span>
                 </div>
               </td>
@@ -119,7 +124,7 @@
                 <div class="font-semibold text-zinc-900 truncate" :title="b.title">
                   {{ b.title }}
                 </div>
-                <div class="text-[11px] font-mono text-blue-600 truncate mt-0.5" :title="b.linkUrl">
+                <div class="text-[11px] text-blue-600 truncate mt-0.5" :title="b.linkUrl">
                   {{ b.linkUrl }}
                 </div>
               </td>
@@ -135,12 +140,12 @@
               </td>
 
               <!-- Display Order -->
-              <td class="py-3 px-4 text-center font-mono font-bold text-zinc-800">
+              <td class="py-3 px-4 text-center font-bold text-zinc-800">
                 #{{ b.displayOrder }}
               </td>
 
               <!-- Click Count -->
-              <td class="py-3 px-4 text-center font-mono text-zinc-600">
+              <td class="py-3 px-4 text-center text-zinc-600">
                 {{ b.clickCount || 0 }}
               </td>
 
@@ -149,7 +154,7 @@
                 <button
                   type="button"
                   @click="handleToggleStatus(b)"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-all"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-colors"
                   :class="b.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-zinc-100 text-zinc-500 border border-zinc-200 hover:bg-zinc-200'"
                 >
                   {{ b.status === 'ACTIVE' ? 'Hoạt động' : 'Tạm ẩn' }}
@@ -188,7 +193,7 @@
       v-if="showModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
     >
-      <div class="bg-white rounded-2xl border border-zinc-200 max-w-lg w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-2xl border border-zinc-200 max-w-lg w-full p-6 shadow-2xl space-y-5  motion-reduce:animate-none fade-in zoom-in-95 duration-150">
         <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
           <h3 class="text-base font-semibold text-zinc-900">
             {{ isEditing ? 'Cập nhật Banner' : 'Thêm Banner Mới' }}
@@ -199,12 +204,16 @@
         </div>
 
         <form @submit.prevent="saveBanner" class="space-y-4">
+          <div v-if="formError" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+            {{ formError }}
+          </div>
           <div>
             <label class="block text-xs font-semibold text-zinc-700 mb-1">Tiêu đề Banner *</label>
             <input
               v-model="form.title"
               type="text"
               required
+              aria-label="Tiêu đề Banner"
               placeholder="VD: Siêu Phẩm MacBook Pro M3 Pro - Trợ Giá 3 Triệu"
               class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
             />
@@ -212,29 +221,37 @@
 
           <div>
             <label class="block text-xs font-semibold text-zinc-700 mb-1">URL Ảnh Banner (Desktop) *</label>
-            <input
-              v-model="form.imageUrl"
-              type="url"
-              required
-              placeholder="https://images.unsplash.com/..."
-              class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
-            />
+            <div class="flex items-center gap-2">
+              <input
+                v-model="form.imageUrl"
+                type="text"
+                required
+                aria-label="URL Ảnh Banner"
+                placeholder="/banners/promo-apple.jpg hoặc https://..."
+                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
+              />
+              <ImageUploadButton folder="banners" @uploaded="(url) => (form.imageUrl = url)" />
+            </div>
             <!-- Image live preview -->
             <div v-if="form.imageUrl" class="mt-2 h-28 rounded-lg border border-zinc-200 overflow-hidden bg-zinc-100">
               <img :src="form.imageUrl" alt="Preview" class="w-full h-full object-cover" />
             </div>
           </div>
 
-          <div>
+          <div v-if="form.position !== 'BOTTOM_CARD'">
             <label class="block text-xs font-semibold text-zinc-700 mb-1">Đường dẫn khi Click (Link URL) *</label>
             <input
               v-model="form.linkUrl"
               type="text"
-              required
+              :required="form.position !== 'BOTTOM_CARD'"
+              aria-label="Đường dẫn khi Click"
               placeholder="/products/3 hoặc https://..."
-              class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
+              class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
             />
           </div>
+          <p v-else class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            Vị trí Ưu đãi nổi bật hiển thị tối đa 3 slide chạy chuyển động tự động trên trang chủ và không bấm vào được.
+          </p>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -252,7 +269,7 @@
                 v-model.number="form.displayOrder"
                 type="number"
                 min="0"
-                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
+                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
               />
             </div>
           </div>
@@ -267,7 +284,7 @@
               />
             </div>
 
-            <div>
+            <div v-if="form.position !== 'BOTTOM_CARD'">
               <label class="block text-xs font-semibold text-zinc-700 mb-1">Mở liên kết</label>
               <CustomSelect
                 v-model="form.targetType"
@@ -288,7 +305,7 @@
             <button
               type="submit"
               :disabled="isSubmitting"
-              class="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-all disabled:opacity-50"
+              class="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-colors disabled:opacity-50"
             >
               {{ isSubmitting ? 'Đang lưu...' : (isEditing ? 'Lưu thay đổi' : 'Tạo Banner') }}
             </button>
@@ -296,6 +313,16 @@
         </form>
       </div>
     </div>
+
+    <ConfirmModal
+      :is-open="!!bannerToDelete"
+      title="Xóa banner"
+      :message="`Bạn có chắc chắn muốn xóa banner &quot;${bannerToDelete?.title || ''}&quot;?`"
+      confirm-text="Xóa banner"
+      :is-loading="isDeleting"
+      @confirm="confirmDelete"
+      @cancel="bannerToDelete = null"
+    />
   </div>
 </template>
 
@@ -303,6 +330,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { Plus, Search, Edit3, Trash2, Loader2, X } from 'lucide-vue-next'
 import CustomSelect, { type CustomSelectOption } from '@/components/common/CustomSelect.vue'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
+import ImageUploadButton from '@/components/common/ImageUploadButton.vue'
 import type { Banner } from '@/types'
 import { fetchBanners, createBanner, updateBanner, deleteBanner, toggleBannerStatus } from '@/api/banners'
 
@@ -315,7 +344,7 @@ const selectedStatus = ref<string>('ALL')
 const bannerPositionOptions: CustomSelectOption[] = [
   { value: 'HERO_SLIDER', label: 'Hero Slider (Chính giữa)' },
   { value: 'SIDE_PROMO', label: 'Side Promo (Góc phải)' },
-  { value: 'BOTTOM_CARD', label: 'Bottom Card (Dưới cùng)' },
+  { value: 'BOTTOM_CARD', label: 'Ưu đãi nổi bật (Slide chạy)' },
   { value: 'POPUP', label: 'Popup khuyến mãi' }
 ]
 
@@ -419,41 +448,63 @@ const closeModal = () => {
   showModal.value = false
 }
 
+const formError = ref('')
+const listError = ref('')
+const bannerToDelete = ref<Banner | null>(null)
+const isDeleting = ref(false)
+
 const saveBanner = async () => {
+  formError.value = ''
   isSubmitting.value = true
   try {
+    const payload = {
+      ...form.value,
+      linkUrl: form.value.position === 'BOTTOM_CARD' ? (form.value.linkUrl.trim() || '#') : form.value.linkUrl
+    }
     if (isEditing.value && currentBannerId.value) {
-      await updateBanner(currentBannerId.value, form.value)
+      await updateBanner(currentBannerId.value, payload)
     } else {
-      await createBanner(form.value)
+      await createBanner(payload)
     }
     closeModal()
     await loadBanners()
-  } catch (err) {
+  } catch (err: any) {
     console.error('Lỗi khi lưu banner:', err)
-    alert('Có lỗi xảy ra khi lưu banner. Vui lòng thử lại.')
+    formError.value = err?.message || 'Có lỗi xảy ra khi lưu banner. Vui lòng thử lại.'
   } finally {
     isSubmitting.value = false
   }
 }
 
 const handleToggleStatus = async (b: Banner) => {
+  listError.value = ''
   try {
     await toggleBannerStatus(b.id)
     b.status = b.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
-  } catch (err) {
+  } catch (err: any) {
     console.error('Lỗi chuyển trạng thái:', err)
+    listError.value = err?.message || 'Không thể chuyển trạng thái banner.'
   }
 }
 
-const handleDelete = async (b: Banner) => {
-  if (!confirm(`Bạn có chắc muốn xóa banner "${b.title}"?`)) return
+const handleDelete = (b: Banner) => {
+  bannerToDelete.value = b
+}
+
+const confirmDelete = async () => {
+  if (!bannerToDelete.value) return
+  isDeleting.value = true
+  listError.value = ''
   try {
-    await deleteBanner(b.id)
-    banners.value = banners.value.filter(item => item.id !== b.id)
-  } catch (err) {
+    await deleteBanner(bannerToDelete.value.id)
+    banners.value = banners.value.filter(item => item.id !== bannerToDelete.value?.id)
+    bannerToDelete.value = null
+  } catch (err: any) {
     console.error('Lỗi khi xóa banner:', err)
-    alert('Không thể xóa banner này.')
+    listError.value = err?.message || 'Không thể xóa banner này.'
+    bannerToDelete.value = null
+  } finally {
+    isDeleting.value = false
   }
 }
 
@@ -461,7 +512,7 @@ const formatPosition = (pos: string) => {
   switch (pos) {
     case 'HERO_SLIDER': return 'Hero Slider'
     case 'SIDE_PROMO': return 'Side Promo'
-    case 'BOTTOM_CARD': return 'Bottom Card'
+    case 'BOTTOM_CARD': return 'Ưu đãi nổi bật'
     case 'POPUP': return 'Popup'
     default: return pos
   }

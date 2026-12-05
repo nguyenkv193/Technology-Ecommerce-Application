@@ -5,17 +5,17 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Quản lý Danh mục</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
             {{ filteredCategories.length }} danh mục
           </span>
         </div>
-        <p class="text-xs text-zinc-500 mt-1 font-mono">Cấu trúc cây danh mục ngành hàng sản phẩm trên toàn sàn</p>
+        <p class="text-xs text-zinc-500 mt-1">Cấu trúc cây danh mục ngành hàng sản phẩm trên toàn sàn</p>
       </div>
 
       <button
         type="button"
         @click="openAddModal"
-        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-all self-start sm:self-auto"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-colors self-start sm:self-auto"
       >
         <Plus class="w-3.5 h-3.5" />
         <span>Thêm danh mục</span>
@@ -29,6 +29,7 @@
         <input
           v-model="keyword"
           type="text"
+          aria-label="Tìm kiếm danh mục"
           placeholder="Tìm theo tên danh mục, slug, mô tả..."
           class="w-full h-9 bg-zinc-50/70 focus:bg-white border border-zinc-200 rounded-lg pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
         />
@@ -66,20 +67,20 @@
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-zinc-700">
-          <thead class="text-[11px] font-mono font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
+          <thead class="text-[11px] font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
             <tr>
               <th class="py-3 px-5">Tên danh mục</th>
-              <th class="py-3 px-4 font-mono">Slug URL</th>
+              <th class="py-3 px-4">Slug URL</th>
               <th class="py-3 px-4">Mô tả</th>
               <th class="py-3 px-4 text-center">Số sản phẩm</th>
               <th class="py-3 px-5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100 font-mono">
+          <tbody class="divide-y divide-zinc-100">
             <tr v-if="isLoading">
               <td colspan="5" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
-                  <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                  <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                   <span>Đang tải danh mục...</span>
                 </div>
               </td>
@@ -100,7 +101,7 @@
                 </div>
                 <span>{{ cat.name }}</span>
               </td>
-              <td class="py-3 px-4 font-mono text-[11px] text-zinc-500">
+              <td class="py-3 px-4 text-[11px] text-zinc-500">
                 {{ cat.slug }}
               </td>
               <td class="py-3 px-4 text-xs font-sans text-zinc-600 max-w-sm truncate">
@@ -141,7 +142,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm"
       @click.self="isModalOpen = false"
     >
-      <div class="w-full max-w-md bg-white border border-zinc-200 rounded-xl p-5 shadow-2xl space-y-4">
+      <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white border border-zinc-200 rounded-xl p-5 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
           <h3 class="text-sm font-semibold text-zinc-900">
             {{ editingId ? 'Cập nhật danh mục' : 'Thêm danh mục mới' }}
@@ -151,52 +152,159 @@
 
         <form @submit.prevent="submitCategory" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-mono font-medium text-zinc-700 mb-1">Tên danh mục *</label>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Tên danh mục *</label>
             <input
               v-model="modalForm.name"
               @input="autoGenerateSlug"
               type="text"
               required
+              aria-label="Tên danh mục"
               placeholder="e.g. Điện thoại & Phụ kiện"
               class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-mono font-medium text-zinc-700 mb-1">Slug URL *</label>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Slug URL *</label>
             <input
               v-model="modalForm.slug"
               type="text"
               required
+              aria-label="Slug URL"
               placeholder="e.g. dien-thoai-phu-kien"
-              class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
+              class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-mono font-medium text-zinc-700 mb-1">Mô tả</label>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Mô tả</label>
             <textarea
               v-model="modalForm.description"
-              rows="3"
+              rows="2"
+              aria-label="Mô tả danh mục"
               placeholder="Mô tả ngành hàng..."
               class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
             ></textarea>
+          </div>
+
+          <!-- Mega Menu Configuration Section -->
+          <div class="pt-3 border-t border-zinc-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-800">Cấu hình Mega Menu (tùy chọn)</span>
+              <span class="text-[10px] text-zinc-400">Để trống sẽ tự lấy sản phẩm thật</span>
+            </div>
+
+            <!-- Promo Banner Card -->
+            <div class="p-3 rounded-lg bg-zinc-50 border border-zinc-200/80 space-y-2">
+              <div class="text-[11px] font-medium text-zinc-700">Card nổi bật góc phải</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input
+                  v-model="modalForm.promoTag"
+                  type="text"
+                  placeholder="Tag (vd: BÁN CHẠY SỐ 1)"
+                  class="bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                />
+                <input
+                  v-model="modalForm.promoTitle"
+                  type="text"
+                  placeholder="Tiêu đề (vd: MacBook Pro 14)"
+                  class="bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                />
+              </div>
+              <input
+                v-model="modalForm.promoSubtitle"
+                type="text"
+                placeholder="Mô tả ngắn (vd: Chip M3 Pro, pin 18h)"
+                class="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+              />
+              <div class="grid grid-cols-2 gap-2">
+                <input
+                  v-model="modalForm.promoImageUrl"
+                  type="text"
+                  placeholder="URL ảnh banner"
+                  class="bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                />
+                <input
+                  v-model="modalForm.promoLink"
+                  type="text"
+                  placeholder="Link (vd: /products/3)"
+                  class="bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                />
+              </div>
+            </div>
+
+            <!-- Highlights Tags -->
+            <div class="p-3 rounded-lg bg-zinc-50 border border-zinc-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-medium text-zinc-700">Phân loại đặc sắc (tối đa 5)</span>
+                <button
+                  v-if="modalForm.highlights.length < 5"
+                  type="button"
+                  @click="addHighlightRow"
+                  class="text-[11px] font-medium text-zinc-700 hover:text-zinc-950 px-2 py-0.5 rounded border border-zinc-200 bg-white"
+                >
+                  + Thêm ô
+                </button>
+              </div>
+              <div
+                v-for="(hl, idx) in modalForm.highlights"
+                :key="idx"
+                class="grid grid-cols-12 gap-1.5 items-center"
+              >
+                <input
+                  v-model="hl.label"
+                  type="text"
+                  placeholder="Nhãn (vd: Gaming RTX)"
+                  class="col-span-5 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-xs text-zinc-900"
+                />
+                <input
+                  v-model="hl.keyword"
+                  type="text"
+                  placeholder="Từ khóa lọc"
+                  class="col-span-4 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-xs text-zinc-900"
+                />
+                <select
+                  v-model="hl.iconKey"
+                  class="col-span-2 bg-white border border-zinc-200 rounded-lg px-1.5 py-1.5 text-[11px] text-zinc-700"
+                >
+                  <option value="sparkles">AI</option>
+                  <option value="cpu">CPU</option>
+                  <option value="zap">Nhanh</option>
+                  <option value="gamepad">Game</option>
+                  <option value="monitor">Màn</option>
+                  <option value="smartphone">Phone</option>
+                  <option value="laptop">Laptop</option>
+                  <option value="headphones">Âm thanh</option>
+                </select>
+                <button
+                  type="button"
+                  @click="modalForm.highlights.splice(idx, 1)"
+                  class="col-span-1 text-zinc-400 hover:text-rose-600 text-xs text-center"
+                  title="Xóa"
+                >
+                  ✕
+                </button>
+              </div>
+              <div v-if="modalForm.highlights.length === 0" class="text-[11px] text-zinc-400">
+                Chưa có ô phân loại đặc sắc nào.
+              </div>
+            </div>
           </div>
 
           <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2.5">
             <button
               type="button"
               @click="isModalOpen = false"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 hover:text-zinc-900 bg-white hover:bg-zinc-50 border border-zinc-200 shadow-xs transition-colors font-mono"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 hover:text-zinc-900 bg-white hover:bg-zinc-50 border border-zinc-200 shadow-xs transition-colors"
             >
               Hủy
             </button>
             <button
               type="submit"
               :disabled="isSubmitting"
-              class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm flex items-center gap-2 transition-all disabled:opacity-50 font-mono"
+              class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm flex items-center gap-2 transition-colors disabled:opacity-50"
             >
-              <Loader2 v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin" />
+              <Loader2 v-if="isSubmitting" class="w-3.5 h-3.5  motion-reduce:animate-none" />
               <span>{{ isSubmitting ? 'Đang lưu...' : 'Lưu danh mục' }}</span>
             </button>
           </div>
@@ -282,8 +390,20 @@ const editingId = ref<number | null>(null)
 const modalForm = reactive({
   name: '',
   slug: '',
-  description: ''
+  description: '',
+  promoTag: '',
+  promoTitle: '',
+  promoSubtitle: '',
+  promoImageUrl: '',
+  promoLink: '',
+  highlights: [] as { label: string; keyword: string; iconKey: string }[]
 })
+
+function addHighlightRow() {
+  if (modalForm.highlights.length < 5) {
+    modalForm.highlights.push({ label: '', keyword: '', iconKey: 'sparkles' })
+  }
+}
 
 const isConfirmOpen = ref(false)
 const isDeleting = ref(false)
@@ -303,6 +423,12 @@ function openAddModal() {
   modalForm.name = ''
   modalForm.slug = ''
   modalForm.description = ''
+  modalForm.promoTag = ''
+  modalForm.promoTitle = ''
+  modalForm.promoSubtitle = ''
+  modalForm.promoImageUrl = ''
+  modalForm.promoLink = ''
+  modalForm.highlights = []
   isModalOpen.value = true
 }
 
@@ -311,6 +437,17 @@ function openEditModal(c: Category) {
   modalForm.name = c.name
   modalForm.slug = c.slug
   modalForm.description = c.description || ''
+  const cfg = c.megaMenuConfig
+  modalForm.promoTag = cfg?.promoBanner?.tag || ''
+  modalForm.promoTitle = cfg?.promoBanner?.title || ''
+  modalForm.promoSubtitle = cfg?.promoBanner?.subtitle || ''
+  modalForm.promoImageUrl = cfg?.promoBanner?.imageUrl || ''
+  modalForm.promoLink = cfg?.promoBanner?.link || ''
+  modalForm.highlights = (cfg?.highlights || []).map((h) => ({
+    label: h.label || '',
+    keyword: h.keyword || '',
+    iconKey: h.iconKey || 'sparkles'
+  }))
   isModalOpen.value = true
 }
 
@@ -334,12 +471,34 @@ async function submitCategory() {
     return
   }
   isSubmitting.value = true
+  const cleanedHighlights = modalForm.highlights
+    .filter((h) => h.label.trim() && h.keyword.trim())
+    .map((h) => ({ label: h.label.trim(), keyword: h.keyword.trim(), iconKey: h.iconKey || 'sparkles' }))
+  const hasPromo = [modalForm.promoTag, modalForm.promoTitle, modalForm.promoSubtitle, modalForm.promoImageUrl, modalForm.promoLink]
+    .some((v) => v.trim().length > 0)
+  const payload: Partial<Category> = {
+    name: modalForm.name,
+    slug: modalForm.slug,
+    description: modalForm.description,
+    megaMenuConfig: {
+      highlights: cleanedHighlights,
+      promoBanner: hasPromo
+        ? {
+            tag: modalForm.promoTag.trim() || undefined,
+            title: modalForm.promoTitle.trim() || undefined,
+            subtitle: modalForm.promoSubtitle.trim() || undefined,
+            imageUrl: modalForm.promoImageUrl.trim() || undefined,
+            link: modalForm.promoLink.trim() || undefined
+          }
+        : undefined
+    }
+  }
   try {
     if (editingId.value) {
-      await updateCategory(editingId.value, modalForm)
+      await updateCategory(editingId.value, payload)
       toast.success('Đã cập nhật danh mục thành công!')
     } else {
-      await createCategory(modalForm)
+      await createCategory(payload)
       toast.success('Đã thêm danh mục mới thành công!')
     }
     isModalOpen.value = false

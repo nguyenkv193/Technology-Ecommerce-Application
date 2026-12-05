@@ -16,12 +16,12 @@
           </h1>
           <span
             v-if="isEditMode"
-            class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200"
+            class="px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200"
           >
             #{{ productId }}
           </span>
         </div>
-        <p class="text-xs text-zinc-500 mt-1 pl-6 font-mono">
+        <p class="text-xs text-zinc-500 mt-1 pl-6">
           Thiết lập thông tin thương mại, hình ảnh, biến thể cấu hình và thông số kỹ thuật
         </p>
       </div>
@@ -36,9 +36,9 @@
           type="button"
           @click="saveProduct"
           :disabled="isSaving"
-          class="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-2 transition-all disabled:opacity-50"
+          class="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-2 transition-colors disabled:opacity-50"
         >
-          <Loader2 v-if="isSaving" class="w-3.5 h-3.5 animate-spin" />
+          <Loader2 v-if="isSaving" class="w-3.5 h-3.5  motion-reduce:animate-none" />
           <span>{{ isSaving ? 'Đang lưu...' : 'Lưu sản phẩm' }}</span>
         </button>
       </div>
@@ -46,8 +46,8 @@
 
     <!-- Loading State -->
     <div v-if="isLoadingData" class="py-16 text-center text-zinc-500">
-      <Loader2 class="w-5 h-5 animate-spin text-zinc-500 mx-auto mb-2" />
-      <span class="text-xs font-mono">Đang tải thông tin sản phẩm...</span>
+      <Loader2 class="w-5 h-5  motion-reduce:animate-none text-zinc-500 mx-auto mb-2" />
+      <span class="text-xs">Đang tải thông tin sản phẩm...</span>
     </div>
 
     <!-- Main Form Grid -->
@@ -57,8 +57,8 @@
         <!-- Card 1: Basic Information -->
         <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
-            <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-900">Thông tin cơ bản</h2>
-            <span class="text-[10px] text-zinc-400 font-mono">Bắt buộc nhập tên &amp; danh mục</span>
+            <h2 class="text-xs font-semibold uppercase text-zinc-900">Thông tin cơ bản</h2>
+            <span class="text-[10px] text-zinc-400">Bắt buộc nhập tên &amp; danh mục</span>
           </div>
 
           <div class="space-y-4">
@@ -69,6 +69,7 @@
                 @input="autoGenerateSlug"
                 type="text"
                 required
+                aria-label="Tên sản phẩm"
                 placeholder="e.g. Laptop ASUS ROG Zephyrus G16 (2024)"
                 class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
               />
@@ -79,8 +80,9 @@
               <input
                 v-model="form.slug"
                 type="text"
+                aria-label="Slug URL"
                 placeholder="e.g. laptop-asus-rog-zephyrus-g16-2024"
-                class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
+                class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
               />
             </div>
 
@@ -89,6 +91,7 @@
               <textarea
                 v-model="form.description"
                 rows="6"
+                aria-label="Mô tả chi tiết"
                 placeholder="Bài viết giới thiệu chi tiết sản phẩm..."
                 class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
               ></textarea>
@@ -100,17 +103,17 @@
         <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
             <div class="flex items-center gap-2">
-              <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-900">
+              <h2 class="text-xs font-semibold uppercase text-zinc-900">
                 Biến thể cấu hình &amp; Giá bán *
               </h2>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
                 {{ form.variants.length }} phiên bản
               </span>
             </div>
             <button
               type="button"
               @click="addVariant"
-              class="text-xs font-medium text-zinc-700 hover:text-zinc-900 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 shadow-xs transition-all"
+              class="text-xs font-medium text-zinc-700 hover:text-zinc-900 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 shadow-xs transition-colors"
             >
               <Plus class="w-3.5 h-3.5" />
               <span>Thêm phiên bản</span>
@@ -124,7 +127,7 @@
               class="p-4 rounded-xl bg-zinc-50/80 border border-zinc-200 space-y-3"
             >
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-mono font-semibold text-zinc-700">
+                <span class="text-[11px] font-semibold text-zinc-700">
                   Phiên bản #{{ idx + 1 }}
                 </span>
                 <button
@@ -145,6 +148,7 @@
                     v-model="variant.name"
                     type="text"
                     required
+                    aria-label="Tên phiên bản"
                     placeholder="e.g. 16GB RAM / 512GB SSD - Đen"
                     class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
                   />
@@ -154,8 +158,9 @@
                   <input
                     v-model="variant.sku"
                     type="text"
+                    aria-label="Mã SKU"
                     placeholder="e.g. MBP-M3-16-512"
-                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
                   />
                 </div>
               </div>
@@ -169,7 +174,7 @@
                     min="1000"
                     step="1000"
                     required
-                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono tabular-nums font-semibold text-emerald-700 focus:outline-none focus:border-zinc-900"
+                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs tabular-nums font-semibold text-emerald-700 focus:outline-none focus:border-zinc-900"
                   />
                 </div>
                 <div>
@@ -179,7 +184,7 @@
                     type="number"
                     min="0"
                     step="1000"
-                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono tabular-nums text-zinc-900 focus:outline-none focus:border-zinc-900"
+                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs tabular-nums text-zinc-900 focus:outline-none focus:border-zinc-900"
                   />
                 </div>
                 <div>
@@ -189,7 +194,7 @@
                     type="number"
                     min="0"
                     required
-                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono tabular-nums text-zinc-900 focus:outline-none focus:border-zinc-900"
+                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs tabular-nums text-zinc-900 focus:outline-none focus:border-zinc-900"
                   />
                 </div>
               </div>
@@ -200,6 +205,7 @@
                   <input
                     v-model="variant.colorName"
                     type="text"
+                    aria-label="Tên màu sắc"
                     placeholder="e.g. Titan Tự Nhiên"
                     class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
                   />
@@ -209,8 +215,9 @@
                   <input
                     v-model="variant.colorHex"
                     type="text"
+                    aria-label="Mã màu"
                     placeholder="#8C8C8C"
-                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
+                    class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
                   />
                 </div>
               </div>
@@ -228,7 +235,7 @@
       <div class="space-y-5">
         <!-- Status & Summary -->
         <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-4">
-          <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-900 pb-3 border-b border-zinc-100">
+          <h2 class="text-xs font-semibold uppercase text-zinc-900 pb-3 border-b border-zinc-100">
             Trạng thái hiển thị
           </h2>
 
@@ -244,7 +251,7 @@
 
         <!-- Taxonomy -->
         <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-4">
-          <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-900 pb-3 border-b border-zinc-100">
+          <h2 class="text-xs font-semibold uppercase text-zinc-900 pb-3 border-b border-zinc-100">
             Phân loại
           </h2>
 
@@ -273,18 +280,22 @@
 
         <!-- Images -->
         <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-4">
-          <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-900 pb-3 border-b border-zinc-100">
+          <h2 class="text-xs font-semibold uppercase text-zinc-900 pb-3 border-b border-zinc-100">
             Hình ảnh đại diện
           </h2>
 
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">URL ảnh đại diện</label>
-            <input
-              v-model="thumbnailUrl"
-              type="url"
-              placeholder="https://example.com/image.png"
-              class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors mb-3"
-            />
+            <div class="flex items-center gap-2 mb-3">
+              <input
+                v-model="thumbnailUrl"
+                type="url"
+                aria-label="URL ảnh đại diện"
+                placeholder="https://example.com/image.png"
+                class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
+              />
+              <ImageUploadButton folder="products" @uploaded="(url) => (thumbnailUrl = url)" />
+            </div>
             <div
               v-if="thumbnailUrl"
               class="w-full h-44 rounded-lg bg-zinc-50 border border-zinc-200 overflow-hidden flex items-center justify-center p-2"
@@ -297,7 +308,7 @@
             </div>
             <div
               v-else
-              class="w-full h-32 rounded-lg bg-zinc-50 border border-dashed border-zinc-200 flex items-center justify-center text-[11px] text-zinc-400 font-mono"
+              class="w-full h-32 rounded-lg bg-zinc-50 border border-dashed border-zinc-200 flex items-center justify-center text-[11px] text-zinc-400"
             >
               Chưa có ảnh đại diện
             </div>
@@ -315,6 +326,7 @@ import { Loader2, ArrowLeft, Plus, Trash2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import ProductSpecsEditor from '@/components/products/ProductSpecsEditor.vue'
 import CustomSelect, { type CustomSelectOption } from '@/components/common/CustomSelect.vue'
+import ImageUploadButton from '@/components/common/ImageUploadButton.vue'
 import { fetchProductById, createProduct, updateProduct, type ProductFormData } from '@/api/products'
 import { fetchCategories } from '@/api/categories'
 import { fetchBrands } from '@/api/brands'

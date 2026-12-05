@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { ApiResponse, User, UserAddress, CreateAddressRequest } from '@/types'
+import type { ApiResponse, User, UserAddress, CreateAddressRequest, PointTransaction } from '@/types'
 
 export interface LoginResponseData {
   accessToken: string
@@ -27,6 +27,15 @@ export const authApi = {
     
   updateProfile: (data: { fullName: string; phone?: string; avatarUrl?: string }): Promise<ApiResponse<User>> => 
     apiClient.put('/users/profile', data),
+
+  uploadAvatar: (file: File): Promise<ApiResponse<{ url: string; publicId: string }>> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiClient.post('/uploads/image', formData, {
+      params: { folder: 'avatars' },
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+  },
     
   changePassword: (data: { currentPassword: string; newPassword: string }): Promise<ApiResponse<void>> => 
     apiClient.post('/users/change-password', data),
@@ -44,5 +53,8 @@ export const authApi = {
     apiClient.delete(`/users/addresses/${id}`),
 
   setDefaultAddress: (id: number): Promise<ApiResponse<UserAddress>> =>
-    apiClient.patch(`/users/addresses/${id}/default`)
+    apiClient.patch(`/users/addresses/${id}/default`),
+
+  getPointsHistory: (): Promise<ApiResponse<PointTransaction[]>> =>
+    apiClient.get('/users/me/points-history')
 }

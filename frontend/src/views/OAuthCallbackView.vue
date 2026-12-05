@@ -3,7 +3,7 @@
     <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-8 text-center shadow-sm">
       <div
         v-if="loading"
-        class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-zinc-200 border-t-zinc-900"
+        class="mx-auto mb-4 h-10 w-10  motion-reduce:animate-none rounded-full border-4 border-zinc-200 border-t-zinc-900"
         aria-label="Đang xử lý đăng nhập"
       ></div>
 

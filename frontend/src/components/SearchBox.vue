@@ -6,6 +6,7 @@
         ref="inputRef"
         v-model="searchKeyword"
         type="text"
+        aria-label="Tìm kiếm sản phẩm"
         placeholder="Nhập tên điện thoại, laptop, phụ kiện... cần tìm"
         role="combobox"
         aria-autocomplete="list"
@@ -15,7 +16,7 @@
         @focus="handleFocus"
         @click="handleFocus"
         @keydown="handleKeydown"
-        class="w-full bg-white hover:bg-zinc-50/60 focus:bg-white border border-zinc-200 hover:border-zinc-300 focus:border-[#d70018] focus:ring-2 focus:ring-[#d70018]/15 rounded-full py-2 sm:py-2.5 pl-4 sm:pl-5 pr-11 text-xs sm:text-[13px] text-zinc-900 placeholder:text-zinc-400 transition-all outline-none shadow-xs"
+        class="w-full bg-white hover:bg-zinc-50/60 focus:bg-white border border-zinc-200 hover:border-zinc-300 focus:border-[#d70018] focus:ring-2 focus:ring-[#d70018]/15 rounded-full py-2 sm:py-2.5 pl-4 sm:pl-5 pr-11 text-xs sm:text-[13px] text-zinc-900 placeholder:text-zinc-400 transition-colors outline-none shadow-xs"
       />
 
       <!-- Clear text icon (when typing) -->
@@ -60,49 +61,49 @@
         <!-- ================= MODE 1: DEFAULT STATE (NO TEXT TYPED) ================= -->
         <div v-if="searchKeyword.trim().length === 0" class="space-y-4">
           <!-- 1. Top Loyalty Banner matching screenshot -->
-          <div
+          <button
+            type="button"
             @click="showRewardModal = true"
-            class="group relative overflow-hidden rounded-xl bg-gradient-to-r from-zinc-950 via-zinc-900 to-black px-3.5 py-2.5 sm:px-4 sm:py-2.5 text-white flex items-center justify-between border border-zinc-800/80 shadow-xs cursor-pointer transition hover:border-zinc-700"
+            class="w-full text-left group relative overflow-hidden rounded-xl bg-gradient-to-r from-zinc-950 via-zinc-900 to-black px-3.5 py-2.5 sm:px-4 sm:py-2.5 text-white flex items-center justify-between border border-zinc-800/80 shadow-xs cursor-pointer transition hover:border-zinc-700"
           >
             <!-- Decorative coins/sparkles on left and background -->
             <div class="absolute left-1/3 top-0 bottom-0 w-32 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500/15 via-transparent to-transparent pointer-events-none"></div>
 
-            <!-- Left: Bold Red/Gold Gradient Title -->
+            <!-- Left: Clean Loyalty Title -->
             <div class="flex items-center gap-2.5 min-w-0 relative z-10">
-              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-amber-300 to-yellow-400 drop-shadow-xs">
+              <span class="text-xs sm:text-sm font-bold uppercase text-white">
                 TÍCH ĐIỂM ĐỔI ƯU ĐÃI
               </span>
-              <div class="hidden sm:flex items-center gap-1 opacity-90">
-                <span class="text-xs">🪙</span>
-                <span class="text-[11px] text-amber-300 font-semibold">Ưu đãi kép</span>
-              </div>
+              <span class="hidden sm:inline-flex text-[11px] text-amber-300 font-medium">Ưu đãi kép</span>
             </div>
 
-            <!-- Right: "Tìm hiểu ngay" Red Pill Button -->
-            <button
-              type="button"
-              class="relative z-10 bg-[#d70018] hover:bg-[#b80014] text-white text-[11px] sm:text-xs font-bold px-3.5 sm:px-4 py-1.5 rounded-full transition shadow-xs active:scale-95 shrink-0 cursor-pointer"
+            <!-- Right: "Tìm hiểu ngay" Red Pill -->
+            <span
+              class="relative z-10 bg-[#d70018] group-hover:bg-[#b80014] text-white text-[11px] sm:text-xs font-bold px-3.5 sm:px-4 py-1.5 rounded-full transition shadow-xs shrink-0"
             >
               Tìm hiểu ngay
-            </button>
-          </div>
+            </span>
+          </button>
 
           <!-- 2. Search History Section (Lịch sử tìm kiếm) -->
           <div v-if="searchHistory.length > 0" class="space-y-0.5">
             <div
               v-for="item in visibleHistory"
               :key="item"
-              @mousedown.prevent
-              @click="submitSearch(item)"
-              class="flex items-center justify-between py-1.5 px-1 hover:bg-zinc-50/80 rounded-lg transition cursor-pointer group"
+              class="flex items-center justify-between py-1.5 px-1 hover:bg-zinc-50/80 rounded-lg transition group"
             >
               <!-- History Icon & Text -->
-              <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button
+                type="button"
+                @mousedown.prevent
+                @click="submitSearch(item)"
+                class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+              >
                 <History class="w-4 h-4 text-zinc-500 group-hover:text-[#d70018] shrink-0 transition" />
                 <span class="text-[13px] text-zinc-800 group-hover:text-[#d70018] truncate transition font-normal">
                   {{ item }}
                 </span>
-              </div>
+              </button>
 
               <!-- Remove History Item 'X' -->
               <button
@@ -171,12 +172,13 @@
 
             <!-- 2-Column Grid of 4 Items -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-              <div
+              <button
                 v-for="item in currentSuggestions"
                 :key="item.id"
+                type="button"
                 @mousedown.prevent
                 @click="handleSuggestionClick(item)"
-                class="flex items-center gap-2.5 p-1 rounded-xl hover:bg-zinc-50 transition cursor-pointer group"
+                class="w-full text-left flex items-center gap-2.5 p-1 rounded-xl hover:bg-zinc-50 transition cursor-pointer group"
               >
                 <!-- Thumbnail with clean fallback -->
                 <div class="w-14 h-12 sm:w-16 sm:h-12 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-100 shrink-0">
@@ -184,7 +186,7 @@
                     :src="item.image"
                     :alt="item.title"
                     @error="handleImgFallback($event)"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    class="w-full h-full object-cover transition-transform duration-200"
                     loading="lazy"
                   />
                 </div>
@@ -193,7 +195,7 @@
                 <p class="text-xs sm:text-[12.5px] text-zinc-800 group-hover:text-[#d70018] line-clamp-2 leading-[1.35] transition-colors flex-1 font-normal">
                   {{ item.title }}
                 </p>
-              </div>
+              </button>
             </div>
           </div>
         </div>
@@ -202,22 +204,25 @@
         <div v-else class="space-y-3">
           <!-- Matching History Queries (if any) -->
           <div v-if="matchingHistory.length > 0" class="border-b border-zinc-100 pb-2">
-            <div class="px-2 pb-1 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+            <div class="px-2 pb-1 text-[11px] font-semibold text-zinc-400 uppercase">
               Lịch sử tìm kiếm
             </div>
             <div
               v-for="item in matchingHistory"
               :key="item"
-              @mousedown.prevent
-              @click="submitSearch(item)"
-              class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-zinc-50 transition cursor-pointer group"
+              class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-zinc-50 transition group"
             >
-              <div class="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                @mousedown.prevent
+                @click="submitSearch(item)"
+                class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+              >
                 <History class="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-600 shrink-0" />
                 <span class="text-xs text-zinc-800 group-hover:text-[#d70018] truncate">
                   {{ item }}
                 </span>
-              </div>
+              </button>
               <button
                 type="button"
                 @click.stop="removeHistoryItem(item)"
@@ -230,13 +235,13 @@
 
           <!-- Loading State -->
           <div v-if="isLoadingSuggestions" class="py-6 text-center space-y-2">
-            <div class="inline-block w-5 h-5 border-2 border-zinc-300 border-t-[#d70018] rounded-full animate-spin"></div>
+            <div class="inline-block w-5 h-5 border-2 border-zinc-300 border-t-[#d70018] rounded-full  motion-reduce:animate-none"></div>
             <p class="text-xs text-zinc-500">Đang tìm kiếm sản phẩm...</p>
           </div>
 
           <!-- Product Suggestions List -->
           <div v-else-if="productSuggestions.length > 0" class="space-y-1">
-            <div class="px-2 pb-1 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+            <div class="px-2 pb-1 text-[11px] font-semibold text-zinc-400 uppercase">
               Sản phẩm gợi ý
             </div>
             <button
@@ -308,7 +313,7 @@
           @click.self="showRewardModal = false"
           class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
         >
-          <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-100 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+          <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-100 space-y-5  motion-reduce:animate-none fade-in zoom-in-95 duration-200">
             <!-- Header -->
             <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div class="flex items-center gap-2.5">
@@ -739,7 +744,7 @@ onUnmounted(() => {
 <style scoped>
 .dropdown-scale-enter-active,
 .dropdown-scale-leave-active {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .dropdown-scale-enter-from,
 .dropdown-scale-leave-to {

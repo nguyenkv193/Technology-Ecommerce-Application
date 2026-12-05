@@ -58,24 +58,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             final String userEmail = jwtService.extractUsername(jwt);
             final String tokenType = jwtService.extractTokenType(jwt);
 
-            // Chỉ chấp nhận Access Token để gọi API thông thường
+            // Chỉ chấp nhận Access Token để gọi API thông thường, luôn tải bản ghi User mới nhất từ DB
+            // (tránh dùng User principal cũ bị lưu trong HttpSession nếu trình duyệt có JSESSIONID).
             if ("ACCESS".equalsIgnoreCase(tokenType) && StringUtils.hasText(userEmail)) {
-                boolean needsAuth = existingAuth == null
-                        || !(existingAuth.getPrincipal() instanceof User userPrincipal)
-                        || !userEmail.equalsIgnoreCase(userPrincipal.getUsername());
+                User user = (User) this.userDetailsService.loadUserByUsername(userEmail);
 
-                if (needsAuth) {
-                    User user = (User) this.userDetailsService.loadUserByUsername(userEmail);
-
-                    if (user.isEnabled() && user.isAccountNonLocked() && jwtService.isTokenValid(jwt, user)) {
-                        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                                user,
-                                null,
-                                user.getAuthorities()
-                        );
-                        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                        SecurityContextHolder.getContext().setAuthentication(authToken);
-                    }
+                if (user.isEnabled() && user.isAccountNonLocked() && jwtService.isTokenValid(jwt, user)) {
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                            user,
+                            null,
+                            user.getAuthorities()
+                    );
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
         } catch (Exception e) {

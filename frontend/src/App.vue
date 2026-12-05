@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen flex flex-col bg-[#fafafc] text-zinc-900 selection:bg-zinc-900 selection:text-white">
+    <TetDecorations />
     <Navbar />
     
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -21,6 +22,7 @@ import { onMounted } from 'vue'
 import { Toaster } from 'vue-sonner'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
+import TetDecorations from '@/components/TetDecorations.vue'
 import AuthModal from '@/components/auth/AuthModal.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'

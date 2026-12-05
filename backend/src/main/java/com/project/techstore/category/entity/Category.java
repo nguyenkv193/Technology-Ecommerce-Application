@@ -1,8 +1,11 @@
 package com.project.techstore.category.entity;
 
+import com.project.techstore.category.dto.CategoryMegaMenuConfig;
 import com.project.techstore.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +41,10 @@ public class Category extends BaseEntity {
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "mega_menu_config")
+    private CategoryMegaMenuConfig megaMenuConfig;
 
     @Column(name = "status", nullable = false, length = 50)
     @Builder.Default

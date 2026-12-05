@@ -1,5 +1,101 @@
 <template>
   <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-zinc-200/80 transition-colors">
+    <!-- Hanging Tết Lanterns attached to sticky Navbar bottom -->
+    <div class="hidden xl:block absolute top-full left-3 pointer-events-none select-none opacity-90 tet-lantern-sway" aria-hidden="true">
+      <svg class="w-11 h-[84px] drop-shadow-md" viewBox="0 0 80 150" fill="none">
+        <defs>
+          <radialGradient id="tetLanternGlowL" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#fb923c" />
+            <stop offset="38%" stop-color="#dc2626" />
+            <stop offset="82%" stop-color="#991b1b" />
+            <stop offset="100%" stop-color="#6b1010" />
+          </radialGradient>
+          <linearGradient id="tetGoldTrimL" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b45309" />
+            <stop offset="35%" stop-color="#fde68a" />
+            <stop offset="65%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#92400e" />
+          </linearGradient>
+          <linearGradient id="tetTasselL" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#dc2626" />
+            <stop offset="70%" stop-color="#b91c1c" />
+            <stop offset="100%" stop-color="#fbbf24" />
+          </linearGradient>
+        </defs>
+        <line x1="40" y1="0" x2="40" y2="16" stroke="#d97706" stroke-width="2" />
+        <path d="M40 12L45 17L40 22L35 17Z" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2" />
+        <circle cx="40" cy="24" r="2.2" fill="#fde68a" />
+        <rect x="27" y="26" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimL)" />
+        <rect x="30" y="24.5" width="20" height="2" rx="1" fill="#fde68a" />
+        <path
+          d="M27 32C12 36 8 52 10 66C12 80 18 90 27 94L53 94C62 90 68 80 70 66C72 52 68 36 53 32Z"
+          fill="url(#tetLanternGlowL)"
+          stroke="#f59e0b"
+          stroke-width="1.2"
+        />
+        <path d="M33 32C22 44 21 78 33 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
+        <path d="M47 32C58 44 59 78 47 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
+        <line x1="40" y1="32" x2="40" y2="94" stroke="#fca5a5" stroke-opacity="0.28" stroke-width="1" />
+        <path d="M40 48L54 62L40 76L26 62Z" fill="#7f1d1d" fill-opacity="0.88" stroke="#fde68a" stroke-width="1.4" />
+        <path d="M40 51L51 62L40 73L29 62Z" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="0.8" />
+        <text x="40" y="66.5" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700" font-family="serif">福</text>
+        <rect x="27" y="93" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimL)" />
+        <circle cx="40" cy="103" r="3.2" fill="url(#tetGoldTrimL)" />
+        <path d="M35 106C33 119 32 132 31 142" stroke="url(#tetTasselL)" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M38 106C37 120 37 134 36.5 146" stroke="url(#tetTasselL)" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M40 106L40 148" stroke="url(#tetTasselL)" stroke-width="2" stroke-linecap="round" />
+        <path d="M42 106C43 120 43 134 43.5 146" stroke="url(#tetTasselL)" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M45 106C47 119 48 132 49 142" stroke="url(#tetTasselL)" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <div class="hidden xl:block absolute top-full right-3 pointer-events-none select-none opacity-90 tet-lantern-sway-delayed" aria-hidden="true">
+      <svg class="w-11 h-[84px] drop-shadow-md" viewBox="0 0 80 150" fill="none">
+        <defs>
+          <radialGradient id="tetLanternGlowR" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#fb923c" />
+            <stop offset="38%" stop-color="#dc2626" />
+            <stop offset="82%" stop-color="#991b1b" />
+            <stop offset="100%" stop-color="#6b1010" />
+          </radialGradient>
+          <linearGradient id="tetGoldTrimR" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b45309" />
+            <stop offset="35%" stop-color="#fde68a" />
+            <stop offset="65%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#92400e" />
+          </linearGradient>
+          <linearGradient id="tetTasselR" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#dc2626" />
+            <stop offset="70%" stop-color="#b91c1c" />
+            <stop offset="100%" stop-color="#fbbf24" />
+          </linearGradient>
+        </defs>
+        <line x1="40" y1="0" x2="40" y2="16" stroke="#d97706" stroke-width="2" />
+        <path d="M40 12L45 17L40 22L35 17Z" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2" />
+        <circle cx="40" cy="24" r="2.2" fill="#fde68a" />
+        <rect x="27" y="26" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimR)" />
+        <rect x="30" y="24.5" width="20" height="2" rx="1" fill="#fde68a" />
+        <path
+          d="M27 32C12 36 8 52 10 66C12 80 18 90 27 94L53 94C62 90 68 80 70 66C72 52 68 36 53 32Z"
+          fill="url(#tetLanternGlowR)"
+          stroke="#f59e0b"
+          stroke-width="1.2"
+        />
+        <path d="M33 32C22 44 21 78 33 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
+        <path d="M47 32C58 44 59 78 47 94" stroke="#fca5a5" stroke-opacity="0.35" stroke-width="1" />
+        <line x1="40" y1="32" x2="40" y2="94" stroke="#fca5a5" stroke-opacity="0.28" stroke-width="1" />
+        <path d="M40 48L54 62L40 76L26 62Z" fill="#7f1d1d" fill-opacity="0.88" stroke="#fde68a" stroke-width="1.4" />
+        <path d="M40 51L51 62L40 73L29 62Z" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="0.8" />
+        <text x="40" y="66.5" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700" font-family="serif">祿</text>
+        <rect x="27" y="93" width="26" height="6" rx="2.5" fill="url(#tetGoldTrimR)" />
+        <circle cx="40" cy="103" r="3.2" fill="url(#tetGoldTrimR)" />
+        <path d="M35 106C33 119 32 132 31 142" stroke="url(#tetTasselR)" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M38 106C37 120 37 134 36.5 146" stroke="url(#tetTasselR)" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M40 106L40 148" stroke="url(#tetTasselR)" stroke-width="2" stroke-linecap="round" />
+        <path d="M42 106C43 120 43 134 43.5 146" stroke="url(#tetTasselR)" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M45 106C47 119 48 132 49 142" stroke="url(#tetTasselR)" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-3 sm:gap-4">
         <!-- Logo Chính Thức -->
@@ -7,7 +103,7 @@
           <img 
             src="/logo.png" 
             alt="TechStore Logo" 
-            class="h-10 sm:h-11 w-auto max-w-[170px] object-contain transition-transform duration-200 group-hover:scale-[1.03]" 
+            class="h-10 sm:h-11 w-auto max-w-[170px] object-contain transition-transform duration-200" 
           />
         </router-link>
 
@@ -34,6 +130,9 @@
 
           <router-link to="/products" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 px-3 py-2 rounded-lg hover:bg-zinc-100 transition hidden sm:inline-block">
             Sản phẩm
+          </router-link>
+          <router-link to="/news" class="text-xs font-medium text-zinc-600 hover:text-[#991b1b] px-3 py-2 rounded-lg hover:bg-amber-50/80 transition hidden sm:inline-block">
+            Tin công nghệ
           </router-link>
 
           <!-- Wishlist -->
@@ -169,3 +268,31 @@ const handleLogout = () => {
   }
 }
 </script>
+
+<style scoped>
+@keyframes lanternSway {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+    transform-origin: top center;
+  }
+  50% {
+    transform: rotate(2.5deg);
+    transform-origin: top center;
+  }
+}
+
+.tet-lantern-sway {
+  animation: lanternSway 5s ease-in-out infinite;
+}
+
+.tet-lantern-sway-delayed {
+  animation: lanternSway 5.6s ease-in-out -2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-lantern-sway,
+  .tet-lantern-sway-delayed {
+    animation: none;
+  }
+}
+</style>

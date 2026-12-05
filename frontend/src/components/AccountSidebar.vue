@@ -73,6 +73,7 @@ import { ref, computed } from 'vue'
 import { User as UserIcon, Lock, Package, Camera } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
+import { authApi } from '@/api/authApi'
 
 export type AccountTabKey = 'profile' | 'password' | 'orders'
 
@@ -85,7 +86,6 @@ defineEmits<{
   (e: 'selectTab', tab: AccountTabKey): void
 }>()
 
-const AVATAR_SIZE = 256
 const MAX_AVATAR_FILE_BYTES = 5 * 1024 * 1024
 
 const authStore = useAuthStore()
@@ -99,28 +99,6 @@ const tabs: Array<{ key: AccountTabKey; label: string; icon: unknown }> = [
   { key: 'password', label: 'Đổi mật khẩu', icon: Lock },
   { key: 'orders', label: 'Lịch sử đơn hàng', icon: Package }
 ]
-
-const resizeImage = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Không đọc được file ảnh'))
-    reader.onload = () => {
-      const img = new Image()
-      img.onerror = () => reject(new Error('File ảnh không hợp lệ'))
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = AVATAR_SIZE
-        canvas.height = AVATAR_SIZE
-        const ctx = canvas.getContext('2d')
-        if (!ctx) return reject(new Error('Trình duyệt không hỗ trợ xử lý ảnh'))
-        const side = Math.min(img.width, img.height)
-        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE)
-        resolve(canvas.toDataURL('image/jpeg', 0.85))
-      }
-      img.src = reader.result as string
-    }
-    reader.readAsDataURL(file)
-  })
 
 const saveAvatar = async (avatarUrl: string, successMsg: string) => {
   uploadingAvatar.value = true
@@ -151,11 +129,18 @@ const handleAvatarChange = async (event: Event) => {
     toast.error('Ảnh tối đa 5MB')
     return
   }
+  uploadingAvatar.value = true
   try {
-    const dataUrl = await resizeImage(file)
-    await saveAvatar(dataUrl, 'Đã cập nhật ảnh đại diện')
+    const uploadRes = await authApi.uploadAvatar(file)
+    const url = uploadRes.data?.url
+    if (!url) {
+      throw new Error('Không nhận được URL ảnh từ máy chủ')
+    }
+    await saveAvatar(url, 'Đã cập nhật ảnh đại diện')
   } catch (e: any) {
-    toast.error(e?.message || 'Không thể xử lý ảnh')
+    toast.error(e?.message || 'Không thể tải ảnh lên')
+  } finally {
+    uploadingAvatar.value = false
   }
 }
 

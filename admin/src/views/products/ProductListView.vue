@@ -5,16 +5,16 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Quản lý Sản phẩm</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
             {{ totalElements }} items
           </span>
         </div>
-        <p class="text-xs text-zinc-500 mt-1 font-mono">Danh mục thiết bị công nghệ, cấu hình thông số và giá bán sàn</p>
+        <p class="text-xs text-zinc-500 mt-1">Danh mục thiết bị công nghệ, cấu hình thông số và giá bán sàn</p>
       </div>
 
       <router-link
         to="/products/create"
-        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-all self-start sm:self-auto"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-sm transition-colors self-start sm:self-auto"
       >
         <Plus class="w-3.5 h-3.5" />
         <span>Thêm sản phẩm</span>
@@ -30,6 +30,7 @@
           v-model="keyword"
           @keyup.enter="handleSearch"
           type="text"
+          aria-label="Tìm kiếm sản phẩm"
           placeholder="Tìm theo tên sản phẩm, slug..."
           class="w-full h-9 bg-zinc-50/70 focus:bg-white border border-zinc-200 rounded-lg pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
         />
@@ -81,7 +82,7 @@
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-zinc-700">
-          <thead class="text-[11px] font-mono font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
+          <thead class="text-[11px] font-medium text-zinc-500 uppercase bg-zinc-50/80 border-b border-zinc-200">
             <tr>
               <th class="py-3 px-4 w-14">Ảnh</th>
               <th class="py-3 px-4">Tên sản phẩm</th>
@@ -92,11 +93,11 @@
               <th class="py-3 px-4 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100 font-mono">
+          <tbody class="divide-y divide-zinc-100">
             <tr v-if="isLoading">
               <td colspan="7" class="py-12 text-center text-zinc-500 font-sans">
                 <div class="flex items-center justify-center gap-2">
-                  <Loader2 class="w-4 h-4 animate-spin text-zinc-500" />
+                  <Loader2 class="w-4 h-4  motion-reduce:animate-none text-zinc-500" />
                   <span>Đang tải danh sách sản phẩm...</span>
                 </div>
               </td>
@@ -126,7 +127,7 @@
                 <div class="font-medium text-zinc-900 truncate group-hover:text-blue-600 transition-colors" :title="product.name">
                   {{ product.name }}
                 </div>
-                <div class="text-[11px] font-mono text-zinc-400 truncate">{{ product.slug }}</div>
+                <div class="text-[11px] text-zinc-400 truncate">{{ product.slug }}</div>
               </td>
               <td class="py-3 px-4">
                 <span class="px-2 py-0.5 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px]">
@@ -180,7 +181,7 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="p-3.5 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-500 font-mono">
+      <div class="p-3.5 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-500">
         <div>
           Tổng số <span class="font-semibold text-zinc-900">{{ totalElements }}</span> sản phẩm (Trang {{ currentPage + 1 }} / {{ totalPages || 1 }})
         </div>

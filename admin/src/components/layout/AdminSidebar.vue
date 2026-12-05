@@ -15,13 +15,13 @@
     <nav class="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
       <!-- Section: Tổng quan -->
       <div>
-        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase font-mono">
+        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
           Tổng quan
         </div>
         <div class="space-y-1">
           <router-link
             to="/"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -38,13 +38,13 @@
 
       <!-- Section: Quản lý thương mại -->
       <div>
-        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase font-mono">
+        <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
           Thương mại & Kho
         </div>
         <div class="space-y-1">
           <router-link
             to="/products"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/products')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -59,7 +59,7 @@
 
           <router-link
             to="/categories"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/categories')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -74,7 +74,7 @@
 
           <router-link
             to="/brands"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/brands')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -89,7 +89,7 @@
 
           <router-link
             to="/banners"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/banners')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -103,8 +103,23 @@
           </router-link>
 
           <router-link
+            to="/news"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
+            :class="[
+              isActive('/news')
+                ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
+                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50'
+            ]"
+          >
+            <div class="flex items-center gap-2.5">
+              <Newspaper class="w-4 h-4 transition-colors" :class="isActive('/news') ? 'text-zinc-900' : 'text-zinc-400 group-hover:text-zinc-700'" />
+              <span>Tin công nghệ</span>
+            </div>
+          </router-link>
+
+          <router-link
             to="/orders"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/orders')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -119,7 +134,7 @@
 
           <router-link
             to="/users"
-            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-all group"
+            class="flex items-center px-3 py-2 rounded-lg text-xs font-medium transition-colors group"
             :class="[
               isActive('/users')
                 ? 'bg-zinc-100 text-zinc-900 font-semibold border border-zinc-200/80 shadow-xs'
@@ -144,7 +159,7 @@
           </div>
           <div class="truncate">
             <p class="text-xs font-medium text-zinc-800 truncate">{{ authStore.user?.fullName || 'Quản trị viên' }}</p>
-            <p class="text-[10px] font-mono text-zinc-500 truncate">{{ authStore.user?.email || 'admin@techstore.vn' }}</p>
+            <p class="text-[10px] text-zinc-500 truncate">{{ authStore.user?.email || 'admin@techstore.vn' }}</p>
           </div>
         </div>
         <button
@@ -168,6 +183,7 @@ import {
   Layers,
   Award,
   Image as ImageIcon,
+  Newspaper,
   ShoppingCart,
   Users,
   Cpu,

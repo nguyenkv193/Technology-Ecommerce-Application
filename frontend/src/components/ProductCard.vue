@@ -1,10 +1,14 @@
 <template>
-  <div class="group relative bg-white border border-zinc-200/80 hover:border-zinc-300 rounded-xl p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between">
+  <div
+    class="group relative bg-gradient-to-b from-white via-white to-amber-50/35 border border-amber-200/80 hover:border-red-300 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between"
+    :class="compact ? 'p-3' : 'p-4'"
+  >
     <div>
       <!-- Product Image Canvas -->
       <div
         ref="imageFrame"
-        class="product-image-frame relative overflow-hidden rounded-lg bg-[#f6f6f8] aspect-square flex items-center justify-center mb-3.5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+        class="product-image-frame relative overflow-hidden rounded-lg bg-[#f6f6f8] flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+        :class="compact ? 'aspect-[4/3] mb-2.5' : 'aspect-square mb-3.5'"
         tabindex="0"
         role="group"
         :aria-label="`Ảnh ${product.name}. Kính lúp: dùng phím mũi tên để xem các góc, Escape để đóng.`"
@@ -36,6 +40,51 @@
           </div>
         </Transition>
 
+        <!-- Tết Hoa Mai / Hoa Đào Corner Blossom -->
+        <div
+          aria-hidden="true"
+          class="absolute z-10 top-2 left-2 pointer-events-none select-none opacity-85 group-hover:opacity-100 transition-opacity"
+        >
+          <svg v-if="product.id % 2 === 0" class="w-7 h-7 drop-shadow-2xs" viewBox="0 0 32 32" fill="none">
+            <path d="M2 8C7 7 12 4 16 1" stroke="#92400e" stroke-width="1.3" stroke-linecap="round" />
+            <g transform="translate(10, 10)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fbbf24" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#f59e0b" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fbbf24" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#f59e0b" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fbbf24" />
+              <circle cx="0" cy="0" r="1.6" fill="#b45309" />
+            </g>
+            <g transform="translate(21, 5) scale(0.65)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fcd34d" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#fbbf24" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fcd34d" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#fbbf24" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fcd34d" />
+              <circle cx="0" cy="0" r="1.5" fill="#b45309" />
+            </g>
+          </svg>
+          <svg v-else class="w-7 h-7 drop-shadow-2xs" viewBox="0 0 32 32" fill="none">
+            <path d="M2 8C7 7 12 4 16 1" stroke="#78350f" stroke-width="1.3" stroke-linecap="round" />
+            <g transform="translate(10, 10)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fda4af" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#fb7185" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fda4af" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#fb7185" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fda4af" />
+              <circle cx="0" cy="0" r="1.6" fill="#be123c" />
+            </g>
+            <g transform="translate(21, 5) scale(0.65)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fecdd3" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#fda4af" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fecdd3" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#fda4af" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fecdd3" />
+              <circle cx="0" cy="0" r="1.5" fill="#be123c" />
+            </g>
+          </svg>
+        </div>
+
         <!-- Wishlist Button -->
         <button 
           @click.stop.prevent="handleToggleWishlist"
@@ -50,7 +99,7 @@
 
         <!-- Brand Badge -->
         <div v-if="brandDisplayName" class="absolute bottom-2.5 left-2.5">
-          <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
+          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
             {{ brandDisplayName }}
           </span>
         </div>
@@ -58,9 +107,9 @@
 
       <!-- Product Meta -->
       <div class="space-y-1">
-        <span class="text-[11px] text-zinc-400 font-medium block">{{ categoryDisplayName }}</span>
+        <span class="text-[11px] text-amber-700/90 font-semibold block">{{ categoryDisplayName }}</span>
         <router-link :to="`/products/${product.id}`" class="block">
-          <h3 class="font-medium text-zinc-900 group-hover:text-zinc-600 transition-colors line-clamp-2 text-xs sm:text-sm leading-snug">
+          <h3 class="font-medium text-zinc-900 group-hover:text-[#991b1b] transition-colors line-clamp-2 text-xs sm:text-sm leading-snug">
             {{ product.name }}
           </h3>
         </router-link>
@@ -74,49 +123,85 @@
           type="button"
           @click.stop.prevent="selectVariant(variant)"
           :title="variant.name"
-          class="px-2 py-0.5 rounded-md text-[11px] font-medium border transition-all duration-200 cursor-pointer select-none"
+          class="px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors duration-200 cursor-pointer select-none"
           :class="activeVariant?.id === variant.id 
-            ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs ring-1 ring-zinc-900' 
-            : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-600 border-zinc-200/80 hover:border-zinc-300'"
+            ? 'bg-[#991b1b] text-amber-50 border-[#991b1b] shadow-xs ring-1 ring-[#991b1b]' 
+            : 'bg-amber-50/50 hover:bg-amber-100/70 text-zinc-700 border-amber-200/70 hover:border-amber-300'"
         >
           {{ getVariantLabel(variant) }}
         </button>
       </div>
     </div>
 
-    <!-- Pricing & Action -->
-    <div class="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
-      <div class="min-w-0 flex-1">
-        <div class="text-[10px] text-zinc-400 font-medium truncate" :title="activeVariant ? activeVariant.name : 'Giá tham khảo'">
-          {{ activeVariant ? activeVariant.name : 'Giá tham khảo' }}
-        </div>
-        <div class="flex flex-col">
+    <!-- Pricing, Payment Logos & Action Buttons -->
+    <div class="mt-3.5 pt-3 border-t border-amber-200/60 space-y-2.5">
+      <div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-sm sm:text-base font-bold text-[#b91c1c] leading-tight">
+            {{ formatPrice(displayPrice) }}
+          </span>
           <span
             v-if="displayOriginalPrice && displayOriginalPrice > displayPrice"
             class="text-[11px] text-zinc-400 line-through leading-tight"
           >
             {{ formatPrice(displayOriginalPrice) }}
           </span>
-          <span class="text-sm sm:text-base font-bold text-zinc-900 leading-tight">
-            {{ formatPrice(displayPrice) }}
+          <span
+            v-if="discountPercent > 0"
+            class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-[#991b1b] border border-red-200/80 leading-none"
+          >
+            -{{ discountPercent }}%
           </span>
+        </div>
+
+        <div class="mt-1.5 flex items-center gap-1.5">
+          <PaymentMethodLogo method="COD" size="sm" />
+          <PaymentMethodLogo method="BANK_TRANSFER" size="sm" />
+          <PaymentMethodLogo method="VNPAY" size="sm" />
+          <PaymentMethodLogo method="MOMO" size="sm" />
         </div>
       </div>
 
-      <router-link 
-        :to="`/products/${product.id}`"
-        class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white transition-all active:scale-95 shadow-xs shrink-0"
-      >
-        Chi tiết
-      </router-link>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          :disabled="addingCart"
+          @click.stop.prevent="handleAddToCart"
+          class="inline-flex items-center justify-center gap-1 px-2 py-2 rounded-lg text-[11px] font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 transition-colors active:scale-95 cursor-pointer disabled:opacity-50"
+          title="Thêm vào giỏ hàng"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          </svg>
+          <span class="truncate">Thêm giỏ</span>
+        </button>
+
+        <button
+          type="button"
+          :disabled="addingCart"
+          @click.stop.prevent="handleBuyNow"
+          class="inline-flex items-center justify-center px-2 py-2 rounded-lg text-[11px] font-semibold bg-gradient-to-r from-[#991b1b] to-[#b91c1c] hover:from-[#7f1d1d] hover:to-[#991b1b] text-amber-50 transition-all active:scale-95 shadow-xs cursor-pointer disabled:opacity-50"
+        >
+          Mua ngay
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, getCurrentInstance } from 'vue'
+import { toast } from 'vue-sonner'
 import { useWishlistStore } from '@/stores/wishlist'
+import { useCartStore } from '@/stores/cart'
+import { useAuthStore } from '@/stores/auth'
+import PaymentMethodLogo from '@/components/common/PaymentMethodLogo.vue'
 import type { Product, ProductVariant } from '@/types'
+
+const instance = getCurrentInstance()
+const router = instance?.appContext.config.globalProperties.$router
 
 const imageZoomed = ref(false)
 const imageFrame = ref<HTMLElement | null>(null)
@@ -217,8 +302,10 @@ const handleImageZoomKey = (event: KeyboardEvent) => {
 const props = withDefaults(defineProps<{
   product: Product
   reason?: string
+  compact?: boolean
 }>(), {
-  reason: ''
+  reason: '',
+  compact: false
 })
 
 const defaultImage = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60'
@@ -241,7 +328,10 @@ watch(productThumbnail, () => {
 })
 
 const wishlistStore = useWishlistStore()
+const cartStore = useCartStore()
+const authStore = useAuthStore()
 const isFav = computed(() => wishlistStore.isWishlisted(props.product.id))
+const addingCart = ref(false)
 
 const selectedVariant = ref<ProductVariant | null>(null)
 
@@ -268,6 +358,47 @@ const displayPrice = computed(() => {
 const displayOriginalPrice = computed(() => {
   return activeVariant.value?.originalPrice ?? null
 })
+
+const discountPercent = computed(() => {
+  if (!displayOriginalPrice.value || displayOriginalPrice.value <= displayPrice.value) return 0
+  return Math.round(((displayOriginalPrice.value - displayPrice.value) / displayOriginalPrice.value) * 100)
+})
+
+const addVariantToCart = async (redirectToCart: boolean) => {
+  if (!authStore.isAuthenticated) {
+    toast.info('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng')
+    authStore.openLoginModal(() => {
+      void addVariantToCart(redirectToCart)
+    })
+    return
+  }
+
+  const variant = activeVariant.value
+  if (!variant?.id) {
+    router?.push(`/products/${props.product.id}`)
+    return
+  }
+  if (typeof variant.stockQuantity === 'number' && variant.stockQuantity <= 0) {
+    toast.error('Phiên bản đang chọn hiện đã hết hàng')
+    return
+  }
+
+  addingCart.value = true
+  try {
+    await cartStore.addToCart(variant.id, 1, props.product.id)
+    toast.success('Đã thêm vào giỏ hàng!')
+    if (redirectToCart) {
+      router?.push('/cart')
+    }
+  } catch (err: any) {
+    toast.error(err?.message || 'Không thể thêm sản phẩm vào giỏ hàng')
+  } finally {
+    addingCart.value = false
+  }
+}
+
+const handleAddToCart = () => addVariantToCart(false)
+const handleBuyNow = () => addVariantToCart(true)
 
 const selectVariant = (variant: ProductVariant) => {
   selectedVariant.value = variant

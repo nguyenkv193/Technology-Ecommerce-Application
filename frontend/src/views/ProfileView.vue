@@ -27,7 +27,7 @@
         <!-- Profile & Addresses -->
         <div v-if="activeTab === 'profile'" class="space-y-6">
         <form data-testid="profile-form" @submit.prevent="handleUpdateProfile" class="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs">
-          <div class="grid grid-cols-2 gap-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
               <div class="text-zinc-400">Vai trò</div>
               <div class="font-semibold text-zinc-900 mt-0.5">{{ authStore.user?.role }}</div>
@@ -35,6 +35,15 @@
             <div>
               <div class="text-zinc-400">Ngày tham gia</div>
               <div class="font-semibold text-zinc-900 mt-0.5">{{ formatDate(authStore.user?.createdAt) }}</div>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200/80 px-3 py-2">
+              <div class="text-amber-700 font-medium">Điểm TechRewards</div>
+              <div class="font-bold text-amber-950 text-sm mt-0.5">
+                {{ (authStore.user?.rewardPoints ?? 0).toLocaleString('vi-VN') }} điểm
+                <span class="text-[11px] font-normal text-amber-800">
+                  (~{{ formatCurrency((authStore.user?.rewardPoints ?? 0) * 100) }})
+                </span>
+              </div>
             </div>
           </div>
           <div class="space-y-1.5">
@@ -58,6 +67,38 @@
           </button>
         </form>
 
+        <!-- Points History -->
+        <div class="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold text-zinc-900">Lịch sử điểm TechRewards</h3>
+              <p class="text-xs text-zinc-500">1 điểm = 100đ giảm giá trực tiếp khi thanh toán đơn hàng</p>
+            </div>
+          </div>
+          <div v-if="loadingPointsHistory" class="text-xs text-zinc-400 py-4 text-center">Đang tải lịch sử điểm...</div>
+          <div v-else-if="pointsHistory.length === 0" class="text-xs text-zinc-500 py-4 text-center bg-zinc-50 rounded-xl">
+            Chưa có giao dịch điểm thưởng nào. Điểm sẽ được cộng khi đơn hàng hoàn tất giao và thanh toán.
+          </div>
+          <div v-else class="divide-y divide-zinc-100">
+            <div
+              v-for="tx in pointsHistory"
+              :key="tx.id"
+              class="py-2.5 flex items-center justify-between gap-3 text-xs"
+            >
+              <div class="min-w-0">
+                <div class="font-medium text-zinc-900 truncate">{{ tx.description }}</div>
+                <div class="text-[11px] text-zinc-400">{{ formatDate(tx.createdAt) }}</div>
+              </div>
+              <span
+                class="font-mono font-bold shrink-0"
+                :class="tx.pointsDelta >= 0 ? 'text-emerald-600' : 'text-rose-600'"
+              >
+                {{ tx.pointsDelta >= 0 ? `+${tx.pointsDelta.toLocaleString('vi-VN')}` : tx.pointsDelta.toLocaleString('vi-VN') }} điểm
+              </span>
+            </div>
+          </div>
+        </div>
+
         <!-- Addresses (integrated in Profile tab) -->
         <div class="space-y-4 pt-2">
           <div class="flex items-center justify-between">
@@ -73,8 +114,8 @@
           <form v-if="showAddressForm" data-testid="address-form" @submit.prevent="handleSaveAddress" class="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
             <h3 class="text-sm font-semibold text-zinc-900">{{ editingId ? 'Chỉnh sửa địa chỉ' : 'Thêm địa chỉ mới' }}</h3>
             <div class="grid sm:grid-cols-2 gap-4">
-              <input v-model="addressForm.recipientName" placeholder="Tên người nhận" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
-              <input v-model="addressForm.phone" placeholder="Số điện thoại" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
+              <input v-model="addressForm.recipientName" aria-label="Tên người nhận" placeholder="Tên người nhận" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
+              <input v-model="addressForm.phone" aria-label="Số điện thoại" placeholder="Số điện thoại" class="rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
             </div>
             <p v-if="editingId" class="text-[11px] text-zinc-400">Vui lòng chọn lại Tỉnh / Quận / Phường khi chỉnh sửa. Hiện tại: {{ editingFullAddress }}</p>
             <div class="grid sm:grid-cols-3 gap-4">
@@ -82,7 +123,7 @@
               <CustomSearchSelect v-model="selectedDistrictCode" :options="districts" :disabled="!selectedProvinceCode" :loading="loadingDivisions.districts" placeholder="-- Quận / Huyện --" @change="handleDistrictChange" />
               <CustomSearchSelect v-model="selectedWardCode" :options="wards" :disabled="!selectedDistrictCode" :loading="loadingDivisions.wards" placeholder="-- Phường / Xã --" />
             </div>
-            <input v-model="addressForm.addressDetail" placeholder="Số nhà, tên đường" class="w-full rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
+            <input v-model="addressForm.addressDetail" aria-label="Số nhà, tên đường" placeholder="Số nhà, tên đường" class="w-full rounded-xl border border-zinc-200 text-xs px-3 py-2.5 focus:outline-none focus:border-zinc-900" />
             <label class="flex items-center gap-2 text-xs text-zinc-600 cursor-pointer">
               <input type="checkbox" v-model="addressForm.isDefault" /> Đặt làm địa chỉ mặc định
             </label>
@@ -95,7 +136,7 @@
             </div>
           </form>
 
-          <div v-if="loadingAddresses" class="text-center py-10 text-zinc-400 text-xs animate-pulse">Đang tải địa chỉ...</div>
+          <div v-if="loadingAddresses" class="text-center py-10 text-zinc-400 text-xs  motion-reduce:animate-none">Đang tải địa chỉ...</div>
           <div v-else-if="addresses.length === 0 && !showAddressForm" class="text-center py-10 bg-white rounded-2xl border border-zinc-200/80 text-xs text-zinc-500">
             Bạn chưa có địa chỉ nào.
           </div>
@@ -146,6 +187,42 @@
         </div>
       </section>
     </div>
+
+    <div
+      v-if="pendingDeleteAddress"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Xác nhận xóa địa chỉ"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      @click.self="pendingDeleteAddress = null"
+    >
+      <div class="w-full max-w-sm rounded-2xl bg-white border border-zinc-200 p-5 shadow-xl space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-semibold text-zinc-900">Xóa địa chỉ nhận hàng</h3>
+          <p class="text-xs text-zinc-500 leading-relaxed">
+            Bạn có chắc chắn muốn xóa địa chỉ của <span class="font-medium text-zinc-800">{{ pendingDeleteAddress.recipientName }}</span>?
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button
+            type="button"
+            @click="pendingDeleteAddress = null"
+            class="px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 transition cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            type="button"
+            data-testid="confirm-delete-address"
+            :disabled="deletingAddress"
+            @click="confirmDeleteAddress"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 transition cursor-pointer"
+          >
+            {{ deletingAddress ? 'Đang xóa...' : 'Xóa địa chỉ' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -157,7 +234,7 @@ import { authApi } from '@/api/authApi'
 import AccountSidebar, { type AccountTabKey } from '@/components/AccountSidebar.vue'
 import CustomSearchSelect, { type SelectOption } from '@/components/CustomSearchSelect.vue'
 import { vietnamAddressApi } from '@/api/vietnamAddressApi'
-import type { UserAddress } from '@/types'
+import type { UserAddress, PointTransaction } from '@/types'
 
 type TabKey = 'profile' | 'password'
 
@@ -411,14 +488,43 @@ const handleSetDefault = async (addr: UserAddress) => {
   }
 }
 
-const handleDelete = async (addr: UserAddress) => {
-  if (!window.confirm(`Xóa địa chỉ của ${addr.recipientName}?`)) return
+const pendingDeleteAddress = ref<UserAddress | null>(null)
+const deletingAddress = ref(false)
+
+const handleDelete = (addr: UserAddress) => {
+  pendingDeleteAddress.value = addr
+}
+
+const confirmDeleteAddress = async () => {
+  if (!pendingDeleteAddress.value) return
+  deletingAddress.value = true
   try {
-    await authApi.deleteAddress(addr.id)
+    await authApi.deleteAddress(pendingDeleteAddress.value.id)
+    pendingDeleteAddress.value = null
     toast.success('Đã xóa địa chỉ')
     await loadAddresses()
   } catch (e: any) {
     toast.error(e?.message || 'Không thể xóa địa chỉ')
+  } finally {
+    deletingAddress.value = false
+  }
+}
+
+const pointsHistory = ref<PointTransaction[]>([])
+const loadingPointsHistory = ref(false)
+
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value)
+
+const loadPointsHistory = async () => {
+  loadingPointsHistory.value = true
+  try {
+    const res = await authApi.getPointsHistory()
+    pointsHistory.value = res.data || []
+  } catch {
+    pointsHistory.value = []
+  } finally {
+    loadingPointsHistory.value = false
   }
 }
 
@@ -426,6 +532,7 @@ const init = () => {
   if (!authStore.isAuthenticated) return
   syncProfileForm()
   loadAddresses()
+  void loadPointsHistory()
 }
 
 onMounted(init)

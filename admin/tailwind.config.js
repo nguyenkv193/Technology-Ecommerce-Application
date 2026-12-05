@@ -37,12 +37,10 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        mono: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       boxShadow: {
         'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.4)',
-        'glow-sm': '0 0 15px -3px rgba(255, 255, 255, 0.05)',
-        'glow-primary': '0 0 20px -5px rgba(59, 130, 246, 0.3)',
       }
     },
   },

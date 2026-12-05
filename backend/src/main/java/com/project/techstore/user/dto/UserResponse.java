@@ -43,6 +43,9 @@ public class UserResponse {
     @Schema(description = "Trạng thái tài khoản", example = "ACTIVE")
     private UserStatus status;
 
+    @Schema(description = "Số dư điểm thưởng TechRewards", example = "1290")
+    private Integer rewardPoints;
+
     @Schema(description = "Thời điểm đăng ký")
     private Instant createdAt;
 
@@ -57,6 +60,7 @@ public class UserResponse {
                 .authProvider(user.getAuthProvider())
                 .role(user.getRole())
                 .status(user.getStatus())
+                .rewardPoints(user.getRewardPoints() != null ? user.getRewardPoints() : 0)
                 .createdAt(user.getCreatedAt())
                 .build();
     }

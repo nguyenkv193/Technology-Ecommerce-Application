@@ -30,7 +30,7 @@
         >
           <!-- Thumbnail -->
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#f6f6f8] p-2 shrink-0 flex items-center justify-center border border-zinc-100">
-            <img :src="item.thumbnailUrl || defaultImage" class="max-w-full max-h-full object-contain" />
+            <img :src="item.thumbnailUrl || defaultImage" :alt="item.productName" class="max-w-full max-h-full object-contain" />
           </div>
 
           <!-- Product Details -->
@@ -94,6 +94,7 @@
               v-model="checkoutForm.recipientName"
               type="text" 
               required 
+              aria-label="Người nhận hàng"
               placeholder="Nguyễn Văn A" 
               class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
             />
@@ -106,6 +107,7 @@
               v-model="checkoutForm.phoneNumber"
               type="tel" 
               required 
+              aria-label="Số điện thoại"
               placeholder="0912345678" 
               class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
             />
@@ -115,7 +117,7 @@
           <div v-if="savedAddresses.length > 0" class="space-y-2 pt-1">
             <label class="block text-xs font-medium text-zinc-700">Chọn địa chỉ giao hàng</label>
             <div class="space-y-2">
-              <div 
+              <label 
                 v-for="addr in savedAddresses" 
                 :key="addr.id"
                 @click="selectSavedAddress(addr)"
@@ -140,10 +142,10 @@
                   </div>
                   <p class="text-zinc-600 text-[11px] mt-0.5 leading-relaxed">{{ addr.fullAddress }}</p>
                 </div>
-              </div>
+              </label>
 
               <!-- Nút chuyển sang nhập địa chỉ mới -->
-              <div 
+              <label 
                 @click="switchToNewAddress"
                 :class="[
                   'p-2.5 rounded-xl border text-xs cursor-pointer transition flex items-center gap-2',
@@ -159,7 +161,7 @@
                   class="accent-zinc-900 shrink-0" 
                 />
                 <span class="text-[11px]">+ Giao đến địa chỉ mới khác</span>
-              </div>
+              </label>
             </div>
           </div>
 
@@ -170,7 +172,7 @@
                 <svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-4.5-8-11.8A8 8 0 0 1 20 9.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="9" r="3"/></svg>
                 Địa chỉ giao hàng (Tỉnh / Huyện / Xã)
               </span>
-              <span v-if="loadingDivisions.provinces" class="text-[10px] text-zinc-400 animate-pulse">Đang nạp dữ liệu...</span>
+              <span v-if="loadingDivisions.provinces" class="text-[10px] text-zinc-400  motion-reduce:animate-none">Đang nạp dữ liệu...</span>
             </div>
 
             <!-- Tỉnh / Thành phố -->
@@ -222,6 +224,7 @@
                 @input="updateComputedShippingAddress"
                 type="text"
                 required
+                aria-label="Số nhà, ngõ ngách, tên đường"
                 placeholder="VD: Số 123 đường Cầu Giấy, Tòa nhà Indochina"
                 class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-zinc-800 transition"
               />
@@ -247,6 +250,7 @@
             <input 
               v-model="checkoutForm.note"
               type="text" 
+              aria-label="Ghi chú vận chuyển"
               placeholder="Giao giờ hành chính, gọi trước..." 
               class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
             />
@@ -256,14 +260,72 @@
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">Hình thức thanh toán</label>
             <div class="grid grid-cols-2 gap-2 text-xs">
-              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 cursor-pointer hover:border-zinc-400 transition">
-                <input type="radio" value="COD" v-model="checkoutForm.paymentMethod" class="accent-zinc-900" />
-                <span class="text-zinc-800">COD (Tiền mặt)</span>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'COD' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="COD" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="COD" />
+                <span class="text-zinc-800 leading-tight">COD (Tiền mặt)</span>
               </label>
-              <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 cursor-pointer hover:border-zinc-400 transition">
-                <input type="radio" value="BANK_TRANSFER" v-model="checkoutForm.paymentMethod" class="accent-zinc-900" />
-                <span class="text-zinc-800">VietQR (Chuyển khoản)</span>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'BANK_TRANSFER' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="BANK_TRANSFER" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="BANK_TRANSFER" />
+                <span class="text-zinc-800 leading-tight">VietQR (Chuyển khoản)</span>
               </label>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'VNPAY' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="VNPAY" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="VNPAY" />
+                <span class="text-zinc-800 leading-tight">VNPay (ATM / QR)</span>
+              </label>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
+                :class="checkoutForm.paymentMethod === 'MOMO' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
+              >
+                <input type="radio" value="MOMO" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
+                <PaymentMethodLogo method="MOMO" />
+                <span class="text-zinc-800 leading-tight">Ví MoMo</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Điểm thưởng TechRewards -->
+          <div v-if="authStore.isAuthenticated && availablePoints > 0" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-amber-950">Dùng điểm TechRewards</div>
+                <div class="text-[11px] text-amber-800">
+                  Hiện có <span class="font-bold">{{ availablePoints.toLocaleString('vi-VN') }}</span> điểm (1 điểm = 100đ)
+                </div>
+              </div>
+              <button
+                type="button"
+                @click="toggleMaxPoints"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-amber-300 bg-white text-amber-900 hover:bg-amber-100 transition cursor-pointer shrink-0"
+              >
+                {{ (checkoutForm.pointsToUse || 0) > 0 ? 'Bỏ dùng' : 'Dùng tối đa' }}
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                v-model.number="checkoutForm.pointsToUse"
+                type="number"
+                min="0"
+                :max="maxUsablePoints"
+                @input="clampPointsToUse"
+                aria-label="Số điểm sử dụng"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs text-zinc-900 focus:outline-none focus:border-amber-500"
+                placeholder="Nhập số điểm muốn dùng"
+              />
+              <span class="text-[11px] font-semibold text-emerald-700 whitespace-nowrap">
+                -{{ formatPrice(pointsDiscountAmount) }}
+              </span>
             </div>
           </div>
 
@@ -277,9 +339,13 @@
               <span>Phí vận chuyển:</span>
               <span class="text-emerald-700 font-medium">Miễn phí</span>
             </div>
+            <div v-if="pointsDiscountAmount > 0" class="flex justify-between text-emerald-700">
+              <span>Giảm từ điểm thưởng (-{{ (checkoutForm.pointsToUse || 0).toLocaleString('vi-VN') }} điểm):</span>
+              <span class="font-medium">-{{ formatPrice(pointsDiscountAmount) }}</span>
+            </div>
             <div class="flex justify-between text-sm font-bold text-zinc-900 pt-2 border-t border-zinc-100">
               <span>Tổng thanh toán:</span>
-              <span class="text-zinc-900 text-base font-black">{{ formatPrice(cartStore.totalPrice) }}</span>
+              <span class="text-zinc-900 text-base font-black">{{ formatPrice(finalCheckoutAmount) }}</span>
             </div>
           </div>
 
@@ -347,7 +413,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { toast } from 'vue-sonner'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
@@ -356,6 +422,7 @@ import { authApi } from '@/api/authApi'
 import { behaviorApi } from '@/api/behaviorApi'
 import CustomSearchSelect from '@/components/CustomSearchSelect.vue'
 import VietQrPaymentModal from '@/components/VietQrPaymentModal.vue'
+import PaymentMethodLogo from '@/components/common/PaymentMethodLogo.vue'
 import { 
   vietnamAddressApi, 
   type VietnamProvince, 
@@ -400,8 +467,29 @@ const checkoutForm = reactive<CheckoutRequest>({
   phoneNumber: authStore.user?.phoneNumber || '',
   shippingAddress: '',
   note: '',
-  paymentMethod: 'COD'
+  paymentMethod: 'COD',
+  pointsToUse: 0
 })
+
+const POINT_VALUE_VND = 100
+const availablePoints = computed(() => Math.max(0, authStore.user?.rewardPoints ?? 0))
+const maxUsablePoints = computed(() =>
+  Math.min(availablePoints.value, Math.floor(cartStore.totalPrice / POINT_VALUE_VND))
+)
+const pointsDiscountAmount = computed(() => {
+  const pts = Math.min(Math.max(0, Math.floor(checkoutForm.pointsToUse || 0)), maxUsablePoints.value)
+  return pts * POINT_VALUE_VND
+})
+const finalCheckoutAmount = computed(() => Math.max(0, cartStore.totalPrice - pointsDiscountAmount.value))
+
+const clampPointsToUse = () => {
+  const raw = Math.floor(Number(checkoutForm.pointsToUse) || 0)
+  checkoutForm.pointsToUse = Math.min(Math.max(0, raw), maxUsablePoints.value)
+}
+
+const toggleMaxPoints = () => {
+  checkoutForm.pointsToUse = (checkoutForm.pointsToUse || 0) > 0 ? 0 : maxUsablePoints.value
+}
 
 // Tải sổ địa chỉ đã lưu của tài khoản
 const loadSavedAddresses = async () => {
@@ -594,7 +682,21 @@ const handleCheckout = async () => {
         }
       }
 
-      await cartStore.fetchCart()
+      await Promise.all([cartStore.fetchCart(), authStore.fetchProfile()])
+      checkoutForm.pointsToUse = 0
+
+      if (res.data.paymentMethod === 'VNPAY' || res.data.paymentMethod === 'MOMO') {
+        try {
+          const payRes = await orderApi.createPaymentUrl(res.data.id)
+          if (payRes.success && payRes.data?.paymentUrl) {
+            window.location.href = payRes.data.paymentUrl
+            return
+          }
+        } catch (payErr: any) {
+          toast.error(payErr?.message || 'Không thể mở cổng thanh toán, vui lòng thanh toán lại trong Đơn hàng')
+        }
+      }
+
       toast.success('Đặt hàng thành công!')
     }
   } catch (err: any) {

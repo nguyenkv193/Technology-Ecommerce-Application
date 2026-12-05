@@ -29,7 +29,7 @@
           <img
             :src="item.img"
             :alt="item.name"
-            class="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-300 drop-shadow-2xs"
+            class="max-w-full max-h-full object-contain transition-transform duration-300 drop-shadow-2xs"
             loading="lazy"
           />
         </div>
