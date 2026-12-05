@@ -135,18 +135,86 @@
             Tin công nghệ
           </router-link>
 
+          <!-- Notification Bell -->
+          <div v-if="authStore.isAuthenticated" class="relative">
+            <button
+              type="button"
+              @click="toggleNotifications"
+              class="relative p-2 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition cursor-pointer"
+              title="Thông báo"
+            >
+              <Bell class="w-[18px] h-[18px]" />
+              <span
+                v-if="notificationStore.unreadCount > 0"
+                class="absolute top-0.5 right-0.5 translate-x-0.5 -translate-y-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#b91c1c] text-white text-[9px] font-bold leading-none flex items-center justify-center ring-2 ring-white"
+              >
+                {{ notificationStore.unreadCount > 99 ? '99+' : notificationStore.unreadCount }}
+              </span>
+            </button>
+
+            <div
+              v-if="notifOpen"
+              class="fixed inset-0 z-40"
+              @click="notifOpen = false"
+            ></div>
+
+            <div
+              v-if="notifOpen"
+              class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-zinc-200/90 shadow-xl z-50 overflow-hidden"
+            >
+              <div class="px-4 py-3 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/70">
+                <div class="text-xs font-bold text-zinc-900">Thông báo đơn hàng</div>
+                <button
+                  v-if="notificationStore.unreadCount > 0"
+                  type="button"
+                  @click="notificationStore.markAllAsRead()"
+                  class="text-[11px] font-semibold text-[#991b1b] hover:underline cursor-pointer"
+                >
+                  Đánh dấu đã đọc
+                </button>
+              </div>
+
+              <div class="max-h-80 overflow-y-auto divide-y divide-zinc-100">
+                <div v-if="notificationStore.loading && notificationStore.items.length === 0" class="p-6 text-center text-xs text-zinc-400">
+                  Đang tải thông báo...
+                </div>
+                <div v-else-if="notificationStore.items.length === 0" class="p-6 text-center text-xs text-zinc-400">
+                  Chưa có thông báo nào.
+                </div>
+                <button
+                  v-for="item in notificationStore.items"
+                  :key="item.id"
+                  type="button"
+                  @click="handleNotificationClick(item)"
+                  class="w-full text-left px-4 py-3 hover:bg-zinc-50 transition flex items-start gap-2.5 cursor-pointer"
+                  :class="{ 'bg-amber-50/40': !item.isRead }"
+                >
+                  <span
+                    class="w-2 h-2 rounded-full mt-1.5 shrink-0"
+                    :class="item.isRead ? 'bg-zinc-200' : 'bg-[#b91c1c]'"
+                  ></span>
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="text-xs font-semibold text-zinc-900 line-clamp-1">{{ item.title }}</div>
+                    <p class="text-[11px] text-zinc-600 line-clamp-2 leading-snug">{{ item.message }}</p>
+                    <div class="text-[10px] text-zinc-400">{{ formatNotifTime(item.createdAt) }}</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Wishlist -->
           <router-link v-if="authStore.isAuthenticated" to="/wishlist" class="relative p-2 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition" title="Danh sách yêu thích">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
-            <span v-if="wishlistStore.items.length > 0" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-zinc-900 text-white text-[9px] font-bold flex items-center justify-center">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+            <span v-if="wishlistStore.items.length > 0" class="absolute top-0.5 right-0.5 translate-x-0.5 -translate-y-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#b91c1c] text-white text-[9px] font-bold leading-none flex items-center justify-center ring-2 ring-white">
               {{ wishlistStore.items.length }}
             </span>
           </router-link>
 
           <!-- Cart -->
           <router-link v-if="authStore.isAuthenticated" to="/cart" class="relative p-2 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition" title="Giỏ hàng">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
-            <span v-if="cartStore.totalItems > 0" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-zinc-900 text-white text-[9px] font-bold flex items-center justify-center">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+            <span v-if="cartStore.totalItems > 0" class="absolute top-0.5 right-0.5 translate-x-0.5 -translate-y-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#b91c1c] text-white text-[9px] font-bold leading-none flex items-center justify-center ring-2 ring-white">
               {{ cartStore.totalItems }}
             </span>
           </router-link>
@@ -240,27 +308,57 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search } from 'lucide-vue-next'
+import { Bell, Search } from 'lucide-vue-next'
 import CategoryMegaMenu from '@/components/CategoryMegaMenu.vue'
 import SearchBox from '@/components/SearchBox.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
+import { useNotificationStore } from '@/stores/notification'
+import type { UserNotification } from '@/api/notificationApi'
 import { toast } from 'vue-sonner'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
+const notificationStore = useNotificationStore()
 
 const userMenuOpen = ref<boolean>(false)
+const notifOpen = ref<boolean>(false)
 const mobileSearchOpen = ref<boolean>(false)
+
+const toggleNotifications = () => {
+  userMenuOpen.value = false
+  notifOpen.value = !notifOpen.value
+  if (notifOpen.value) {
+    void notificationStore.fetchNotifications()
+  }
+}
+
+const handleNotificationClick = async (item: UserNotification) => {
+  notifOpen.value = false
+  await notificationStore.markAsRead(item.id)
+  router.push(item.linkUrl || '/orders')
+}
+
+const formatNotifTime = (val?: string) => {
+  if (!val) return ''
+  return new Date(val).toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
 
 const handleLogout = () => {
   userMenuOpen.value = false
+  notifOpen.value = false
   authStore.logout()
   cartStore.resetCart()
   wishlistStore.items = []
+  notificationStore.reset()
   toast.success('Đã đăng xuất')
 
   if (['/orders', '/profile'].includes(router.currentRoute.value.path)) {

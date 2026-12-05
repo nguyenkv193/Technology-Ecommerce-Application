@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 import { Toaster } from 'vue-sonner'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
@@ -27,10 +27,24 @@ import AuthModal from '@/components/auth/AuthModal.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
+import { useNotificationStore } from '@/stores/notification'
 
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
+const notificationStore = useNotificationStore()
+
+watch(
+  () => authStore.isAuthenticated,
+  (loggedIn) => {
+    if (loggedIn) {
+      notificationStore.startPolling()
+    } else {
+      notificationStore.reset()
+    }
+  },
+  { immediate: true }
+)
 
 onMounted(async () => {
   if (authStore.isAuthenticated) {
