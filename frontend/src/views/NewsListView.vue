@@ -1,58 +1,173 @@
 <template>
   <div class="space-y-8">
-    <!-- Top Header + Category Tabs (FPTShop 24h Công nghệ style) -->
-    <div class="bg-white rounded-2xl border border-amber-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#991b1b] mb-1">
-            <span class="w-2 h-2 rounded-full bg-[#b91c1c] animate-pulse"></span>
-            <span>TechStore 24h Công Nghệ</span>
+    <!-- Top Header + Category Tabs (FPTShop 24h Công nghệ + Tết Blossom style) -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-white via-amber-50/45 to-red-50/40 rounded-2xl border border-amber-200/90 shadow-xs">
+      <!-- Top Festive Accent Bar -->
+      <div class="h-1 w-full bg-gradient-to-r from-[#8e1717] via-amber-400 to-[#8e1717]"></div>
+
+      <div class="relative z-10 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-0 mb-1.5 flex-wrap">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-100/80 border border-red-200/80 text-[10px] font-bold uppercase tracking-wider text-[#991b1b] relative z-10">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#b91c1c] animate-pulse"></span>
+                <span>TechStore 24h Công Nghệ</span>
+              </div>
+              <!-- Curving S-wave Hoa Đào & Hoa Mai Branch with Red Hanging Ornaments -->
+              <svg
+                aria-hidden="true"
+                class="pointer-events-none select-none hidden sm:block w-64 md:w-72 h-14 -ml-1 -my-3 shrink-0"
+                viewBox="0 0 280 68"
+                preserveAspectRatio="xMinYMid meet"
+                fill="none"
+              >
+                <!-- Sinuous S-wave main branch sprouting flush from the pill -->
+                <path
+                  d="M0 32 C34 6, 72 56, 124 26 C172 -2, 216 56, 274 16"
+                  stroke="#6b2f0b"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <!-- Upper secondary twig -->
+                <path
+                  d="M52 24 C74 10, 96 6, 118 14"
+                  stroke="#6b2f0b"
+                  stroke-width="1.25"
+                  stroke-linecap="round"
+                />
+                <!-- Lower secondary twig -->
+                <path
+                  d="M174 22 C194 42, 214 50, 238 46"
+                  stroke="#6b2f0b"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
+
+                <!-- Young green leaves along the waves -->
+                <ellipse cx="32" cy="18" rx="4.5" ry="1.9" transform="rotate(-32 32 18)" fill="#84cc16" opacity="0.9" />
+                <ellipse cx="148" cy="12" rx="4.5" ry="1.9" transform="rotate(-12 148 12)" fill="#65a30d" opacity="0.85" />
+                <ellipse cx="250" cy="24" rx="4.5" ry="1.8" transform="rotate(-28 250 24)" fill="#84cc16" opacity="0.88" />
+
+                <!-- Red Hanging Ornament 1 (Lucky Diamond + Gold Tassel) -->
+                <g transform="translate(80, 38)">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#b45309" stroke-width="0.95" />
+                  <polygon points="0,7 4.8,12 0,17 -4.8,12" fill="#dc2626" stroke="#fbbf24" stroke-width="0.85" />
+                  <line x1="0" y1="17" x2="0" y2="25" stroke="#ef4444" stroke-width="1.25" stroke-linecap="round" />
+                  <line x1="-1.6" y1="18" x2="-2.2" y2="24" stroke="#f59e0b" stroke-width="0.75" stroke-linecap="round" />
+                  <line x1="1.6" y1="18" x2="2.2" y2="24" stroke="#f59e0b" stroke-width="0.75" stroke-linecap="round" />
+                </g>
+
+                <!-- Red Hanging Ornament 2 (Mini Red Lantern + Tassel) -->
+                <g transform="translate(158, 17)">
+                  <line x1="0" y1="0" x2="0" y2="9" stroke="#b45309" stroke-width="0.95" />
+                  <rect x="-4.5" y="9" width="9" height="10.5" rx="4" fill="#dc2626" stroke="#fbbf24" stroke-width="0.85" />
+                  <line x1="-3.5" y1="9" x2="3.5" y2="9" stroke="#fbbf24" stroke-width="1.2" />
+                  <line x1="-3.5" y1="19.5" x2="3.5" y2="19.5" stroke="#fbbf24" stroke-width="1.2" />
+                  <line x1="0" y1="19.5" x2="0" y2="28" stroke="#ef4444" stroke-width="1.3" stroke-linecap="round" />
+                  <line x1="-1.6" y1="20.5" x2="-2.2" y2="27" stroke="#f59e0b" stroke-width="0.75" stroke-linecap="round" />
+                  <line x1="1.6" y1="20.5" x2="2.2" y2="27" stroke="#f59e0b" stroke-width="0.75" stroke-linecap="round" />
+                </g>
+
+                <!-- Red Hanging Ornament 3 (Red Knot + Tassel) -->
+                <g transform="translate(226, 36)">
+                  <line x1="0" y1="0" x2="0" y2="7" stroke="#b45309" stroke-width="0.9" />
+                  <circle cx="0" cy="10" r="3.2" fill="#dc2626" stroke="#fbbf24" stroke-width="0.75" />
+                  <line x1="0" y1="13" x2="0" y2="21" stroke="#ef4444" stroke-width="1.15" stroke-linecap="round" />
+                </g>
+
+                <!-- Hoa Đào (Pink) on crest 1 -->
+                <g transform="translate(20, 22) scale(0.88)">
+                  <circle cx="0" cy="-5" r="3.1" fill="#fda4af" />
+                  <circle cx="4.8" cy="-1.5" r="3.1" fill="#fb7185" />
+                  <circle cx="3" cy="4" r="3.1" fill="#fda4af" />
+                  <circle cx="-3" cy="4" r="3.1" fill="#fb7185" />
+                  <circle cx="-4.8" cy="-1.5" r="3.1" fill="#fda4af" />
+                  <circle cx="0" cy="0" r="1.8" fill="#be123c" />
+                </g>
+                <!-- Hoa Đào (Pink) on upper twig -->
+                <g transform="translate(106, 11) scale(0.8)">
+                  <circle cx="0" cy="-5" r="3.1" fill="#fecdd3" />
+                  <circle cx="4.8" cy="-1.5" r="3.1" fill="#fda4af" />
+                  <circle cx="3" cy="4" r="3.1" fill="#fecdd3" />
+                  <circle cx="-3" cy="4" r="3.1" fill="#fda4af" />
+                  <circle cx="-4.8" cy="-1.5" r="3.1" fill="#fecdd3" />
+                  <circle cx="0" cy="0" r="1.8" fill="#be123c" />
+                </g>
+                <!-- Hoa Mai (Gold) on center wave -->
+                <g transform="translate(128, 24) scale(0.9)">
+                  <circle cx="0" cy="-5" r="3.1" fill="#fde047" />
+                  <circle cx="4.8" cy="-1.5" r="3.1" fill="#fbbf24" />
+                  <circle cx="3" cy="4" r="3.1" fill="#fde047" />
+                  <circle cx="-3" cy="4" r="3.1" fill="#fbbf24" />
+                  <circle cx="-4.8" cy="-1.5" r="3.1" fill="#fde047" />
+                  <circle cx="0" cy="0" r="1.8" fill="#b45309" />
+                </g>
+                <!-- Hoa Đào (Pink) on lower twig -->
+                <g transform="translate(206, 44) scale(0.82)">
+                  <circle cx="0" cy="-5" r="3.1" fill="#fda4af" />
+                  <circle cx="4.8" cy="-1.5" r="3.1" fill="#fb7185" />
+                  <circle cx="3" cy="4" r="3.1" fill="#fda4af" />
+                  <circle cx="-3" cy="4" r="3.1" fill="#fb7185" />
+                  <circle cx="-4.8" cy="-1.5" r="3.1" fill="#fda4af" />
+                  <circle cx="0" cy="0" r="1.8" fill="#be123c" />
+                </g>
+                <!-- Hoa Mai (Gold) tip -->
+                <g transform="translate(268, 18) scale(0.8)">
+                  <circle cx="0" cy="-5" r="3.1" fill="#fcd34d" />
+                  <circle cx="4.8" cy="-1.5" r="3.1" fill="#f59e0b" />
+                  <circle cx="3" cy="4" r="3.1" fill="#fcd34d" />
+                  <circle cx="-3" cy="4" r="3.1" fill="#f59e0b" />
+                  <circle cx="-4.8" cy="-1.5" r="3.1" fill="#fcd34d" />
+                  <circle cx="0" cy="0" r="1.8" fill="#b45309" />
+                </g>
+              </svg>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
+              Tin tức công nghệ mới nhất
+            </h1>
+            <p class="text-xs text-zinc-500 mt-0.5">
+              Cập nhật tự động từ VnExpress, Thanh Niên, Tuổi Trẻ, VietnamNet, Znews & VTC News
+            </p>
           </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
-            Tin tức công nghệ mới nhất
-          </h1>
-          <p class="text-xs text-zinc-500 mt-0.5">
-            Tổng hợp tự động từ VnExpress Số hóa & Thanh Niên Công nghệ
-          </p>
+
+          <form @submit.prevent="applySearch" class="relative w-full md:w-72">
+            <input
+              v-model="keywordInput"
+              type="text"
+              placeholder="Tìm bài viết công nghệ..."
+              class="w-full pl-9 pr-4 py-2 rounded-xl border border-amber-200/90 bg-white/95 focus:bg-white focus:border-[#991b1b] focus:outline-none text-xs transition shadow-2xs"
+            />
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </form>
         </div>
 
-        <form @submit.prevent="applySearch" class="relative w-full md:w-72">
-          <input
-            v-model="keywordInput"
-            type="text"
-            placeholder="Tìm bài viết công nghệ..."
-            class="w-full pl-9 pr-4 py-2 rounded-xl border border-zinc-200 bg-zinc-50 focus:bg-white focus:border-red-400 focus:outline-none text-xs transition"
-          />
-          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-        </form>
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap pt-1 border-t border-zinc-100">
-        <button
-          type="button"
-          @click="selectCategory('')"
-          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer"
-          :class="!activeCategory
-            ? 'bg-[#991b1b] text-amber-50 shadow-xs'
-            : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70'"
-        >
-          Tất cả
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          type="button"
-          @click="selectCategory(cat)"
-          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer"
-          :class="activeCategory === cat
-            ? 'bg-[#991b1b] text-amber-50 shadow-xs'
-            : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70'"
-        >
-          {{ cat }}
-        </button>
+        <div class="flex items-center gap-2 flex-wrap pt-3 border-t border-amber-200/60">
+          <button
+            type="button"
+            @click="selectCategory('')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer"
+            :class="!activeCategory
+              ? 'bg-gradient-to-r from-[#991b1b] to-[#b91c1c] text-amber-50 shadow-xs'
+              : 'bg-white/90 text-zinc-700 border border-amber-200/80 hover:bg-amber-50'"
+          >
+            Tất cả
+          </button>
+          <button
+            v-for="cat in categories"
+            :key="cat"
+            type="button"
+            @click="selectCategory(cat)"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer"
+            :class="activeCategory === cat
+              ? 'bg-gradient-to-r from-[#991b1b] to-[#b91c1c] text-amber-50 shadow-xs'
+              : 'bg-white/90 text-zinc-700 border border-amber-200/80 hover:bg-amber-50'"
+          >
+            {{ cat }}
+          </button>
+        </div>
       </div>
     </div>
 
@@ -149,13 +264,13 @@
         </div>
       </div>
 
-      <!-- Main News Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Main News Grid (5 columns on desktop) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
         <router-link
           v-for="item in listArticles"
           :key="item.id"
           :to="`/news/${item.slug}`"
-          class="group bg-white rounded-2xl border border-zinc-200/80 hover:border-red-300 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col"
+          class="group bg-white rounded-xl border border-zinc-200/80 hover:border-red-300 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col"
         >
           <div class="aspect-[16/10] bg-zinc-100 overflow-hidden relative">
             <img
@@ -165,45 +280,54 @@
               class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               loading="lazy"
             />
-            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/95 text-[#991b1b] border border-red-200/80 shadow-2xs">
+            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-white/95 text-[#991b1b] border border-red-200/80 shadow-2xs">
               {{ item.categoryTag }}
             </span>
           </div>
-          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-            <div class="space-y-1.5">
-              <h3 class="text-sm font-bold text-zinc-900 group-hover:text-[#991b1b] transition-colors line-clamp-2 leading-snug">
+          <div class="p-3 flex-1 flex flex-col justify-between space-y-2.5">
+            <div class="space-y-1">
+              <h3 class="text-xs font-bold text-zinc-900 group-hover:text-[#991b1b] transition-colors line-clamp-2 leading-snug">
                 {{ item.title }}
               </h3>
-              <p class="text-xs text-zinc-500 line-clamp-2 leading-relaxed">
+              <p class="text-[11px] text-zinc-500 line-clamp-2 leading-relaxed">
                 {{ item.summary }}
               </p>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-zinc-100">
-              <span class="font-medium text-zinc-600">{{ item.sourceName }}</span>
-              <span>{{ formatDate(item.publishedAt) }}</span>
+            <div class="flex items-center justify-between gap-1 text-[10px] text-zinc-400 pt-2 border-t border-zinc-100">
+              <span class="font-medium text-zinc-600 truncate">{{ item.sourceName }}</span>
+              <span class="shrink-0">{{ formatDate(item.publishedAt) }}</span>
             </div>
           </div>
         </router-link>
       </div>
 
       <!-- Pagination -->
-      <div v-if="totalPages > 1" class="flex items-center justify-center gap-2 pt-2">
+      <div v-if="totalPages > 1" class="flex items-center justify-center gap-1.5 flex-wrap pt-2">
         <button
           type="button"
           :disabled="page <= 0"
           @click="changePage(page - 1)"
-          class="px-3.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer"
+          class="px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer"
         >
           ← Trước
         </button>
-        <span class="text-xs text-zinc-600 font-medium px-2">
-          Trang {{ page + 1 }} / {{ totalPages }}
-        </span>
+        <button
+          v-for="p in visiblePages"
+          :key="p"
+          type="button"
+          @click="changePage(p)"
+          class="w-8 h-8 rounded-xl text-xs font-semibold transition cursor-pointer border"
+          :class="p === page
+            ? 'bg-[#991b1b] text-amber-50 border-[#991b1b] shadow-xs'
+            : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'"
+        >
+          {{ p + 1 }}
+        </button>
         <button
           type="button"
           :disabled="page + 1 >= totalPages"
           @click="changePage(page + 1)"
-          class="px-3.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer"
+          class="px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer"
         >
           Sau →
         </button>
@@ -229,6 +353,13 @@ const loading = ref(false)
 const featuredHero = computed(() => featured.value[0] || null)
 const featuredSide = computed(() => featured.value.slice(1, 5))
 
+const visiblePages = computed(() => {
+  const total = totalPages.value
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i)
+  const start = Math.max(0, Math.min(page.value - 3, total - 7))
+  return Array.from({ length: 7 }, (_, i) => start + i)
+})
+
 const listArticles = computed(() => {
   if (featuredHero.value && page.value === 0 && !keyword.value && !activeCategory.value) {
     const heroIds = new Set(featured.value.slice(0, 5).map(i => i.id))
@@ -245,7 +376,7 @@ const fetchNews = async () => {
       categoryTag: activeCategory.value || undefined,
       keyword: keyword.value || undefined,
       page: page.value,
-      size: 12
+      size: 20
     })
     if (res.success && res.data) {
       articles.value = res.data.content || []

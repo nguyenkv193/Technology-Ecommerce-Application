@@ -95,10 +95,12 @@ describe('Navbar.vue Component Test Suite', () => {
     expect(authStore.authModalMode).toBe('login')
   })
 
-  it('renders cart and wishlist badges when items are present', () => {
+  it('renders cart and wishlist badges when authenticated and items are present', () => {
+    const authStore = useAuthStore()
     const cartStore = useCartStore()
     const wishlistStore = useWishlistStore()
 
+    authStore.token = 'user_token'
     cartStore.items = [
       { id: 1, quantity: 3 } as any
     ]
@@ -118,6 +120,20 @@ describe('Navbar.vue Component Test Suite', () => {
 
     expect(wrapper.text()).toContain('3') // Cart badge
     expect(wrapper.text()).toContain('2') // Wishlist badge
+  })
+
+  it('hides wishlist and cart buttons when unauthenticated', () => {
+    const wrapper = mount(Navbar, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          CategoryMegaMenu: { template: '<div>CategoryMenu</div>' }
+        }
+      }
+    })
+
+    expect(wrapper.find('a[title="Danh sách yêu thích"]').exists()).toBe(false)
+    expect(wrapper.find('a[title="Giỏ hàng"]').exists()).toBe(false)
   })
 
   it('displays user profile and handles logout', async () => {
