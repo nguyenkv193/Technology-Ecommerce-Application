@@ -27,6 +27,15 @@ export const authApi = {
     
   updateProfile: (data: { fullName: string; phone?: string; avatarUrl?: string }): Promise<ApiResponse<User>> => 
     apiClient.put('/users/profile', data),
+
+  uploadAvatar: (file: File): Promise<ApiResponse<{ url: string; publicId: string }>> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiClient.post('/uploads/image', formData, {
+      params: { folder: 'avatars' },
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+  },
     
   changePassword: (data: { currentPassword: string; newPassword: string }): Promise<ApiResponse<void>> => 
     apiClient.post('/users/change-password', data),

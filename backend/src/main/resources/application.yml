@@ -9,6 +9,10 @@ spring:
     name: techstore-backend
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 ai:
   service-url: ${AI_SERVICE_URL:http://localhost:8001/api/v1}
@@ -48,3 +52,9 @@ payment:
   vietqr:
     expire-minutes: ${VIETQR_EXPIRE_MINUTES:15}
     expiration-check-ms: ${VIETQR_EXPIRATION_CHECK_MS:60000}
+
+# Cấu hình Cloudinary Upload Storage
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}

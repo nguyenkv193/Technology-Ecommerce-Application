@@ -198,13 +198,16 @@
 
           <div>
             <label class="block text-xs font-mono font-medium text-zinc-700 mb-1">URL Logo</label>
-            <input
-              v-model="modalForm.logoUrl"
-              type="url"
-              aria-label="URL Logo"
-              placeholder="https://example.com/logo.png"
-              class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
-            />
+            <div class="flex items-center gap-2">
+              <input
+                v-model="modalForm.logoUrl"
+                type="url"
+                aria-label="URL Logo"
+                placeholder="https://example.com/logo.png"
+                class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
+              />
+              <ImageUploadButton folder="brands" @uploaded="(url) => (modalForm.logoUrl = url)" />
+            </div>
           </div>
 
           <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2.5">
@@ -246,6 +249,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { Plus, Search, Edit3, Trash2, Award, Loader2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
+import ImageUploadButton from '@/components/common/ImageUploadButton.vue'
 import CustomSelect, { type CustomSelectOption } from '@/components/common/CustomSelect.vue'
 import { fetchBrands, createBrand, updateBrand, deleteBrand } from '@/api/brands'
 import type { Brand } from '@/types'

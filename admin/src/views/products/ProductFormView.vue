@@ -286,13 +286,16 @@
 
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1.5">URL ảnh đại diện</label>
-            <input
-              v-model="thumbnailUrl"
-              type="url"
-              aria-label="URL ảnh đại diện"
-              placeholder="https://example.com/image.png"
-              class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors mb-3"
-            />
+            <div class="flex items-center gap-2 mb-3">
+              <input
+                v-model="thumbnailUrl"
+                type="url"
+                aria-label="URL ảnh đại diện"
+                placeholder="https://example.com/image.png"
+                class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
+              />
+              <ImageUploadButton folder="products" @uploaded="(url) => (thumbnailUrl = url)" />
+            </div>
             <div
               v-if="thumbnailUrl"
               class="w-full h-44 rounded-lg bg-zinc-50 border border-zinc-200 overflow-hidden flex items-center justify-center p-2"
@@ -323,6 +326,7 @@ import { Loader2, ArrowLeft, Plus, Trash2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import ProductSpecsEditor from '@/components/products/ProductSpecsEditor.vue'
 import CustomSelect, { type CustomSelectOption } from '@/components/common/CustomSelect.vue'
+import ImageUploadButton from '@/components/common/ImageUploadButton.vue'
 import { fetchProductById, createProduct, updateProduct, type ProductFormData } from '@/api/products'
 import { fetchCategories } from '@/api/categories'
 import { fetchBrands } from '@/api/brands'

@@ -221,14 +221,17 @@
 
           <div>
             <label class="block text-xs font-semibold text-zinc-700 mb-1">URL Ảnh Banner (Desktop) *</label>
-            <input
-              v-model="form.imageUrl"
-              type="text"
-              required
-              aria-label="URL Ảnh Banner"
-              placeholder="/banners/promo-apple.jpg hoặc https://..."
-              class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
-            />
+            <div class="flex items-center gap-2">
+              <input
+                v-model="form.imageUrl"
+                type="text"
+                required
+                aria-label="URL Ảnh Banner"
+                placeholder="/banners/promo-apple.jpg hoặc https://..."
+                class="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 font-mono"
+              />
+              <ImageUploadButton folder="banners" @uploaded="(url) => (form.imageUrl = url)" />
+            </div>
             <!-- Image live preview -->
             <div v-if="form.imageUrl" class="mt-2 h-28 rounded-lg border border-zinc-200 overflow-hidden bg-zinc-100">
               <img :src="form.imageUrl" alt="Preview" class="w-full h-full object-cover" />
@@ -328,6 +331,7 @@ import { ref, computed, onMounted } from 'vue'
 import { Plus, Search, Edit3, Trash2, Loader2, X } from 'lucide-vue-next'
 import CustomSelect, { type CustomSelectOption } from '@/components/common/CustomSelect.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
+import ImageUploadButton from '@/components/common/ImageUploadButton.vue'
 import type { Banner } from '@/types'
 import { fetchBanners, createBanner, updateBanner, deleteBanner, toggleBannerStatus } from '@/api/banners'
 
