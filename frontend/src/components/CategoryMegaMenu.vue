@@ -50,8 +50,9 @@
     <Transition name="mega-dropdown">
       <div 
         v-if="isOpen"
-        class="fixed left-4 right-4 sm:left-6 sm:right-6 lg:left-auto lg:right-auto lg:absolute lg:top-full lg:mt-2.5 lg:left-0 w-auto lg:w-[980px] xl:w-[1120px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-zinc-200 shadow-2xl z-50 overflow-hidden before:absolute before:-top-3 before:inset-x-0 before:h-4 before:content-['']"
+        class="fixed left-4 right-4 sm:left-6 sm:right-6 lg:left-auto lg:right-auto lg:absolute lg:top-full lg:mt-2.5 lg:left-0 w-auto lg:w-[980px] xl:w-[1120px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-amber-200/90 shadow-2xl z-50 overflow-hidden before:absolute before:-top-3 before:inset-x-0 before:h-4 before:content-['']"
       >
+        <div class="h-1 w-full bg-gradient-to-r from-[#8e1717] via-amber-400 to-[#8e1717]"></div>
         <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[500px] max-h-[calc(100vh-6rem)] overflow-y-auto lg:overflow-hidden">
           
           <!-- COLUMN 1: Categories Left Sidebar (3 cols = 25%) -->
@@ -77,7 +78,7 @@
                     <div class="flex items-center gap-2.5">
                       <span 
                         class="w-7 h-7 rounded-lg flex items-center justify-center transition-colors shrink-0"
-                        :class="activeCatId === cat.id ? 'bg-zinc-900 text-white' : 'bg-zinc-200/80 text-zinc-700'"
+                        :class="activeCatId === cat.id ? 'bg-[#991b1b] text-amber-100' : 'bg-zinc-200/80 text-zinc-700'"
                         v-html="cat.iconSvg"
                       ></span>
                       <span class="truncate">{{ cat.name }}</span>
@@ -137,15 +138,62 @@
             <div class="space-y-5">
               <!-- Top Row: "Gợi ý cho bạn" VỚI LOGO CHÍNH HÃNG CHUẨN FPT SHOP -->
               <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-900">
-                    <svg class="w-3.5 h-3.5 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <div class="flex items-center justify-between gap-3 mb-3">
+                  <div class="relative inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900">
+                    <svg class="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                     <span>Gợi ý cho bạn</span>
+                    <!-- Delicate Tết branch sprouting next to heading without touching right link -->
+                    <span class="hidden sm:inline-flex items-center ml-1 pointer-events-none select-none" aria-hidden="true">
+                      <svg class="w-36 h-8 overflow-visible" viewBox="0 0 160 36" fill="none">
+                        <path
+                          d="M0 18C26 10 52 24 82 20C108 17 132 10 156 19C132 12 108 19 82 22C52 26 26 13 0 16Z"
+                          fill="#78350f"
+                        />
+                        <path d="M44 16C58 9 72 7 88 10C72 9 59 11 46 18Z" fill="#78350f" />
+                        <path d="M96 19C110 26 122 29 138 28C123 27 111 24 98 18Z" fill="#78350f" />
+                        <path d="M30 15C34 11 39 11 41 13C38 15 34 16 30 15Z" fill="#65a30d" fill-opacity="0.7" />
+                        <path d="M122 14C127 10 132 10 134 13C130 15 126 15 122 14Z" fill="#65a30d" fill-opacity="0.7" />
+                        <g transform="translate(20, 15) rotate(-10) scale(0.72)">
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fda4af" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fb7185" transform="rotate(72)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fda4af" transform="rotate(144)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fb7185" transform="rotate(216)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fda4af" transform="rotate(288)" />
+                          <circle cx="0" cy="0" r="1.5" fill="#be123c" />
+                        </g>
+                        <g transform="translate(78, 9) rotate(14) scale(0.7)">
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fbbf24" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#f59e0b" transform="rotate(72)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fbbf24" transform="rotate(144)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#f59e0b" transform="rotate(216)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fbbf24" transform="rotate(288)" />
+                          <circle cx="0" cy="0" r="1.5" fill="#b45309" />
+                        </g>
+                        <g transform="translate(92, 21) rotate(-6) scale(0.8)">
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fda4af" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fb7185" transform="rotate(72)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fda4af" transform="rotate(144)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fb7185" transform="rotate(216)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fda4af" transform="rotate(288)" />
+                          <circle cx="0" cy="0" r="1.6" fill="#be123c" />
+                        </g>
+                        <g transform="translate(138, 27) rotate(18) scale(0.68)">
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fde047" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fbbf24" transform="rotate(72)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fde047" transform="rotate(144)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fbbf24" transform="rotate(216)" />
+                          <path d="M0 -1.5C-2.5 -5 -2.2 -8.5 0 -8.5C2.2 -8.5 2.5 -5 0 -1.5Z" fill="#fde047" transform="rotate(288)" />
+                          <circle cx="0" cy="0" r="1.4" fill="#b45309" />
+                        </g>
+                        <circle cx="58" cy="18" r="1.8" fill="#fda4af" />
+                        <circle cx="152" cy="18" r="1.7" fill="#fbbf24" />
+                      </svg>
+                    </span>
                   </div>
                   <router-link 
                     :to="`/products?categoryId=${currentCat.id}`" 
                     @click="closeMenu"
-                    class="text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition"
+                    class="text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition shrink-0"
                   >
                     Xem tất cả {{ currentCat.name }} →
                   </router-link>
