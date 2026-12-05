@@ -271,6 +271,40 @@
             </div>
           </div>
 
+          <!-- Điểm thưởng TechRewards -->
+          <div v-if="authStore.isAuthenticated && availablePoints > 0" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-amber-950">Dùng điểm TechRewards</div>
+                <div class="text-[11px] text-amber-800">
+                  Hiện có <span class="font-bold">{{ availablePoints.toLocaleString('vi-VN') }}</span> điểm (1 điểm = 100đ)
+                </div>
+              </div>
+              <button
+                type="button"
+                @click="toggleMaxPoints"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-amber-300 bg-white text-amber-900 hover:bg-amber-100 transition cursor-pointer shrink-0"
+              >
+                {{ (checkoutForm.pointsToUse || 0) > 0 ? 'Bỏ dùng' : 'Dùng tối đa' }}
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                v-model.number="checkoutForm.pointsToUse"
+                type="number"
+                min="0"
+                :max="maxUsablePoints"
+                @input="clampPointsToUse"
+                aria-label="Số điểm sử dụng"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs text-zinc-900 focus:outline-none focus:border-amber-500"
+                placeholder="Nhập số điểm muốn dùng"
+              />
+              <span class="text-[11px] font-semibold text-emerald-700 whitespace-nowrap">
+                -{{ formatPrice(pointsDiscountAmount) }}
+              </span>
+            </div>
+          </div>
+
           <!-- Summary Math -->
           <div class="pt-3.5 border-t border-zinc-100 space-y-1.5 text-xs">
             <div class="flex justify-between text-zinc-500">
@@ -281,9 +315,13 @@
               <span>Phí vận chuyển:</span>
               <span class="text-emerald-700 font-medium">Miễn phí</span>
             </div>
+            <div v-if="pointsDiscountAmount > 0" class="flex justify-between text-emerald-700">
+              <span>Giảm từ điểm thưởng (-{{ (checkoutForm.pointsToUse || 0).toLocaleString('vi-VN') }} điểm):</span>
+              <span class="font-medium">-{{ formatPrice(pointsDiscountAmount) }}</span>
+            </div>
             <div class="flex justify-between text-sm font-bold text-zinc-900 pt-2 border-t border-zinc-100">
               <span>Tổng thanh toán:</span>
-              <span class="text-zinc-900 text-base font-black">{{ formatPrice(cartStore.totalPrice) }}</span>
+              <span class="text-zinc-900 text-base font-black">{{ formatPrice(finalCheckoutAmount) }}</span>
             </div>
           </div>
 
@@ -351,7 +389,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { toast } from 'vue-sonner'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
@@ -404,8 +442,29 @@ const checkoutForm = reactive<CheckoutRequest>({
   phoneNumber: authStore.user?.phoneNumber || '',
   shippingAddress: '',
   note: '',
-  paymentMethod: 'COD'
+  paymentMethod: 'COD',
+  pointsToUse: 0
 })
+
+const POINT_VALUE_VND = 100
+const availablePoints = computed(() => Math.max(0, authStore.user?.rewardPoints ?? 0))
+const maxUsablePoints = computed(() =>
+  Math.min(availablePoints.value, Math.floor(cartStore.totalPrice / POINT_VALUE_VND))
+)
+const pointsDiscountAmount = computed(() => {
+  const pts = Math.min(Math.max(0, Math.floor(checkoutForm.pointsToUse || 0)), maxUsablePoints.value)
+  return pts * POINT_VALUE_VND
+})
+const finalCheckoutAmount = computed(() => Math.max(0, cartStore.totalPrice - pointsDiscountAmount.value))
+
+const clampPointsToUse = () => {
+  const raw = Math.floor(Number(checkoutForm.pointsToUse) || 0)
+  checkoutForm.pointsToUse = Math.min(Math.max(0, raw), maxUsablePoints.value)
+}
+
+const toggleMaxPoints = () => {
+  checkoutForm.pointsToUse = (checkoutForm.pointsToUse || 0) > 0 ? 0 : maxUsablePoints.value
+}
 
 // Tải sổ địa chỉ đã lưu của tài khoản
 const loadSavedAddresses = async () => {
@@ -598,7 +657,8 @@ const handleCheckout = async () => {
         }
       }
 
-      await cartStore.fetchCart()
+      await Promise.all([cartStore.fetchCart(), authStore.fetchProfile()])
+      checkoutForm.pointsToUse = 0
       toast.success('Đặt hàng thành công!')
     }
   } catch (err: any) {

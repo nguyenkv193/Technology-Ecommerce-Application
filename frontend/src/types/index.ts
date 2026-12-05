@@ -29,6 +29,7 @@ export interface User {
   avatarUrl?: string | null
   role: 'USER' | 'ADMIN' | 'STAFF'
   status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED'
+  rewardPoints?: number
   createdAt?: string
 }
 
@@ -260,6 +261,8 @@ export interface Order {
   shippingFee: number
   discountAmount: number
   finalAmount: number
+  pointsUsed?: number
+  pointsEarned?: number
   orderStatus: 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED'
   paymentMethod: 'COD' | 'VNPAY' | 'MOMO' | 'BANK_TRANSFER'
   paymentStatus: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED'
@@ -316,6 +319,15 @@ export interface UserAddress {
   fullAddress: string
   isDefault: boolean
   createdAt?: string
+}
+
+export interface PointTransaction {
+  id: number
+  orderId?: number | null
+  pointsDelta: number
+  type: 'EARN' | 'REDEEM' | 'REFUND'
+  description: string
+  createdAt: string
 }
 
 export interface CreateAddressRequest {

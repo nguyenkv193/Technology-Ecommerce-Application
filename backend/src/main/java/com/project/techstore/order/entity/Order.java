@@ -52,6 +52,14 @@ public class Order extends BaseEntity {
     @Column(name = "final_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal finalAmount;
 
+    @Column(name = "points_used", nullable = false)
+    @Builder.Default
+    private Integer pointsUsed = 0;
+
+    @Column(name = "points_earned", nullable = false)
+    @Builder.Default
+    private Integer pointsEarned = 0;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "order_status", nullable = false, length = 50)
     @Builder.Default

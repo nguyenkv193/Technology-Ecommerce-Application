@@ -27,7 +27,7 @@
         <!-- Profile & Addresses -->
         <div v-if="activeTab === 'profile'" class="space-y-6">
         <form data-testid="profile-form" @submit.prevent="handleUpdateProfile" class="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs">
-          <div class="grid grid-cols-2 gap-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
               <div class="text-zinc-400">Vai trò</div>
               <div class="font-semibold text-zinc-900 mt-0.5">{{ authStore.user?.role }}</div>
@@ -35,6 +35,15 @@
             <div>
               <div class="text-zinc-400">Ngày tham gia</div>
               <div class="font-semibold text-zinc-900 mt-0.5">{{ formatDate(authStore.user?.createdAt) }}</div>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200/80 px-3 py-2">
+              <div class="text-amber-700 font-medium">Điểm TechRewards</div>
+              <div class="font-bold text-amber-950 text-sm mt-0.5">
+                {{ (authStore.user?.rewardPoints ?? 0).toLocaleString('vi-VN') }} điểm
+                <span class="text-[11px] font-normal text-amber-800">
+                  (~{{ formatCurrency((authStore.user?.rewardPoints ?? 0) * 100) }})
+                </span>
+              </div>
             </div>
           </div>
           <div class="space-y-1.5">
@@ -57,6 +66,38 @@
             {{ savingProfile ? 'Đang lưu...' : 'Lưu thay đổi' }}
           </button>
         </form>
+
+        <!-- Points History -->
+        <div class="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold text-zinc-900">Lịch sử điểm TechRewards</h3>
+              <p class="text-xs text-zinc-500">1 điểm = 100đ giảm giá trực tiếp khi thanh toán đơn hàng</p>
+            </div>
+          </div>
+          <div v-if="loadingPointsHistory" class="text-xs text-zinc-400 py-4 text-center">Đang tải lịch sử điểm...</div>
+          <div v-else-if="pointsHistory.length === 0" class="text-xs text-zinc-500 py-4 text-center bg-zinc-50 rounded-xl">
+            Chưa có giao dịch điểm thưởng nào. Điểm sẽ được cộng khi đơn hàng hoàn tất giao và thanh toán.
+          </div>
+          <div v-else class="divide-y divide-zinc-100">
+            <div
+              v-for="tx in pointsHistory"
+              :key="tx.id"
+              class="py-2.5 flex items-center justify-between gap-3 text-xs"
+            >
+              <div class="min-w-0">
+                <div class="font-medium text-zinc-900 truncate">{{ tx.description }}</div>
+                <div class="text-[11px] text-zinc-400">{{ formatDate(tx.createdAt) }}</div>
+              </div>
+              <span
+                class="font-mono font-bold shrink-0"
+                :class="tx.pointsDelta >= 0 ? 'text-emerald-600' : 'text-rose-600'"
+              >
+                {{ tx.pointsDelta >= 0 ? `+${tx.pointsDelta.toLocaleString('vi-VN')}` : tx.pointsDelta.toLocaleString('vi-VN') }} điểm
+              </span>
+            </div>
+          </div>
+        </div>
 
         <!-- Addresses (integrated in Profile tab) -->
         <div class="space-y-4 pt-2">
@@ -193,7 +234,7 @@ import { authApi } from '@/api/authApi'
 import AccountSidebar, { type AccountTabKey } from '@/components/AccountSidebar.vue'
 import CustomSearchSelect, { type SelectOption } from '@/components/CustomSearchSelect.vue'
 import { vietnamAddressApi } from '@/api/vietnamAddressApi'
-import type { UserAddress } from '@/types'
+import type { UserAddress, PointTransaction } from '@/types'
 
 type TabKey = 'profile' | 'password'
 
@@ -469,10 +510,29 @@ const confirmDeleteAddress = async () => {
   }
 }
 
+const pointsHistory = ref<PointTransaction[]>([])
+const loadingPointsHistory = ref(false)
+
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value)
+
+const loadPointsHistory = async () => {
+  loadingPointsHistory.value = true
+  try {
+    const res = await authApi.getPointsHistory()
+    pointsHistory.value = res.data || []
+  } catch {
+    pointsHistory.value = []
+  } finally {
+    loadingPointsHistory.value = false
+  }
+}
+
 const init = () => {
   if (!authStore.isAuthenticated) return
   syncProfileForm()
   loadAddresses()
+  void loadPointsHistory()
 }
 
 onMounted(init)

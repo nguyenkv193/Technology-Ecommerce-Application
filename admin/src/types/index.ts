@@ -138,6 +138,8 @@ export interface Order {
   shippingFee: number
   discountAmount: number
   finalAmount: number
+  pointsUsed?: number
+  pointsEarned?: number
   orderStatus: OrderStatus
   paymentMethod: string
   paymentStatus: string

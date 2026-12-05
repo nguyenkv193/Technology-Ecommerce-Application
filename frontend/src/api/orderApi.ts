@@ -7,6 +7,7 @@ export interface CheckoutRequest {
   shippingAddress: string
   note?: string
   paymentMethod: 'COD' | 'VNPAY' | 'MOMO' | 'BANK_TRANSFER'
+  pointsToUse?: number
 }
 
 export const orderApi = {

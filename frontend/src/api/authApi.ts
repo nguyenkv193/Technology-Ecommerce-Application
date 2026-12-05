@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { ApiResponse, User, UserAddress, CreateAddressRequest } from '@/types'
+import type { ApiResponse, User, UserAddress, CreateAddressRequest, PointTransaction } from '@/types'
 
 export interface LoginResponseData {
   accessToken: string
@@ -44,5 +44,8 @@ export const authApi = {
     apiClient.delete(`/users/addresses/${id}`),
 
   setDefaultAddress: (id: number): Promise<ApiResponse<UserAddress>> =>
-    apiClient.patch(`/users/addresses/${id}/default`)
+    apiClient.patch(`/users/addresses/${id}/default`),
+
+  getPointsHistory: (): Promise<ApiResponse<PointTransaction[]>> =>
+    apiClient.get('/users/me/points-history')
 }

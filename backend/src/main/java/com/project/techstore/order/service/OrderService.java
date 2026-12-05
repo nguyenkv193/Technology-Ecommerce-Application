@@ -19,7 +19,10 @@ import com.project.techstore.product.entity.Product;
 import com.project.techstore.product.entity.ProductImage;
 import com.project.techstore.product.entity.ProductVariant;
 import com.project.techstore.product.repository.ProductVariantRepository;
+import com.project.techstore.user.entity.PointTransaction;
+import com.project.techstore.user.entity.PointTransactionType;
 import com.project.techstore.user.entity.User;
+import com.project.techstore.user.repository.PointTransactionRepository;
 import com.project.techstore.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -45,10 +49,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OrderService {
 
+    private static final int POINT_VALUE_VND = 100;
+
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
     private final ProductVariantRepository productVariantRepository;
     private final UserRepository userRepository;
+    private final PointTransactionRepository pointTransactionRepository;
 
     @Value("${payment.vietqr.expire-minutes:15}")
     private long vietQrExpireMinutes = 15;
@@ -67,6 +74,7 @@ public class OrderService {
 
         // 1. Kiểm tra tồn kho và khấu trừ số lượng kho nguyên tử (Inventory Reservation)
         BigDecimal totalAmount = BigDecimal.ZERO;
+        int pointsEarned = 0;
 
         for (CartItem item : cart.getItems()) {
             ProductVariant variant = item.getVariant();
@@ -80,7 +88,32 @@ public class OrderService {
 
             BigDecimal lineTotal = variant.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             totalAmount = totalAmount.add(lineTotal);
+
+            int variantPoints = variant.getRewardPoints() != null ? Math.max(0, variant.getRewardPoints().intValue()) : 0;
+            pointsEarned += variantPoints * item.getQuantity();
         }
+
+        // 1b. Xử lý quy đổi điểm thưởng TechRewards (1 điểm = 100đ)
+        int pointsToUse = request.getPointsToUse() != null ? Math.max(0, request.getPointsToUse()) : 0;
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        if (pointsToUse > 0) {
+            int availablePoints = user.getRewardPoints() != null ? user.getRewardPoints() : 0;
+            if (pointsToUse > availablePoints) {
+                throw new AppException(ErrorCode.INVALID_REQUEST,
+                        "Số dư điểm thưởng không đủ (hiện có " + availablePoints + " điểm)");
+            }
+            int maxRedeemablePoints = totalAmount
+                    .divide(BigDecimal.valueOf(POINT_VALUE_VND), 0, RoundingMode.FLOOR)
+                    .intValue();
+            if (pointsToUse > maxRedeemablePoints) {
+                throw new AppException(ErrorCode.INVALID_REQUEST,
+                        "Số điểm sử dụng tối đa cho đơn hàng này là " + maxRedeemablePoints + " điểm");
+            }
+            discountAmount = BigDecimal.valueOf(pointsToUse).multiply(BigDecimal.valueOf(POINT_VALUE_VND));
+            user.setRewardPoints(availablePoints - pointsToUse);
+            userRepository.save(user);
+        }
+        BigDecimal finalAmount = totalAmount.subtract(discountAmount).max(BigDecimal.ZERO);
 
         // 2. Tạo mã đơn hàng duy nhất (chỉ gồm chữ và số để ngân hàng không lọc ký tự '-')
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
@@ -103,8 +136,10 @@ public class OrderService {
                 .note(request.getNote())
                 .totalAmount(totalAmount)
                 .shippingFee(BigDecimal.ZERO)
-                .discountAmount(BigDecimal.ZERO)
-                .finalAmount(totalAmount)
+                .discountAmount(discountAmount)
+                .finalAmount(finalAmount)
+                .pointsUsed(pointsToUse)
+                .pointsEarned(pointsEarned)
                 .orderStatus(OrderStatus.PENDING)
                 .paymentMethod(request.getPaymentMethod())
                 .paymentStatus(PaymentStatus.PENDING)
@@ -143,6 +178,16 @@ public class OrderService {
         }
 
         Order savedOrder = orderRepository.save(order);
+
+        if (pointsToUse > 0) {
+            pointTransactionRepository.save(PointTransaction.builder()
+                    .user(user)
+                    .orderId(savedOrder.getId())
+                    .pointsDelta(-pointsToUse)
+                    .type(PointTransactionType.REDEEM)
+                    .description("Dùng điểm giảm giá đơn hàng " + orderCode)
+                    .build());
+        }
 
         // 5. Làm trống giỏ hàng sau khi đặt thành công
         cart.clearItems();
@@ -227,6 +272,7 @@ public class OrderService {
         }
 
         Order saved = orderRepository.save(order);
+        refundUsedPointsIfNeeded(saved);
         log.info("Đơn hàng mã={} đã bị hủy và hoàn lại tồn kho", order.getOrderCode());
         return OrderResponse.from(saved);
     }
@@ -256,6 +302,10 @@ public class OrderService {
         }
 
         Order saved = orderRepository.save(order);
+        if (newStatus == OrderStatus.CANCELLED && oldStatus != OrderStatus.CANCELLED) {
+            refundUsedPointsIfNeeded(saved);
+        }
+        awardPointsIfEligible(saved);
         log.info("Admin đã cập nhật trạng thái đơn hàng mã={} từ {} sang {}", order.getOrderCode(), oldStatus, newStatus);
         return OrderResponse.from(saved);
     }
@@ -286,6 +336,7 @@ public class OrderService {
         }
 
         Order saved = orderRepository.save(order);
+        awardPointsIfEligible(saved);
         log.info("Đã xác nhận thanh toán VietQR cho đơn hàng mã={}", order.getOrderCode());
         return OrderResponse.from(saved);
     }
@@ -310,10 +361,52 @@ public class OrderService {
             }
             order.setOrderStatus(OrderStatus.CANCELLED);
             order.setPaymentStatus(PaymentStatus.FAILED);
-            orderRepository.save(order);
+            Order savedExpired = orderRepository.save(order);
+            refundUsedPointsIfNeeded(savedExpired);
             log.info("Tự động hủy đơn VietQR quá hạn thanh toán: mã={}", order.getOrderCode());
         }
 
         return expiredOrders.size();
+    }
+
+    private void refundUsedPointsIfNeeded(Order order) {
+        int pointsUsed = order.getPointsUsed() != null ? order.getPointsUsed() : 0;
+        if (pointsUsed <= 0) return;
+        if (pointTransactionRepository.existsByOrderIdAndType(order.getId(), PointTransactionType.REFUND)) return;
+
+        User user = order.getUser();
+        int current = user.getRewardPoints() != null ? user.getRewardPoints() : 0;
+        user.setRewardPoints(current + pointsUsed);
+        userRepository.save(user);
+
+        pointTransactionRepository.save(PointTransaction.builder()
+                .user(user)
+                .orderId(order.getId())
+                .pointsDelta(pointsUsed)
+                .type(PointTransactionType.REFUND)
+                .description("Hoàn điểm do hủy đơn hàng " + order.getOrderCode())
+                .build());
+    }
+
+    private void awardPointsIfEligible(Order order) {
+        if (order.getOrderStatus() != OrderStatus.DELIVERED || order.getPaymentStatus() != PaymentStatus.PAID) {
+            return;
+        }
+        int pointsEarned = order.getPointsEarned() != null ? order.getPointsEarned() : 0;
+        if (pointsEarned <= 0) return;
+        if (pointTransactionRepository.existsByOrderIdAndType(order.getId(), PointTransactionType.EARN)) return;
+
+        User user = order.getUser();
+        int current = user.getRewardPoints() != null ? user.getRewardPoints() : 0;
+        user.setRewardPoints(current + pointsEarned);
+        userRepository.save(user);
+
+        pointTransactionRepository.save(PointTransaction.builder()
+                .user(user)
+                .orderId(order.getId())
+                .pointsDelta(pointsEarned)
+                .type(PointTransactionType.EARN)
+                .description("Tích điểm từ đơn hàng " + order.getOrderCode())
+                .build());
     }
 }

@@ -2,6 +2,7 @@ package com.project.techstore.order.dto;
 
 import com.project.techstore.order.entity.PaymentMethod;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,4 +34,9 @@ public class CreateOrderFromCartRequest {
     @Schema(description = "Phương thức thanh toán (COD, VNPAY, MOMO, BANK_TRANSFER)", example = "COD")
     @Builder.Default
     private PaymentMethod paymentMethod = PaymentMethod.COD;
+
+    @Min(value = 0, message = "Số điểm sử dụng không hợp lệ")
+    @Schema(description = "Số điểm thưởng TechRewards muốn dùng để giảm giá (1 điểm = 100đ)", example = "500")
+    @Builder.Default
+    private Integer pointsToUse = 0;
 }

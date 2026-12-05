@@ -184,9 +184,22 @@
                 <span>Địa chỉ nhận: </span>
                 <span class="text-zinc-800 font-medium">{{ order.recipientName }} ({{ order.phoneNumber }}) - {{ order.shippingAddress }}</span>
               </div>
-              <div class="flex items-center gap-2">
-                <span>Tổng thanh toán:</span>
-                <span class="text-base font-bold text-zinc-900">{{ formatPrice(order.finalAmount) }}</span>
+              <div class="flex flex-col items-end gap-1">
+                <div class="flex items-center gap-2">
+                  <span v-if="order.discountAmount > 0" class="text-[11px] text-emerald-700 font-medium">
+                    (Đã giảm {{ formatPrice(order.discountAmount) }})
+                  </span>
+                  <span>Tổng thanh toán:</span>
+                  <span class="text-base font-bold text-zinc-900">{{ formatPrice(order.finalAmount) }}</span>
+                </div>
+                <div v-if="(order.pointsUsed || 0) > 0 || (order.pointsEarned || 0) > 0" class="flex items-center gap-2 text-[11px]">
+                  <span v-if="order.pointsUsed && order.pointsUsed > 0" class="text-rose-600 font-medium">
+                    Đã dùng -{{ order.pointsUsed.toLocaleString('vi-VN') }} điểm
+                  </span>
+                  <span v-if="order.pointsEarned && order.pointsEarned > 0" class="text-amber-700 font-medium">
+                    {{ order.orderStatus === 'DELIVERED' && order.paymentStatus === 'PAID' ? 'Đã cộng' : 'Dự kiến nhận' }} +{{ order.pointsEarned.toLocaleString('vi-VN') }} điểm
+                  </span>
+                </div>
               </div>
             </div>
           </div>

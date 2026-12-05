@@ -102,8 +102,15 @@
             <span class="font-mono text-zinc-900 tabular-nums">{{ formatCurrency(order.shippingFee) }}</span>
           </div>
           <div v-if="order.discountAmount > 0" class="flex justify-between text-emerald-700">
-            <span>Khuyến mãi / Giảm giá:</span>
+            <span>
+              Khuyến mãi / Giảm giá
+              <span v-if="order.pointsUsed && order.pointsUsed > 0" class="text-[11px] font-mono">({{ order.pointsUsed.toLocaleString('vi-VN') }} điểm)</span>:
+            </span>
             <span class="font-mono tabular-nums">-{{ formatCurrency(order.discountAmount) }}</span>
+          </div>
+          <div v-if="order.pointsEarned && order.pointsEarned > 0" class="flex justify-between text-amber-700">
+            <span>Điểm tích lũy của đơn:</span>
+            <span class="font-mono font-semibold tabular-nums">+{{ order.pointsEarned.toLocaleString('vi-VN') }} điểm</span>
           </div>
           <div class="pt-2 border-t border-zinc-200 flex justify-between text-xs font-semibold text-zinc-900">
             <span>Tổng thanh toán:</span>
