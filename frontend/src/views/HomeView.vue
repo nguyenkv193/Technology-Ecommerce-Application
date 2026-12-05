@@ -43,19 +43,38 @@
                 <img 
                   :src="currentSlide.image" 
                   :alt="currentSlide.title"
-                  class="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
+                  :class="currentSlide.isTet ? 'object-[54%_center] sm:object-center' : 'object-center'"
+                  class="w-full h-full object-cover transition-transform duration-700 ease-out"
                   loading="eager"
                 />
                 
-                <!-- Bottom subtle gradient overlay for readability -->
-                <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
-
-                <!-- Minimalist Caption Pill (Tiêu đề tinh tế góc dưới) -->
-                <div class="absolute bottom-5 left-5 sm:left-7 right-28 sm:right-36 z-10 pointer-events-none">
-                  <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
-                    <span class="truncate font-sans">{{ currentSlide.title }}</span>
+                <template v-if="currentSlide.isTet">
+                  <div class="absolute inset-0 bg-gradient-to-r from-[#4d070a]/55 via-[#4d070a]/20 to-transparent pointer-events-none"></div>
+                  <div class="absolute inset-0 z-10 p-4 sm:p-7 lg:p-9 pointer-events-none">
+                    <div class="flex h-full max-w-[58%] flex-col items-start justify-between sm:max-w-[54%]">
+                      <div class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-3 shadow-lg shadow-red-950/20">
+                        <img src="/logo.png" alt="" class="h-9 w-9 object-contain sm:h-11 sm:w-11" />
+                        <span class="text-[11px] font-black tracking-wide text-[#173d70] sm:text-xs">TECHSTORE</span>
+                      </div>
+                      <div class="space-y-2.5 sm:space-y-3">
+                        <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-amber-200 sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
+                        <h2 class="max-w-[15ch] text-[21px] font-black leading-[1.05] tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
+                        <p v-if="currentSlide.subtitle" class="max-w-[28ch] text-[10px] font-medium leading-relaxed text-white/90 sm:text-sm">{{ currentSlide.subtitle }}</p>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-white/90 bg-[#fff5df] px-3 py-1.5 text-[10px] font-extrabold text-[#8e1717] shadow-md transition-transform group-hover/slide:translate-x-1 sm:px-4 sm:py-2 sm:text-xs">
+                          Khám phá công nghệ <span aria-hidden="true">→</span>
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </template>
+                <template v-else>
+                  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
+                  <div class="absolute bottom-5 left-5 sm:left-7 right-28 sm:right-36 z-10 pointer-events-none">
+                    <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
+                      <span class="truncate font-sans">{{ currentSlide.title }}</span>
+                    </div>
+                  </div>
+                </template>
               </router-link>
             </Transition>
           </div>
@@ -112,10 +131,27 @@
               class="w-full h-full object-cover object-center transition-opacity duration-300 group-hover:opacity-90"
               loading="eager"
             />
-            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none"></div>
-            <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 pointer-events-none">
-              <span class="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-2">{{ promo.title }}</span>
-              <span class="text-xs font-semibold text-white/90 shrink-0" aria-hidden="true">→</span>
+            <template v-if="promo.isTet">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/30 to-transparent pointer-events-none"></div>
+              <div class="absolute inset-0 flex flex-col justify-between p-3 sm:p-4 pointer-events-none">
+                <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                  <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
+                  <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                </span>
+                <div class="max-w-[92%] space-y-1">
+                  <div class="text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
+                  <div class="text-xs font-extrabold leading-snug text-white drop-shadow sm:text-sm line-clamp-2">{{ promo.title }}</div>
+                  <div class="text-[9px] font-bold text-white/90 sm:text-[10px]">Khám phá ngay <span aria-hidden="true">→</span></div>
+                </div>
+              </div>
+            </template>
+            <template v-else>
+              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none"></div>
+              <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 pointer-events-none">
+                <span class="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-2">{{ promo.title }}</span>
+                <span class="text-xs font-semibold text-white/90 shrink-0" aria-hidden="true">→</span>
+              </div>
+            </template>
             </div>
           </component>
         </div>
@@ -238,10 +274,25 @@
                 loading="lazy"
                 draggable="false"
               />
-              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
-              <div class="absolute bottom-3.5 left-4 right-4">
-                <span class="text-sm font-semibold text-white leading-snug line-clamp-2">{{ card.title }}</span>
-              </div>
+              <template v-if="card.isTet">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/35 to-transparent"></div>
+                <div class="absolute inset-0 flex flex-col justify-between p-3.5 sm:p-4">
+                  <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                    <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
+                    <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                  </span>
+                  <div class="max-w-[90%]">
+                    <div class="mb-1 text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
+                    <span class="text-sm font-extrabold leading-snug text-white drop-shadow line-clamp-2">{{ card.title }}</span>
+                  </div>
+                </div>
+              </template>
+              <template v-else>
+                <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+                <div class="absolute bottom-3.5 left-4 right-4">
+                  <span class="text-sm font-semibold text-white leading-snug line-clamp-2">{{ card.title }}</span>
+                </div>
+              </template>
             </div>
           </div>
         </div>
@@ -404,44 +455,56 @@ const loadTrendingKeywords = async () => {
 interface FeaturedSlide {
   id: number
   title: string
+  subtitle?: string
   image: string
   link: string
   isLive?: boolean
+  isTet?: boolean
 }
 
 const sidePromoBanners = ref<FeaturedSlide[]>([
   {
     id: -101,
-    title: 'Laptop AI & Ultrabook 2026 — Ưu đãi sinh viên',
-    image: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=800&auto=format&fit=crop&q=80',
-    link: '/products?keyword=Laptop'
+    title: 'Bật ý tưởng mới cùng laptop',
+    subtitle: 'Góc làm việc mới, cảm hứng mới',
+    image: '/banners/tet-laptop.png',
+    link: '/products?keyword=Laptop',
+    isTet: true
   },
   {
     id: -102,
-    title: 'Phụ kiện bàn phím cơ & âm thanh Hi-Res',
-    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&auto=format&fit=crop&q=80',
-    link: '/products?keyword=Bàn+phím'
+    title: 'Sắc xuân rộn ràng, chất game cuốn hút',
+    subtitle: 'Gaming gear & âm thanh',
+    image: '/banners/tet-gaming.png',
+    link: '/products?keyword=Gaming',
+    isTet: true
   }
 ])
 
 const bottomPromoBanners = ref<FeaturedSlide[]>([
   {
     id: -201,
-    title: 'Hệ sinh thái Apple — MacBook, iPhone, iPad chính hãng',
-    image: '/banners/promo-apple.jpg',
-    link: '/products?keyword=Apple'
+    title: 'Lên đời thiết bị, đón xuân rực rỡ',
+    subtitle: 'Điện thoại, tablet & phụ kiện',
+    image: '/banners/tet-devices.png',
+    link: '/products?keyword=Điện+thoại',
+    isTet: true
   },
   {
     id: -202,
-    title: 'Góc Gaming ROG & Màn hình tần số quét cao',
-    image: '/banners/promo-gaming.jpg',
-    link: '/products?keyword=Gaming'
+    title: 'Rộn sắc xuân, trọn chất game',
+    subtitle: 'Màn hình, gaming gear & âm thanh',
+    image: '/banners/tet-gaming.png',
+    link: '/products?keyword=Gaming',
+    isTet: true
   },
   {
     id: -203,
-    title: 'Tai nghe chống ồn & Loa không dây cao cấp',
-    image: '/banners/promo-audio.jpg',
-    link: '/products?keyword=Tai+nghe'
+    title: 'Bắt đầu năm mới với góc làm việc mới',
+    subtitle: 'Laptop cho học tập và sáng tạo',
+    image: '/banners/tet-laptop.png',
+    link: '/products?keyword=Laptop',
+    isTet: true
   }
 ])
 
@@ -458,27 +521,35 @@ const trackBannerClick = (banner: FeaturedSlide) => {
 const featuredSlides = ref<FeaturedSlide[]>([
   {
     id: 3,
-    title: 'MacBook Pro 14 M3 Pro',
-    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80',
-    link: '/products/3'
+    title: 'Bật ý tưởng mới cùng laptop',
+    subtitle: 'Góc làm việc mới, cảm hứng mới',
+    image: '/banners/tet-laptop.png',
+    link: '/products?keyword=Laptop',
+    isTet: true
   },
   {
     id: 1,
-    title: 'iPhone 16 Pro Max 256GB',
-    image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&auto=format&fit=crop&q=80',
-    link: '/products/1'
+    title: 'Mở lộc đầu năm, sắm công nghệ mới',
+    subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới',
+    image: '/banners/tet-devices.png',
+    link: '/products?keyword=Điện+thoại',
+    isTet: true
   },
   {
     id: 5,
-    title: 'ASUS ROG Zephyrus G16 OLED',
-    image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&auto=format&fit=crop&q=80',
-    link: '/products/5'
+    title: 'Rộn sắc xuân, trọn chất game',
+    subtitle: 'Màn hình, gaming gear & âm thanh',
+    image: '/banners/tet-gaming.png',
+    link: '/products?keyword=Gaming',
+    isTet: true
   },
   {
     id: 7,
-    title: 'Sony WH-1000XM5 Wireless',
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
-    link: '/products/7'
+    title: 'Nhà gọn Tết, thảnh thơi du xuân',
+    subtitle: 'Thiết bị nhà thông minh cho mùa sum vầy',
+    image: '/banners/tet-smarthome.png',
+    link: '/products?keyword=Nhà+thông+minh',
+    isTet: true
   }
 ])
 
@@ -532,13 +603,31 @@ const formatCurrency = (value?: number | null): string => {
 
 
 
-const mapBannerToSlide = (b: { id: number; title: string; imageUrl: string; linkUrl: string }): FeaturedSlide => ({
-  id: b.id,
-  title: b.title,
-  image: b.imageUrl,
-  link: b.linkUrl || '/products',
-  isLive: true
-})
+const seasonalSeedOverrides = [
+  { match: 'photo-1517336714731-489689fd1ca8', title: 'Bật ý tưởng mới cùng laptop', subtitle: 'Góc làm việc mới, cảm hứng mới', image: '/banners/tet-laptop.png', link: '/products?keyword=Laptop' },
+  { match: 'photo-1695048133142-1a20484d2569', title: 'Mở lộc đầu năm, sắm công nghệ mới', subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới', image: '/banners/tet-devices.png', link: '/products?keyword=Điện+thoại' },
+  { match: 'photo-1603302576837-37561b2e2302', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
+  { match: 'photo-1505740420928-5e560c06d30e', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-gaming.png', link: '/products?keyword=Tai+nghe' },
+  { match: 'photo-1523240795612-9a054b0db644', title: 'Bật ý tưởng mới cùng laptop', subtitle: 'Góc học tập và làm việc cho năm mới', image: '/banners/tet-laptop.png', link: '/products?keyword=Laptop' },
+  { match: 'photo-1607082348824-0a96f2a4b9da', title: 'Sắc xuân rộn ràng, chất game cuốn hút', subtitle: 'Gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
+  { match: '/banners/promo-apple.jpg', title: 'Lên đời thiết bị, đón xuân rực rỡ', subtitle: 'Điện thoại, tablet & phụ kiện', image: '/banners/tet-devices.png', link: '/products?keyword=Điện+thoại' },
+  { match: '/banners/promo-gaming.jpg', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
+  { match: '/banners/promo-audio.jpg', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-devices.png', link: '/products?keyword=Tai+nghe' }
+]
+
+const mapBannerToSlide = (b: { id: number; title: string; imageUrl: string; linkUrl: string }): FeaturedSlide => {
+  const seasonalContent = seasonalSeedOverrides.find(({ match }) => b.imageUrl.includes(match))
+
+  return {
+    id: b.id,
+    title: seasonalContent?.title || b.title,
+    subtitle: seasonalContent?.subtitle,
+    image: seasonalContent?.image || b.imageUrl,
+    link: b.linkUrl && b.linkUrl !== '#' ? b.linkUrl : seasonalContent?.link || '/products',
+    isLive: true,
+    isTet: Boolean(seasonalContent)
+  }
+}
 
 const loadBannersByPosition = async (position: string, target: { value: FeaturedSlide[] }) => {
   try {

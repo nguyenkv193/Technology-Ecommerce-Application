@@ -1,0 +1,31 @@
+{
+  "split": "global temporal cutoff; train events at/before cutoff, test user-item pairs after cutoff",
+  "k": 10,
+  "users_evaluated": 3489,
+  "training_interactions": 60170,
+  "test_interactions": 15043,
+  "collaborative_item_pairs": 167280,
+  "metrics": {
+    "popularity": {
+      "precision@10": 0.026397,
+      "recall@10": 0.060159,
+      "ndcg@10": 0.047276
+    },
+    "content_based": {
+      "precision@10": 0.032817,
+      "recall@10": 0.077227,
+      "ndcg@10": 0.057262
+    },
+    "collaborative": {
+      "precision@10": 0.052737,
+      "recall@10": 0.123668,
+      "ndcg@10": 0.091905
+    },
+    "hybrid": {
+      "precision@10": 0.050989,
+      "recall@10": 0.118763,
+      "ndcg@10": 0.087855
+    }
+  },
+  "cutoff": "2026-04-13T21:14:18+00:00"
+}

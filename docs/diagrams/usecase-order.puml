@@ -1,0 +1,74 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 13
+skinparam actorStyle default
+
+skinparam actor {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+    ArrowColor #000000
+    ArrowFontColor #000000
+}
+
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    BorderThickness 1.2
+    FontColor #000000
+    roundcorner 0
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #000000
+    FontColor #000000
+    Thickness 1.1
+}
+
+left to right direction
+
+' BÊN TRÁI: Customer
+actor :Customer: as Customer
+
+' Ở GIỮA: System Boundary
+rectangle "Phân hệ Giỏ hàng, Đặt hàng & Thanh toán" {
+    usecase "Xem giỏ hàng" as UC_Cart
+    usecase "Theo dõi đơn hàng" as UC_Track
+    usecase "Đặt hàng" as UC_Order
+    usecase "Kiểm tra tồn kho" as UC_Stock
+    usecase "Chọn địa chỉ giao hàng" as UC_Addr
+    usecase "Thanh toán" as UC_Pay
+    usecase "Áp dụng mã giảm giá" as UC_Coupon
+}
+
+' BÊN PHẢI: Secondary System Actor
+actor :<<Payment Gateway>>: as VNPay
+
+Customer --> UC_Cart
+Customer --> UC_Track
+Customer --> UC_Order
+
+UC_Order ..> UC_Stock : <<include>>
+UC_Order ..> UC_Addr : <<include>>
+UC_Order ..> UC_Pay : <<include>>
+
+UC_Coupon ..> UC_Order : <<extend>>
+
+UC_Pay <-- VNPay
+
+@enduml

@@ -227,7 +227,11 @@ async function advanceStatus(newStatus: OrderStatus) {
   const code = props.order.orderCode
   isProcessing.value = true
   try {
-    await updateOrderStatus(props.order.id, newStatus)
+    const nextPaymentStatus =
+      newStatus === 'DELIVERED' && props.order.paymentMethod === 'COD' && props.order.paymentStatus !== 'PAID'
+        ? 'PAID'
+        : undefined
+    await updateOrderStatus(props.order.id, newStatus, nextPaymentStatus)
     toast.success(`Đơn hàng #${code} đã chuyển sang "${statusLabels[newStatus]}"`)
     emit('updated')
   } catch (err: any) {

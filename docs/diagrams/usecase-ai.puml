@@ -1,0 +1,73 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 13
+skinparam actorStyle default
+
+skinparam actor {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+    ArrowColor #000000
+    ArrowFontColor #000000
+}
+
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    BorderThickness 1.2
+    FontColor #000000
+    roundcorner 0
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #000000
+    FontColor #000000
+    Thickness 1.1
+}
+
+left to right direction
+
+' BÊN TRÁI: Customer
+actor :Customer: as Customer
+
+' Ở GIỮA: System Boundary
+rectangle "Phân hệ Gợi ý thông minh AI & Tương tác" {
+    usecase "Xem sản phẩm bán chạy" as UC_Best
+    usecase "Xem sản phẩm tương tự" as UC_Similar
+    usecase "Xem gợi ý dành riêng" as UC_Personal
+    usecase "Ghi nhận hành vi ngầm" as UC_Behavior
+    usecase "Yêu thích sản phẩm" as UC_Wishlist
+    usecase "Đánh giá sao & nhận xét" as UC_Review
+}
+
+' BÊN PHẢI: Secondary System Actor
+actor :<<AI Service>>: as AISys
+
+Customer --> UC_Best
+Customer --> UC_Similar
+Customer --> UC_Personal
+Customer --> UC_Wishlist
+Customer --> UC_Review
+
+UC_Personal ..> UC_Behavior : <<include>>
+
+UC_Personal <-- AISys
+UC_Similar <-- AISys
+UC_Behavior <-- AISys
+
+@enduml

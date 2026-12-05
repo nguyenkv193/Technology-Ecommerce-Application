@@ -1,0 +1,71 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 13
+skinparam actorStyle default
+
+skinparam actor {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+    ArrowColor #000000
+    ArrowFontColor #000000
+}
+
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    BorderThickness 1.2
+    FontColor #000000
+    roundcorner 0
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #000000
+    FontColor #000000
+    Thickness 1.1
+}
+
+left to right direction
+
+' BÊN TRÁI: Admin
+actor :Admin: as Admin
+
+' Ở GIỮA: System Boundary
+rectangle "Phân hệ Cổng Quản trị Admin" {
+    usecase "Quản lý danh mục & thương hiệu" as UC_CatBrand
+    usecase "Quản lý sản phẩm" as UC_Prod
+    usecase "Cấu hình biến thể SKU & Kho" as UC_Variant
+    usecase "Đồng bộ tìm kiếm Outbox" as UC_Outbox
+    usecase "Xử lý đơn hàng" as UC_Order
+    usecase "Xem thống kê doanh thu" as UC_Report
+}
+
+' BÊN PHẢI: Secondary System Actor
+actor :<<Elasticsearch>>: as ES
+
+Admin --> UC_CatBrand
+Admin --> UC_Prod
+Admin --> UC_Order
+Admin --> UC_Report
+
+UC_Prod ..> UC_Variant : <<include>>
+UC_Prod ..> UC_Outbox : <<include>>
+
+UC_Outbox <-- ES
+
+@enduml

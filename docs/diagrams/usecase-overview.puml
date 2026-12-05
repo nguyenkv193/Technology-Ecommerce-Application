@@ -1,0 +1,74 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 13
+skinparam actorStyle default
+
+skinparam actor {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    FontColor #000000
+    BorderThickness 1.2
+    FontSize 13
+    ArrowColor #000000
+    ArrowFontColor #000000
+}
+
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    BorderThickness 1.2
+    FontColor #000000
+    roundcorner 0
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #000000
+    FontColor #000000
+    Thickness 1.1
+}
+
+left to right direction
+
+' BÊN TRÁI: Primary Actors
+actor :Customer: as Customer
+actor :Admin: as Admin
+
+' Ở GIỮA: System Boundary
+rectangle "Hệ thống Thương Mại Điện Tử Công Nghệ TechStore" {
+    usecase "Phân hệ Xác thực & Tài khoản" as P1
+    usecase "Phân hệ Catalog & Tìm kiếm" as P2
+    usecase "Phân hệ Giỏ hàng & Thanh toán" as P3
+    usecase "Phân hệ Gợi ý thông minh AI" as P4
+    usecase "Phân hệ Cổng Quản trị Admin" as P5
+}
+
+' BÊN PHẢI: External Systems
+actor :<<External Services>>: as ExtSys
+
+Customer --> P1
+Customer --> P2
+Customer --> P3
+Customer --> P4
+
+Admin --> P1
+Admin --> P5
+
+P2 <-- ExtSys
+P3 <-- ExtSys
+P4 <-- ExtSys
+P5 <-- ExtSys
+
+@enduml

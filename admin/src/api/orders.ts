@@ -17,10 +17,14 @@ export async function fetchOrderDetail(id: number): Promise<Order> {
   return res.data.data
 }
 
-export async function updateOrderStatus(id: number, status: OrderStatus, note?: string): Promise<Order> {
+export async function updateOrderStatus(
+  id: number,
+  orderStatus: OrderStatus,
+  paymentStatus?: string
+): Promise<Order> {
   const res = await apiClient.put<ApiResponse<Order>>(`/orders/${id}/status`, {
-    status,
-    note
+    orderStatus,
+    ...(paymentStatus ? { paymentStatus } : {})
   })
   return res.data.data
 }

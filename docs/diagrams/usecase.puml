@@ -1,0 +1,140 @@
+@startuml TechStore_UseCase_Diagram
+!theme plain
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName "Segoe UI, Arial, sans-serif"
+skinparam defaultFontSize 12
+
+skinparam actor {
+    BackgroundColor #EFF6FF
+    BorderColor #2563EB
+    BorderThickness 1.5
+    FontColor #1E293B
+    FontSize 13
+    FontStyle bold
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #3B82F6
+    BorderThickness 1.2
+    FontColor #1E293B
+    FontSize 12
+    ArrowColor #64748B
+    ArrowThickness 1.2
+}
+
+skinparam rectangle {
+    BackgroundColor #F8FAFC
+    BorderColor #CBD5E1
+    BorderThickness 1.5
+    FontColor #0F172A
+    FontSize 14
+    FontStyle bold
+}
+
+' ========================================================
+' ACTORS
+' ========================================================
+actor :Khách vãng lai\n(Guest): as Guest
+actor :Khách hàng thành viên\n(Customer): as Customer
+actor :Quản trị viên\n(Admin): as Admin
+actor :<<System>>\nCổng VNPay: as VNPay #FEF3C7
+actor :<<System>>\nAI Engine: as AISys #F3E8FF
+
+Customer -up-|> Guest
+
+' ========================================================
+' SYSTEM BOUNDARY
+' ========================================================
+rectangle "HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ CÔNG NGHỆ (TECHSTORE)" {
+
+    package "1. Xác thực và Quản lý tài khoản" {
+        usecase "Đăng ký tài khoản" as UC_Register
+        usecase "Đăng nhập hệ thống" as UC_Login
+        usecase "Đăng nhập bằng Google" as UC_LoginGoogle
+        usecase "Quản lý hồ sơ và Sổ địa chỉ" as UC_Profile
+    }
+
+    package "2. Catalog và Tìm kiếm thông minh" {
+        usecase "Duyệt danh mục và Sản phẩm" as UC_Browse
+        usecase "Xem chi tiết cấu hình và Biến thể" as UC_ViewDetail
+        usecase "Tìm kiếm Full-text\n(Elasticsearch)" as UC_Search
+        usecase "Lọc theo khoảng giá và Thương hiệu" as UC_Filter
+    }
+
+    package "3. Giỏ hàng và Xử lý Đơn hàng" {
+        usecase "Quản lý giỏ hàng" as UC_Cart
+        usecase "Đặt hàng (Checkout)" as UC_Checkout
+        usecase "Kiểm tra tồn kho biến thể" as UC_CheckStock #E0F2FE
+        usecase "Thanh toán khi nhận hàng (COD)" as UC_PayCOD
+        usecase "Thanh toán trực tuyến (VNPay)" as UC_PayVNPay
+        usecase "Theo dõi lịch sử và Trạng thái đơn" as UC_TrackOrder
+    }
+
+    package "4. Gợi ý AI và Tương tác" {
+        usecase "Xem gợi ý cá nhân hóa\n(Hybrid Recommender)" as UC_RecMe #F5F3FF
+        usecase "Xem sản phẩm tương tự" as UC_RecSimilar
+        usecase "Quản lý danh sách yêu thích" as UC_Wishlist
+        usecase "Đánh giá sao và Bình luận" as UC_Review
+        usecase "Ghi nhận hành vi ngầm\n(View, Cart, Buy)" as UC_LogBehavior #F5F3FF
+        usecase "Huấn luyện và Cập nhật mô hình AI" as UC_TrainAI #F3E8FF
+    }
+
+    package "5. Quản trị hệ thống (Admin Portal)" {
+        usecase "Quản lý Danh mục và Thương hiệu" as UC_AdmCatalog
+        usecase "Quản lý Sản phẩm và Biến thể (SKU)" as UC_AdmProduct
+        usecase "Xử lý và Cập nhật đơn hàng" as UC_AdmOrder
+        usecase "Đồng bộ và Reindex Elasticsearch" as UC_AdmReindex
+        usecase "Xem thống kê doanh thu và Báo cáo" as UC_AdmReport
+    }
+}
+
+' ========================================================
+' RELATIONSHIPS & ASSOCIATIONS
+' ========================================================
+
+' Guest
+Guest --> UC_Register
+Guest --> UC_Login
+Guest --> UC_Browse
+Guest --> UC_ViewDetail
+Guest --> UC_Search
+Guest --> UC_RecSimilar
+
+' Customer
+Customer --> UC_Profile
+Customer --> UC_Cart
+Customer --> UC_Checkout
+Customer --> UC_TrackOrder
+Customer --> UC_Wishlist
+Customer --> UC_Review
+Customer --> UC_RecMe
+
+' Includes & Extends
+UC_Login <.. UC_LoginGoogle : <<extend>>
+UC_Search <.. UC_Filter : <<extend>>
+UC_Checkout ..> UC_CheckStock : <<include>>
+UC_Checkout <.. UC_PayCOD : <<extend>>
+UC_Checkout <.. UC_PayVNPay : <<extend>>
+UC_Checkout ..> UC_LogBehavior : <<include>>
+UC_Browse ..> UC_LogBehavior : <<extend>>
+UC_Cart ..> UC_LogBehavior : <<extend>>
+
+' External Systems
+UC_PayVNPay --> VNPay
+UC_LogBehavior --> AISys
+AISys --> UC_TrainAI
+UC_TrainAI ..> UC_RecMe : <<support>>
+
+' Admin
+Admin --> UC_Login
+Admin --> UC_AdmCatalog
+Admin --> UC_AdmProduct
+Admin --> UC_AdmOrder
+Admin --> UC_AdmReindex
+Admin --> UC_AdmReport
+
+@enduml
