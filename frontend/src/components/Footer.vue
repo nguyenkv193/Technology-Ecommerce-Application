@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-zinc-950 border-t border-zinc-800/90 text-zinc-400 mt-20 transition-colors">
+  <footer class="bg-zinc-950 border-t-2 border-red-700/80 text-zinc-400 mt-20 transition-colors">
     <!-- 1. Top Bar: Store Locator & Urgent Hotlines (Dark Mode FPT Shop Style) -->
     <div class="border-b border-zinc-800/80 bg-zinc-900/50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">

@@ -9,6 +9,9 @@
             alt="TechStore Logo" 
             class="h-10 sm:h-11 w-auto max-w-[170px] object-contain transition-transform duration-200" 
           />
+          <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/90 text-[10px] font-bold text-red-700 tracking-tight">
+            Xuân 2027
+          </span>
         </router-link>
 
         <!-- Category Mega Menu Dropdown -->

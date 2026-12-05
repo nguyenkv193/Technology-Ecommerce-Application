@@ -1,5 +1,5 @@
 <template>
-  <div class="group relative bg-white border border-zinc-200/80 hover:border-zinc-300 rounded-xl p-4 transition-colors duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between">
+  <div class="group relative bg-white border border-zinc-200/80 hover:border-amber-300/80 rounded-xl p-4 transition-colors duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between">
     <div>
       <!-- Product Image Canvas -->
       <div
@@ -35,6 +35,51 @@
             <img :src="productThumbnail" alt="" :draggable="false" class="absolute left-0 top-0 max-w-none object-contain select-none" :style="zoomPreviewImageStyle" />
           </div>
         </Transition>
+
+        <!-- Tết Hoa Mai / Hoa Đào Corner Blossom -->
+        <div
+          aria-hidden="true"
+          class="absolute z-10 top-2 left-2 pointer-events-none select-none opacity-85 group-hover:opacity-100 transition-opacity"
+        >
+          <svg v-if="product.id % 2 === 0" class="w-7 h-7 drop-shadow-2xs" viewBox="0 0 32 32" fill="none">
+            <path d="M2 8C7 7 12 4 16 1" stroke="#92400e" stroke-width="1.3" stroke-linecap="round" />
+            <g transform="translate(10, 10)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fbbf24" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#f59e0b" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fbbf24" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#f59e0b" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fbbf24" />
+              <circle cx="0" cy="0" r="1.6" fill="#b45309" />
+            </g>
+            <g transform="translate(21, 5) scale(0.65)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fcd34d" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#fbbf24" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fcd34d" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#fbbf24" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fcd34d" />
+              <circle cx="0" cy="0" r="1.5" fill="#b45309" />
+            </g>
+          </svg>
+          <svg v-else class="w-7 h-7 drop-shadow-2xs" viewBox="0 0 32 32" fill="none">
+            <path d="M2 8C7 7 12 4 16 1" stroke="#78350f" stroke-width="1.3" stroke-linecap="round" />
+            <g transform="translate(10, 10)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fda4af" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#fb7185" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fda4af" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#fb7185" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fda4af" />
+              <circle cx="0" cy="0" r="1.6" fill="#be123c" />
+            </g>
+            <g transform="translate(21, 5) scale(0.65)">
+              <circle cx="0" cy="-4.2" r="2.6" fill="#fecdd3" />
+              <circle cx="4" cy="-1.3" r="2.6" fill="#fda4af" />
+              <circle cx="2.5" cy="3.4" r="2.6" fill="#fecdd3" />
+              <circle cx="-2.5" cy="3.4" r="2.6" fill="#fda4af" />
+              <circle cx="-4" cy="-1.3" r="2.6" fill="#fecdd3" />
+              <circle cx="0" cy="0" r="1.5" fill="#be123c" />
+            </g>
+          </svg>
+        </div>
 
         <!-- Wishlist Button -->
         <button 
