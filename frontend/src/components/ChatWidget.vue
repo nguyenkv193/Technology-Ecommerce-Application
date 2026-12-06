@@ -16,9 +16,8 @@
         <!-- Header -->
         <div class="px-4 py-3.5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-800 text-white flex items-center justify-between shrink-0">
           <div class="flex items-center gap-3">
-            <div class="relative w-9 h-9 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center">
-              <Sparkles class="w-4 h-4 text-emerald-300" />
-              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-zinc-900" />
+            <div class="w-9 h-9 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center">
+              <Sparkles class="w-4 h-4 text-white" />
             </div>
             <div>
               <h3 class="text-sm font-semibold tracking-tight leading-tight">TechStore AI</h3>
@@ -202,14 +201,10 @@
     <!-- Floating Toggle Button -->
     <button
       type="button"
-      class="group relative px-4 py-3.5 rounded-full bg-zinc-900 text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35)] hover:bg-zinc-800 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2.5"
+      class="group relative px-4 py-3.5 rounded-full bg-zinc-900 text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35)] hover:bg-zinc-800 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2"
       aria-label="Mở trợ lý tư vấn"
       @click="isOpen = !isOpen"
     >
-      <span class="relative flex h-2.5 w-2.5">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
-      </span>
       <MessageSquare class="w-4 h-4" />
       <span class="text-sm font-medium hidden sm:inline">Tư vấn AI</span>
     </button>
