@@ -113,6 +113,7 @@ public class SecurityConfig {
                                 "/api/v1/payments/vnpay/return"
                         ).permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST,
+                                "/api/v1/chat",
                                 "/api/v1/behaviors/track",
                                 "/api/v1/banners/*/click",
                                 "/api/v1/payments/vietqr/webhook",

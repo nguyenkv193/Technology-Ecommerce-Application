@@ -19,6 +19,17 @@ ai:
   timeout-ms: ${AI_TIMEOUT_MS:1500}
   internal-api-key: ${AI_INTERNAL_API_KEY:}
 
+chatbot:
+  enabled: ${CHATBOT_ENABLED:true}
+  provider: ${CHATBOT_PROVIDER:gemini} # gemini | openai
+  api-key: ${CHATBOT_API_KEY:}
+  base-url: ${CHATBOT_BASE_URL:}
+  chat-model: ${CHATBOT_CHAT_MODEL:gemini-3.5-flash-lite}
+  embedding-model: ${CHATBOT_EMBEDDING_MODEL:gemini-embedding-001}
+  timeout-ms: ${CHATBOT_TIMEOUT_MS:20000}
+  top-k: ${CHATBOT_TOP_K:5}
+  rate-limit-per-minute: ${CHATBOT_RATE_LIMIT_PER_MINUTE:20}
+
 # Cấu hình tài liệu Swagger OpenAPI
 springdoc:
   api-docs:
