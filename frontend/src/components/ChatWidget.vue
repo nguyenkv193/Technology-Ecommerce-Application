@@ -11,7 +11,7 @@
     >
       <div
         v-if="isOpen"
-        class="mb-3 w-[370px] sm:w-[420px] h-[580px] max-h-[82vh] bg-white border border-zinc-200/80 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden"
+        class="mb-2.5 w-[350px] sm:w-[390px] h-[460px] max-h-[calc(100vh-165px)] bg-white border border-zinc-200/80 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden"
       >
         <!-- Header -->
         <div class="px-4 py-3.5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-800 text-white flex items-center justify-between shrink-0">
