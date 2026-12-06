@@ -41,6 +41,13 @@ public class ChatbotRagService {
     private static final Pattern BUDGET_OVER_PATTERN = Pattern.compile("(?:tren|tu|toi thieu|min)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:trieu|tr|cu|m)");
     private static final Pattern BUDGET_AROUND_PATTERN = Pattern.compile("(?:tam|khoang)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:trieu|tr|cu|m)");
     private static final Locale VI_LOCALE = Locale.forLanguageTag("vi-VN");
+    private static final Set<String> STOP_WORDS = Set.of(
+            "tu", "van", "cho", "viec", "phu", "hop", "can", "mua", "tim", "kiem",
+            "co", "khong", "nao", "giup", "minh", "toi", "ban", "nhung", "cac", "mot",
+            "san", "pham", "gia", "tam", "khoang", "duoi", "tren", "con", "hang", "voi",
+            "nhu", "la", "va", "cua", "o", "tai", "de", "lam", "dung", "tot", "nhat",
+            "hien", "nay", "bao", "nhieu", "tien", "trieu", "dong", "a", "nhi", "nhe"
+    );
 
     private final ChatbotProperties properties;
     private final ExternalLlmClient llmClient;
@@ -227,14 +234,14 @@ public class ChatbotRagService {
         boolean requireInStock = normalizedQuery.contains("con hang") || normalizedQuery.contains("san hang");
 
         Map<Long, Double> semanticScores = computeSemanticScores(query);
-        Set<String> queryTokens = tokenize(normalizedQuery);
+        Set<String> queryTokens = tokenizeQuery(normalizedQuery);
 
         BigDecimal finalMinBudget = minBudget;
         BigDecimal finalMaxBudget = maxBudget;
 
         List<Product> filtered = allActive.stream()
                 .filter(p -> matchesBudgetAndStock(p, finalMinBudget, finalMaxBudget, requireInStock))
-                .sorted(Comparator.comparingDouble((Product p) -> scoreProduct(p, queryTokens, semanticScores)).reversed())
+                .sorted(Comparator.comparingDouble((Product p) -> scoreProduct(p, normalizedQuery, queryTokens, semanticScores)).reversed())
                 .limit(topK)
                 .toList();
 
@@ -245,7 +252,7 @@ public class ChatbotRagService {
         // Nếu lọc tầm giá không ra sản phẩm nào, trả về các sản phẩm sát nhu cầu nhất để bot gợi ý thay thế
         return allActive.stream()
                 .filter(p -> !requireInStock || hasActiveStock(p))
-                .sorted(Comparator.comparingDouble((Product p) -> scoreProduct(p, queryTokens, semanticScores)).reversed())
+                .sorted(Comparator.comparingDouble((Product p) -> scoreProduct(p, normalizedQuery, queryTokens, semanticScores)).reversed())
                 .limit(topK)
                 .toList();
     }
@@ -267,22 +274,35 @@ public class ChatbotRagService {
         }
     }
 
-    private double scoreProduct(Product product, Set<String> queryTokens, Map<Long, Double> semanticScores) {
+    private double scoreProduct(Product product, String normalizedQuery, Set<String> queryTokens, Map<Long, Double> semanticScores) {
         double semantic = semanticScores.getOrDefault(product.getId(), 0.0);
-        String searchable = normalizeText(buildProductSearchableText(product));
-        double lexicalHits = 0.0;
+
+        String categoryNorm = product.getCategory() != null ? normalizeText(product.getCategory().getName()) : "";
+        String titleAndBrand = normalizeText(product.getName() + " " + (product.getBrand() != null ? product.getBrand().getName() : ""));
+        Set<String> titleTokens = tokenizeWords(titleAndBrand);
+        Set<String> docTokens = tokenizeWords(normalizeText(buildProductSearchableText(product)));
+
+        double categoryBoost = (!categoryNorm.isBlank() && normalizedQuery.contains(categoryNorm)) ? 0.60 : 0.0;
+
+        double titleHits = 0.0;
+        double docHits = 0.0;
         for (String token : queryTokens) {
-            if (searchable.contains(token)) {
-                lexicalHits += 1.0;
+            if (titleTokens.contains(token)) {
+                titleHits += 1.0;
+            }
+            if (docTokens.contains(token)) {
+                docHits += 1.0;
             }
         }
-        double lexicalScore = queryTokens.isEmpty() ? 0.0 : lexicalHits / queryTokens.size();
+        double titleScore = queryTokens.isEmpty() ? 0.0 : (titleHits / queryTokens.size());
+        double docScore = queryTokens.isEmpty() ? 0.0 : (docHits / queryTokens.size());
+        double lexicalScore = categoryBoost + (titleScore * 0.65) + (docScore * 0.35);
         double stockBoost = hasActiveStock(product) ? 0.05 : -0.15;
 
         if (semanticScores.isEmpty()) {
             return lexicalScore + stockBoost;
         }
-        return (semantic * 0.70) + (lexicalScore * 0.30) + stockBoost;
+        return (semantic * 0.55) + (lexicalScore * 0.45) + stockBoost;
     }
 
     private boolean matchesBudgetAndStock(Product product, BigDecimal minBudget, BigDecimal maxBudget, boolean requireInStock) {
@@ -485,7 +505,13 @@ public class ChatbotRagService {
         }
     }
 
-    private Set<String> tokenize(String normalized) {
+    private Set<String> tokenizeQuery(String normalized) {
+        return Arrays.stream(normalized.split("[^a-z0-9]+"))
+                .filter(t -> t.length() >= 2 && !STOP_WORDS.contains(t))
+                .collect(Collectors.toSet());
+    }
+
+    private Set<String> tokenizeWords(String normalized) {
         return Arrays.stream(normalized.split("[^a-z0-9]+"))
                 .filter(t -> t.length() >= 2)
                 .collect(Collectors.toSet());

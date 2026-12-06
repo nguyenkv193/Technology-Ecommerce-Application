@@ -90,6 +90,23 @@ class ChatbotRagServiceTest {
         assertThat(response.getProducts()).hasSize(1);
     }
 
+    @Test
+    void chat_whenLexicalFallback_prioritizesMatchingCategoryOverStopwordSubstrings() {
+        Product laptop = buildProduct(1L, "Laptop ASUS Vivobook 15", "ASUS", "Laptop", new BigDecimal("16500000"), 10);
+        Product software = buildProduct(2L, "Phần mềm văn phòng lắp đặt cho tủ mạng", "Microsoft", "Phần mềm", new BigDecimal("2500000"), 50);
+
+        when(embeddingRepository.findAllActiveProductEmbeddings()).thenReturn(List.of());
+        when(productRepository.findByStatus(ProductStatus.ACTIVE)).thenReturn(List.of(software, laptop));
+        when(llmClient.isAvailable()).thenReturn(false);
+
+        ChatResponse response = service.chat(ChatRequest.builder()
+                .message("tư vấn laptop phù hợp cho việc lập trình")
+                .build());
+
+        assertThat(response.getProducts()).isNotEmpty();
+        assertThat(response.getProducts().get(0).getName()).isEqualTo("Laptop ASUS Vivobook 15");
+    }
+
     private Product buildProduct(Long id, String name, String brandName, String categoryName, BigDecimal price, int stock) {
         Brand brand = Brand.builder().name(brandName).slug(brandName.toLowerCase()).build();
         Category category = Category.builder().name(categoryName).slug(categoryName.toLowerCase()).build();
