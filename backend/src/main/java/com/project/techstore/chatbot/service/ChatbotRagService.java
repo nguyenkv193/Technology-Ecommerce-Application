@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -44,6 +46,7 @@ public class ChatbotRagService {
     private final ProductRepository productRepository;
     private final ProductEmbeddingRepository embeddingRepository;
     private final ObjectMapper objectMapper;
+    private final TransactionTemplate transactionTemplate;
 
     private final ConcurrentHashMap<Long, double[]> vectorCache = new ConcurrentHashMap<>();
     private volatile boolean cacheInitialized = false;
@@ -85,47 +88,80 @@ public class ChatbotRagService {
         }
     }
 
-    @Transactional
+    private record PendingEmbedding(Product product, String docText, String hash, ProductEmbedding existing) {}
+
     public ChatReindexResponse reindexAllProducts() {
-        List<Product> activeProducts = productRepository.findByStatus(ProductStatus.ACTIVE);
-        int updated = 0;
+        List<Product> activeProducts = transactionTemplate.execute(status -> {
+            List<Product> products = productRepository.findByStatus(ProductStatus.ACTIVE);
+            products.forEach(p -> {
+                if (p.getAttributes() != null) p.getAttributes().size();
+            });
+            return products;
+        });
+        if (activeProducts == null) {
+            activeProducts = List.of();
+        }
+
+        Map<Long, ProductEmbedding> existingByProductId = embeddingRepository.findAll().stream()
+                .filter(pe -> pe.getProduct() != null)
+                .collect(Collectors.toMap(pe -> pe.getProduct().getId(), pe -> pe, (a, b) -> a));
+
+        List<PendingEmbedding> toEmbed = new ArrayList<>();
         int skipped = 0;
-        int failed = 0;
 
         for (Product product : activeProducts) {
-            try {
-                String docText = buildProductDocument(product);
-                String hash = sha256(docText);
-                Optional<ProductEmbedding> existingOpt = embeddingRepository.findByProductId(product.getId());
+            String docText = buildProductDocument(product);
+            String hash = sha256(docText);
+            ProductEmbedding existing = existingByProductId.get(product.getId());
 
-                if (existingOpt.isPresent()) {
-                    ProductEmbedding existing = existingOpt.get();
-                    if (hash.equals(existing.getContentHash())
-                            && properties.getEmbeddingModel().equals(existing.getModelName())) {
-                        double[] vec = parseVector(existing.getEmbeddingJson());
-                        if (vec.length > 0) {
-                            vectorCache.put(product.getId(), vec);
-                        }
-                        skipped++;
-                        continue;
-                    }
+            if (existing != null
+                    && hash.equals(existing.getContentHash())
+                    && properties.getEmbeddingModel().equals(existing.getModelName())) {
+                double[] vec = parseVector(existing.getEmbeddingJson());
+                if (vec.length > 0) {
+                    vectorCache.put(product.getId(), vec);
                 }
+                skipped++;
+                continue;
+            }
+            toEmbed.add(new PendingEmbedding(product, docText, hash, existing));
+        }
 
-                double[] vector = llmClient.embed(docText);
-                String vectorJson = objectMapper.writeValueAsString(vector);
+        int updated = 0;
+        int failed = 0;
+        int batchSize = 40;
 
-                ProductEmbedding entity = existingOpt.orElseGet(() -> ProductEmbedding.builder().product(product).build());
-                entity.setContentHash(hash);
-                entity.setDocumentText(docText);
-                entity.setEmbeddingJson(vectorJson);
-                entity.setModelName(properties.getEmbeddingModel());
-                embeddingRepository.save(entity);
-
-                vectorCache.put(product.getId(), vector);
-                updated++;
+        for (int i = 0; i < toEmbed.size(); i += batchSize) {
+            List<PendingEmbedding> batch = toEmbed.subList(i, Math.min(i + batchSize, toEmbed.size()));
+            List<String> texts = batch.stream().map(PendingEmbedding::docText).toList();
+            try {
+                List<double[]> vectors = embedBatchWithRetry(texts);
+                transactionTemplate.executeWithoutResult(status -> {
+                    List<ProductEmbedding> toSave = new ArrayList<>(batch.size());
+                    for (int j = 0; j < batch.size(); j++) {
+                        PendingEmbedding item = batch.get(j);
+                        double[] vector = vectors.get(j);
+                        try {
+                            String vectorJson = objectMapper.writeValueAsString(vector);
+                            ProductEmbedding entity = item.existing() != null
+                                    ? item.existing()
+                                    : ProductEmbedding.builder().product(item.product()).build();
+                            entity.setContentHash(item.hash());
+                            entity.setDocumentText(item.docText());
+                            entity.setEmbeddingJson(vectorJson);
+                            entity.setModelName(properties.getEmbeddingModel());
+                            toSave.add(entity);
+                            vectorCache.put(item.product().getId(), vector);
+                        } catch (Exception ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    }
+                    embeddingRepository.saveAll(toSave);
+                });
+                updated += batch.size();
             } catch (Exception e) {
-                failed++;
-                log.warn("Không thể tạo embedding cho sản phẩm ID {}: {}", product.getId(), e.getMessage());
+                failed += batch.size();
+                log.warn("Batch embedding thất bại ({} sản phẩm): {}", batch.size(), e.getMessage());
             }
         }
 
@@ -136,6 +172,22 @@ public class ChatbotRagService {
                 .skippedUnchanged(skipped)
                 .failedCount(failed)
                 .build();
+    }
+
+    private List<double[]> embedBatchWithRetry(List<String> texts) throws InterruptedException {
+        int maxAttempts = 4;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return llmClient.embedBatch(texts);
+            } catch (HttpClientErrorException.TooManyRequests e) {
+                if (attempt == maxAttempts) {
+                    throw e;
+                }
+                log.info("Gặp giới hạn rate-limit embedding (429), chờ 25s rồi thử lại (lần {}/{})...", attempt, maxAttempts - 1);
+                Thread.sleep(25_000L);
+            }
+        }
+        throw new IllegalStateException("Không thể tạo batch embedding");
     }
 
     private void ensureCacheLoaded() {

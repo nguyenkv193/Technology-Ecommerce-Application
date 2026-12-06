@@ -50,6 +50,19 @@ public class ExternalLlmClient {
         return embedGemini(text);
     }
 
+    public List<double[]> embedBatch(List<String> texts) {
+        if (!isAvailable()) {
+            throw new IllegalStateException("Chatbot API key chưa được cấu hình");
+        }
+        if (texts == null || texts.isEmpty()) {
+            return List.of();
+        }
+        if ("openai".equalsIgnoreCase(properties.getProvider())) {
+            return embedOpenAiBatch(texts);
+        }
+        return embedGeminiBatch(texts);
+    }
+
     public String generateReply(String systemPrompt, List<ChatMessageDto> history, String userPrompt) {
         if (!isAvailable()) {
             throw new IllegalStateException("Chatbot API key chưa được cấu hình");
@@ -83,6 +96,42 @@ public class ExternalLlmClient {
             return toDoubleArray(values);
         } catch (Exception e) {
             throw new IllegalStateException("Không đọc được embedding từ Gemini API: " + e.getMessage(), e);
+        }
+    }
+
+    private List<double[]> embedGeminiBatch(List<String> texts) {
+        String modelPath = "models/" + properties.getEmbeddingModel();
+        String url = String.format("%s/%s:batchEmbedContents?key=%s",
+                properties.resolvedBaseUrl(), modelPath, properties.getApiKey());
+
+        List<Map<String, Object>> requests = new ArrayList<>(texts.size());
+        for (String text : texts) {
+            requests.add(Map.of(
+                    "model", modelPath,
+                    "content", Map.of("parts", List.of(Map.of("text", text)))
+            ));
+        }
+
+        String response = restClient.post()
+                .uri(url)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("requests", requests))
+                .retrieve()
+                .body(String.class);
+
+        try {
+            JsonNode root = objectMapper.readTree(response);
+            JsonNode embeddingsNode = root.path("embeddings");
+            if (!embeddingsNode.isArray() || embeddingsNode.size() != texts.size()) {
+                throw new IllegalStateException("Số lượng embedding trả về không khớp batch");
+            }
+            List<double[]> result = new ArrayList<>(texts.size());
+            for (JsonNode item : embeddingsNode) {
+                result.add(toDoubleArray(item.path("values")));
+            }
+            return result;
+        } catch (Exception e) {
+            throw new IllegalStateException("Không đọc được batch embedding từ Gemini API: " + e.getMessage(), e);
         }
     }
 
@@ -155,6 +204,37 @@ public class ExternalLlmClient {
             return toDoubleArray(values);
         } catch (Exception e) {
             throw new IllegalStateException("Không đọc được embedding từ OpenAI API: " + e.getMessage(), e);
+        }
+    }
+
+    private List<double[]> embedOpenAiBatch(List<String> texts) {
+        String url = properties.resolvedBaseUrl() + "/embeddings";
+        Map<String, Object> body = Map.of(
+                "model", properties.getEmbeddingModel(),
+                "input", texts
+        );
+
+        String response = restClient.post()
+                .uri(url)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.getApiKey())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(String.class);
+
+        try {
+            JsonNode root = objectMapper.readTree(response);
+            JsonNode data = root.path("data");
+            if (!data.isArray() || data.size() != texts.size()) {
+                throw new IllegalStateException("Số lượng embedding trả về không khớp batch");
+            }
+            List<double[]> result = new ArrayList<>(texts.size());
+            for (JsonNode item : data) {
+                result.add(toDoubleArray(item.path("embedding")));
+            }
+            return result;
+        } catch (Exception e) {
+            throw new IllegalStateException("Không đọc được batch embedding từ OpenAI API: " + e.getMessage(), e);
         }
     }
 

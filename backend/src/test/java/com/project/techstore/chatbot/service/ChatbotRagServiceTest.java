@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,6 +35,8 @@ class ChatbotRagServiceTest {
     private ProductRepository productRepository;
     @Mock
     private ProductEmbeddingRepository embeddingRepository;
+    @Mock
+    private TransactionTemplate transactionTemplate;
 
     private ChatbotRagService service;
 
@@ -42,10 +45,10 @@ class ChatbotRagServiceTest {
         ChatbotProperties properties = new ChatbotProperties();
         properties.setEnabled(true);
         properties.setProvider("gemini");
-        properties.setEmbeddingModel("text-embedding-004");
+        properties.setEmbeddingModel("gemini-embedding-001");
         properties.setTopK(5);
         properties.setRateLimitPerMinute(20);
-        service = new ChatbotRagService(properties, llmClient, productRepository, embeddingRepository, new ObjectMapper());
+        service = new ChatbotRagService(properties, llmClient, productRepository, embeddingRepository, new ObjectMapper(), transactionTemplate);
     }
 
     @Test

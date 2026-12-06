@@ -61,15 +61,16 @@
             :class="item.role === 'user' ? 'items-end' : 'items-start'"
           >
             <div
-              class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-line leading-relaxed"
-              :class="
-                item.role === 'user'
-                  ? 'bg-zinc-900 text-white rounded-tr-sm'
-                  : 'bg-white border border-zinc-200 text-zinc-800 rounded-tl-sm shadow-sm'
-              "
+              v-if="item.role === 'user'"
+              class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-line leading-relaxed bg-zinc-900 text-white rounded-tr-sm"
             >
               {{ item.content }}
             </div>
+            <div
+              v-else
+              class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed bg-white border border-zinc-200 text-zinc-800 rounded-tl-sm shadow-sm chat-markdown"
+              v-html="formatAssistantMessage(item.content)"
+            />
 
             <!-- Suggested Product Cards -->
             <div v-if="item.products && item.products.length > 0" class="w-full space-y-2 mt-1">
@@ -184,6 +185,58 @@ function formatVnd(value?: number): string {
   return new Intl.NumberFormat('vi-VN').format(value) + 'đ'
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function formatInlineMarkdown(escapedLine: string): string {
+  return escapedLine
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-zinc-900">$1</strong>')
+    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-zinc-100 text-zinc-900 text-xs">$1</code>')
+}
+
+function formatAssistantMessage(raw: string): string {
+  const lines = escapeHtml(raw).split(/\r?\n/)
+  const htmlParts: string[] = []
+  let inList = false
+
+  for (const line of lines) {
+    const trimmed = line.trim()
+    const bulletMatch = trimmed.match(/^(?:[-*•]|\d+\.)\s+(.+)$/)
+
+    if (bulletMatch) {
+      if (!inList) {
+        htmlParts.push('<ul class="my-1.5 space-y-1 pl-4 list-disc marker:text-zinc-400">')
+        inList = true
+      }
+      htmlParts.push(`<li>${formatInlineMarkdown(bulletMatch[1])}</li>`)
+      continue
+    }
+
+    if (inList) {
+      htmlParts.push('</ul>')
+      inList = false
+    }
+
+    if (!trimmed) {
+      htmlParts.push('<div class="h-1.5"></div>')
+    } else {
+      htmlParts.push(`<p class="my-0.5">${formatInlineMarkdown(trimmed)}</p>`)
+    }
+  }
+
+  if (inList) {
+    htmlParts.push('</ul>')
+  }
+
+  return htmlParts.join('')
+}
+
 async function scrollToBottom() {
   await nextTick()
   if (messagesContainer.value) {
@@ -226,3 +279,13 @@ async function sendMessage(text: string) {
   }
 }
 </script>
+
+<style scoped>
+.chat-markdown :deep(p:first-child) {
+  margin-top: 0;
+}
+.chat-markdown :deep(p:last-child),
+.chat-markdown :deep(ul:last-child) {
+  margin-bottom: 0;
+}
+</style>
