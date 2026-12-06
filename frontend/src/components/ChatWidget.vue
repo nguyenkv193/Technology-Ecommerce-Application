@@ -201,7 +201,7 @@
     <!-- Unified Floating Support Dock -->
     <div class="bg-white/95 backdrop-blur-md border border-zinc-200/90 rounded-2xl p-1.5 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.2)] flex flex-col gap-1">
       <button
-        v-if="tawkEnabled"
+        v-if="crispEnabled"
         type="button"
         class="group flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-700 hover:bg-zinc-100/90 hover:text-zinc-950 active:scale-[0.98] transition-all text-left"
         aria-label="Chat với nhân viên"
@@ -216,7 +216,7 @@
         </div>
       </button>
 
-      <div v-if="tawkEnabled" class="h-px bg-zinc-100 mx-2" />
+      <div v-if="crispEnabled" class="h-px bg-zinc-100 mx-2" />
 
       <button
         type="button"
@@ -251,50 +251,43 @@ import { chatApi, type ChatMessage, type ChatProductCard } from '@/api/chatApi'
 
 declare global {
   interface Window {
-    Tawk_API?: {
-      onLoad?: () => void
-      onChatMinimized?: () => void
-      hideWidget?: () => void
-      showWidget?: () => void
-      maximize?: () => void
-    }
-    Tawk_LoadStart?: Date
+    $crisp?: unknown[][]
+    CRISP_WEBSITE_ID?: string
   }
 }
 
-const tawkPropertyId = (import.meta.env.VITE_TAWKTO_PROPERTY_ID || '').trim()
-const tawkWidgetId = (import.meta.env.VITE_TAWKTO_WIDGET_ID || '').trim()
-const tawkEnabled = Boolean(tawkPropertyId && tawkWidgetId)
+const crispWebsiteId = (import.meta.env.VITE_CRISP_WEBSITE_ID || '').trim()
+const crispEnabled = Boolean(crispWebsiteId)
 
-function initTawkTo() {
-  if (!tawkEnabled || document.getElementById('tawkto-script')) return
+function initCrisp() {
+  if (!crispEnabled || document.getElementById('crisp-script')) return
 
-  window.Tawk_API = window.Tawk_API || {}
-  window.Tawk_LoadStart = new Date()
-  window.Tawk_API.onLoad = () => {
-    window.Tawk_API?.hideWidget?.()
-  }
-  window.Tawk_API.onChatMinimized = () => {
-    window.Tawk_API?.hideWidget?.()
-  }
+  window.$crisp = window.$crisp || []
+  window.CRISP_WEBSITE_ID = crispWebsiteId
+  window.$crisp.push(['do', 'chat:hide'])
+  window.$crisp.push([
+    'on',
+    'chat:closed',
+    () => {
+      window.$crisp?.push(['do', 'chat:hide'])
+    }
+  ])
 
   const script = document.createElement('script')
-  script.id = 'tawkto-script'
+  script.id = 'crisp-script'
   script.async = true
-  script.src = `https://embed.tawk.to/${tawkPropertyId}/${tawkWidgetId}`
-  script.charset = 'UTF-8'
-  script.setAttribute('crossorigin', '*')
+  script.src = 'https://client.crisp.chat/l.js'
   document.head.appendChild(script)
 }
 
 function openLiveSupport() {
   isOpen.value = false
-  window.Tawk_API?.showWidget?.()
-  window.Tawk_API?.maximize?.()
+  window.$crisp?.push(['do', 'chat:show'])
+  window.$crisp?.push(['do', 'chat:open'])
 }
 
 onMounted(() => {
-  initTawkTo()
+  initCrisp()
 })
 
 interface UiMessage {
