@@ -11,7 +11,7 @@
     >
       <div
         v-if="isOpen"
-        class="mb-2.5 w-[350px] sm:w-[390px] h-[460px] max-h-[calc(100vh-165px)] bg-white border border-zinc-200/80 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden"
+        class="mb-2.5 w-[350px] sm:w-[390px] h-[440px] max-h-[calc(100vh-200px)] bg-white border border-zinc-200/80 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden"
       >
         <!-- Header -->
         <div class="px-4 py-3.5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-800 text-white flex items-center justify-between shrink-0">
@@ -200,6 +200,26 @@
 
     <!-- Floating Circular Action Stack -->
     <div class="flex flex-col items-end gap-3">
+      <!-- Hotline -->
+      <a
+        href="tel:18008889"
+        class="group relative flex items-center"
+        aria-label="Gọi hotline 1800 8889"
+      >
+        <span
+          class="hidden sm:flex items-center mr-[-18px] pl-4 pr-6 py-2 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
+        >
+          <span class="text-sm font-extrabold tracking-tight text-rose-600 leading-none">
+            1800 8889
+          </span>
+        </span>
+        <span
+          class="relative z-10 w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+        >
+          <Phone class="w-5 h-5" />
+        </span>
+      </a>
+
       <!-- Crisp Live Support -->
       <button
         v-if="crispEnabled"
@@ -255,7 +275,7 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
-import { ArrowUpRight, Bot, Headset, MessageSquare, Package, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
+import { ArrowUpRight, Bot, Headset, Package, Phone, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
 import { chatApi, type ChatMessage, type ChatProductCard } from '@/api/chatApi'
 
 declare global {
