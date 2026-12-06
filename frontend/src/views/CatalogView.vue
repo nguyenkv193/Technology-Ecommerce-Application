@@ -1,10 +1,10 @@
 <template>
   <div class="space-y-8">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-zinc-200/80 gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-200/80 gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">Danh Mục Sản Phẩm Công Nghệ</h1>
-        <p class="text-xs sm:text-sm text-zinc-500 mt-1">Lọc sản phẩm theo cấu hình phần cứng, thương hiệu và mức giá đầu tư</p>
+        <h1 class="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight">Danh Mục Sản Phẩm Công Nghệ</h1>
+        <p class="text-xs text-zinc-500 mt-1">Lọc sản phẩm theo cấu hình phần cứng, thương hiệu và mức giá đầu tư</p>
       </div>
 
       <!-- Sort Selection -->
@@ -15,6 +15,7 @@
           @change="fetchProducts"
           class="bg-white border border-zinc-200 text-zinc-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-zinc-800 shadow-2xs"
         >
+          <option v-if="filters.keyword.trim()" value="relevance">Phù hợp nhất</option>
           <option value="createdAt">Mới nhất</option>
           <option value="name">Tên A-Z</option>
         </select>
@@ -34,7 +35,7 @@
       <!-- Filter Sidebar -->
       <aside class="bg-white border border-zinc-200/80 rounded-2xl p-5 space-y-5 lg:sticky lg:top-24 shadow-xs">
         <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
-          <h3 class="font-semibold text-zinc-900 text-xs uppercase tracking-wider">Bộ Lọc Tìm Kiếm</h3>
+          <h3 class="font-semibold text-zinc-900 text-xs uppercase">Bộ Lọc Tìm Kiếm</h3>
           <button @click="resetFilters" class="text-xs text-zinc-500 hover:text-zinc-900 transition">Đặt lại</button>
         </div>
 
@@ -43,8 +44,10 @@
           <label class="block text-xs font-medium text-zinc-700 mb-1.5">Từ khóa tìm kiếm</label>
           <input 
             v-model="filters.keyword"
+            @input="handleKeywordInput"
             @keyup.enter="fetchProducts"
             type="text" 
+            aria-label="Từ khóa tìm kiếm"
             placeholder="Ví dụ: M3, OLED, 16GB..." 
             class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-800 transition"
           />
@@ -115,7 +118,7 @@
       <!-- Products Grid & Pagination -->
       <main class="lg:col-span-3 space-y-8">
         <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-4 animate-pulse space-y-3">
+          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-4  motion-reduce:animate-none space-y-3">
             <div class="bg-zinc-100 rounded-xl aspect-square"></div>
             <div class="h-3.5 bg-zinc-100 rounded w-3/4"></div>
             <div class="h-3 bg-zinc-100 rounded w-1/2"></div>
@@ -201,7 +204,7 @@ const filters = reactive<FilterState>({
   maxPrice: null,
   page: 0,
   size: 9,
-  sortBy: 'createdAt',
+  sortBy: (route.query.keyword as string) ? 'relevance' : 'createdAt',
   sortDirection: 'DESC'
 })
 
@@ -217,6 +220,10 @@ const selectPriceRange = (min: number | null, max: number | null) => {
   filters.minPrice = min
   filters.maxPrice = max
   fetchProducts()
+}
+
+const handleKeywordInput = () => {
+  filters.sortBy = filters.keyword.trim() ? 'relevance' : 'createdAt'
 }
 
 const isPriceSelected = (min: number | null, max: number | null) => {
@@ -279,7 +286,10 @@ const fetchFilterOptions = async () => {
 }
 
 watch(() => route.query, (newQuery) => {
-  if (newQuery.keyword !== undefined) filters.keyword = newQuery.keyword as string
+  if (newQuery.keyword !== undefined) {
+    filters.keyword = newQuery.keyword as string
+    filters.sortBy = filters.keyword.trim() ? 'relevance' : 'createdAt'
+  }
   if (newQuery.categoryId !== undefined) filters.categoryId = Number(newQuery.categoryId)
   fetchProducts()
 })

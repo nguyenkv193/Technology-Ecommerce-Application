@@ -1,0 +1,276 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import ProductDetailView from '../ProductDetailView.vue'
+import { createPinia, setActivePinia } from 'pinia'
+import { catalogApi } from '@/api/catalogApi'
+import { recommendationApi } from '@/api/recommendationApi'
+import { behaviorApi } from '@/api/behaviorApi'
+import { useCartStore } from '@/stores/cart'
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({
+    params: { id: '1' }
+  }),
+  useRouter: () => ({
+    push: vi.fn()
+  })
+}))
+
+vi.mock('@/api/catalogApi', () => ({
+  catalogApi: {
+    getProductById: vi.fn(),
+    getProductStorefront: vi.fn(),
+    getReviews: vi.fn(),
+    getReviewSummary: vi.fn(),
+    submitReview: vi.fn()
+  }
+}))
+
+vi.mock('@/api/recommendationApi', () => ({
+  recommendationApi: {
+    getSimilar: vi.fn()
+  }
+}))
+
+vi.mock('@/api/behaviorApi', () => ({
+  behaviorApi: {
+    track: vi.fn()
+  }
+}))
+
+describe('ProductDetailView.vue', () => {
+  const mockProduct = {
+    id: 1,
+    name: 'MacBook Pro 14 M3',
+    slug: 'macbook-pro-14-m3',
+    description: 'Pro laptop with Liquid Retina XDR display',
+    brand: { id: 1, name: 'Apple' },
+    category: { id: 1, name: 'Laptop' },
+    minPrice: 39990000,
+    images: [{ id: 1, url: 'https://example.com/mbp14.png' }],
+    attributes: [
+      { id: 1, name: 'CPU', value: 'M3 Pro' },
+      { id: 2, name: 'RAM', value: '18GB' }
+    ],
+    variants: [
+      {
+        id: 201,
+        productId: 1,
+        sku: 'MBP14-M3-18GB',
+        name: '18GB / 512GB SSD Space Black',
+        price: 39990000,
+        stock: 5,
+        status: 'ACTIVE'
+      }
+    ]
+  }
+
+  const mockStorefront = {
+    storySections: [],
+    media: {},
+    promotions: [
+      {
+        id: 1,
+        title: 'GIÁ SỐC ONLINE',
+        description: 'Ưu đãi có hạn'
+      }
+    ],
+    paymentOffers: [],
+    bundleOffers: [],
+    installmentPlans: [
+      {
+        id: 1,
+        providerName: 'TRẢ GÓP 0%'
+      }
+    ],
+    tradeInOffers: [],
+    cityAvailability: [],
+    storePolicy: {
+      officialProductText: 'Chính hãng 100% - Bảo hành 12T',
+      shippingText: 'Miễn phí giao hàng toàn quốc'
+    },
+    faqs: [
+      {
+        id: 1,
+        question: 'Sản phẩm có chính hãng không?',
+        answer: 'Cam kết 100% chính hãng.'
+      },
+      {
+        id: 2,
+        question: 'Tính năng AI có gì nổi bật?',
+        answer: 'Hỗ trợ tính năng Circle to Search thông minh.'
+      }
+    ]
+  }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+
+    vi.mocked(catalogApi.getProductById).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: mockProduct as any
+    })
+
+    vi.mocked(recommendationApi.getSimilar).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: { recommendations: [] } as any
+    })
+
+    vi.mocked(catalogApi.getReviews).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: { content: [] } as any
+    })
+
+    vi.mocked(catalogApi.getReviewSummary).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: { productId: 1, averageRating: 4.8, totalReviews: 5, reviews: { content: [] } } as any
+    })
+
+    vi.mocked(catalogApi.getProductStorefront).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: mockStorefront as any
+    })
+  })
+
+  it('loads and renders product details and tracks view behavior', async () => {
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    expect(catalogApi.getProductById).toHaveBeenCalledWith(1)
+    expect(behaviorApi.track).toHaveBeenCalledWith('VIEW', 1)
+    expect(wrapper.text()).toContain('MacBook Pro 14 M3')
+    expect(wrapper.text()).toContain('Apple')
+    expect(wrapper.text()).toContain('39.990.000')
+  })
+
+  it('adds product variant to cart on button click', async () => {
+    const cartStore = useCartStore()
+    const addToCartSpy = vi.spyOn(cartStore, 'addToCart').mockResolvedValue({} as any)
+
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    const addBtn = wrapper.findAll('button').find(b => b.text().includes('Thêm vào giỏ'))
+    expect(addBtn).toBeDefined()
+    await addBtn!.trigger('click')
+    await flushPromises()
+
+    expect(addToCartSpy).toHaveBeenCalledWith(201, 1, 1)
+  })
+
+  it('renders "Không tìm thấy thông tin sản phẩm" when product is null', async () => {
+    vi.mocked(catalogApi.getProductById).mockResolvedValueOnce({
+      success: false,
+      message: 'Not found',
+      data: null as any
+    })
+
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Không tìm thấy thông tin sản phẩm')
+  })
+
+  it('renders FPT Shop style badges, flash sale countdown, and guarantees', async () => {
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('GIÁ SỐC ONLINE')
+    expect(wrapper.text()).toContain('Miễn phí giao hàng toàn quốc')
+    expect(wrapper.text()).toContain('Chính hãng 100% - Bảo hành 12T')
+    expect(wrapper.text()).toContain('TRẢ GÓP 0%')
+  })
+
+  it('toggles FAQ accordion items', async () => {
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    const faqButtons = wrapper.findAll('#faq button')
+    expect(faqButtons.length).toBeGreaterThan(0)
+    await faqButtons[1].trigger('click')
+    expect(wrapper.text()).toContain('Circle to Search')
+  })
+
+  it('expands editorial story when clicking read more', async () => {
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    const readMoreBtn = wrapper.findAll('button').find(b => b.text().includes('Đọc thêm nội dung'))
+    expect(readMoreBtn).toBeDefined()
+    await readMoreBtn!.trigger('click')
+    expect(wrapper.text()).toContain('Thu gọn nội dung')
+  })
+
+  it('records user satisfaction feedback', async () => {
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    const satisfiedBtn = wrapper.findAll('button').find(b => b.text().includes('Hài lòng'))
+    expect(satisfiedBtn).toBeDefined()
+    await satisfiedBtn!.trigger('click')
+    expect(wrapper.text()).toContain('Hài lòng')
+  })
+})
+

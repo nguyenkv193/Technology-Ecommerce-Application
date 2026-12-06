@@ -59,12 +59,14 @@ public class ProductService {
                 predicates.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
             }
 
-            // 2. Tìm kiếm từ khóa theo tên hoặc mô tả
+            // 2. Tìm kiếm từ khóa theo tên, mô tả, danh mục hoặc thương hiệu
             if (StringUtils.hasText(filter.getKeyword())) {
                 String kw = "%" + filter.getKeyword().trim().toLowerCase() + "%";
                 Predicate nameLike = cb.like(cb.lower(root.get("name")), kw);
                 Predicate descLike = cb.like(cb.lower(root.get("description")), kw);
-                predicates.add(cb.or(nameLike, descLike));
+                Predicate brandLike = cb.like(cb.lower(root.get("brand").get("name")), kw);
+                Predicate categoryLike = cb.like(cb.lower(root.get("category").get("name")), kw);
+                predicates.add(cb.or(nameLike, descLike, brandLike, categoryLike));
             }
 
             // 3. Lọc theo Category ID
@@ -101,7 +103,7 @@ public class ProductService {
         Sort.Direction direction = "ASC".equalsIgnoreCase(filter.getSortDirection())
                 ? Sort.Direction.ASC
                 : Sort.Direction.DESC;
-        String sortBy = StringUtils.hasText(filter.getSortBy()) ? filter.getSortBy() : "createdAt";
+        String sortBy = "name".equalsIgnoreCase(filter.getSortBy()) ? "name" : "createdAt";
 
         Pageable pageable = PageRequest.of(
                 Math.max(0, filter.getPage()),
@@ -111,6 +113,26 @@ public class ProductService {
 
         Page<Product> page = productRepository.findAll(spec, pageable);
         return PageResponse.of(page.map(ProductResponse::from));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductSuggestionResponse> getSearchSuggestions(String keyword, int limit) {
+        if (!StringUtils.hasText(keyword)) {
+            return List.of();
+        }
+
+        ProductFilterRequest filter = ProductFilterRequest.builder()
+                .keyword(keyword.trim())
+                .status(ProductStatus.ACTIVE.name())
+                .page(0)
+                .size(Math.min(10, Math.max(1, limit)))
+                .sortBy("name")
+                .sortDirection("ASC")
+                .build();
+
+        return filterProducts(filter).getContent().stream()
+                .map(ProductSuggestionResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -168,6 +190,9 @@ public class ProductService {
                     .name(vDto.getName().trim())
                     .price(vDto.getPrice())
                     .originalPrice(vDto.getOriginalPrice())
+                    .colorName(StringUtils.hasText(vDto.getColorName()) ? vDto.getColorName().trim() : null)
+                    .colorHex(StringUtils.hasText(vDto.getColorHex()) ? vDto.getColorHex().trim() : null)
+                    .rewardPoints(vDto.getRewardPoints())
                     .stock(vDto.getStock() != null ? vDto.getStock() : 0)
                     .status(StringUtils.hasText(vDto.getStatus()) ? vDto.getStatus() : "ACTIVE")
                     .build();
@@ -264,6 +289,9 @@ public class ProductService {
                     .name(vDto.getName().trim())
                     .price(vDto.getPrice())
                     .originalPrice(vDto.getOriginalPrice())
+                    .colorName(StringUtils.hasText(vDto.getColorName()) ? vDto.getColorName().trim() : null)
+                    .colorHex(StringUtils.hasText(vDto.getColorHex()) ? vDto.getColorHex().trim() : null)
+                    .rewardPoints(vDto.getRewardPoints())
                     .stock(vDto.getStock() != null ? vDto.getStock() : 0)
                     .status(StringUtils.hasText(vDto.getStatus()) ? vDto.getStatus() : "ACTIVE")
                     .build());

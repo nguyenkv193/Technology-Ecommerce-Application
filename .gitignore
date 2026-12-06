@@ -54,3 +54,9 @@ esdata/
 pgdata/
 
 .agents/
+scripts/
+diagrams/
+docs/diagrams/
+aiservice/data/
+.codex/
+.unslop-anything/

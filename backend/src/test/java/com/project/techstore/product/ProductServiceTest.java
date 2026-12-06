@@ -4,12 +4,10 @@ import com.project.techstore.brand.entity.Brand;
 import com.project.techstore.brand.service.BrandService;
 import com.project.techstore.category.entity.Category;
 import com.project.techstore.category.service.CategoryService;
+import com.project.techstore.common.dto.PageResponse;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
-import com.project.techstore.product.dto.ProductAttributeDto;
-import com.project.techstore.product.dto.ProductCreateRequest;
-import com.project.techstore.product.dto.ProductDetailResponse;
-import com.project.techstore.product.dto.ProductVariantDto;
+import com.project.techstore.product.dto.*;
 import com.project.techstore.product.entity.Product;
 import com.project.techstore.product.entity.ProductStatus;
 import com.project.techstore.product.repository.ProductRepository;
@@ -21,6 +19,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -94,6 +97,80 @@ class ProductServiceTest {
 
         AppException ex = assertThrows(AppException.class, () -> productService.getById(999L));
         assertEquals(ErrorCode.PRODUCT_NOT_FOUND, ex.getErrorCode());
+    }
+
+    @Test
+    void testFilterProductsWithKeywordQuery() {
+        ProductFilterRequest filter = ProductFilterRequest.builder()
+                .keyword("MacBook")
+                .page(0)
+                .size(9)
+                .sortBy("name")
+                .sortDirection("ASC")
+                .build();
+
+        when(productRepository.findAll(
+                org.mockito.ArgumentMatchers.<Specification<Product>>any(),
+                any(Pageable.class)
+        )).thenReturn(new PageImpl<>(
+                List.of(sampleProduct),
+                PageRequest.of(0, 9, Sort.by(Sort.Direction.ASC, "name")),
+                1
+        ));
+
+        PageResponse<ProductResponse> actual = productService.filterProducts(filter);
+
+        assertEquals(1, actual.getTotalElements());
+        assertEquals("MacBook Pro M3", actual.getContent().get(0).getName());
+        verify(productRepository).findAll(
+                org.mockito.ArgumentMatchers.<Specification<Product>>any(),
+                any(Pageable.class)
+        );
+    }
+
+    @Test
+    void getSearchSuggestionsReturnsMatchingProducts() {
+        when(productRepository.findAll(
+                org.mockito.ArgumentMatchers.<Specification<Product>>any(),
+                any(Pageable.class)
+        )).thenReturn(new PageImpl<>(
+                List.of(sampleProduct),
+                PageRequest.of(0, 4, Sort.by(Sort.Direction.ASC, "name")),
+                1
+        ));
+
+        List<ProductSuggestionResponse> suggestions = productService.getSearchSuggestions("  MacBook  ", 4);
+
+        assertEquals(1, suggestions.size());
+        assertEquals("MacBook Pro M3", suggestions.get(0).getName());
+        assertEquals("Apple", suggestions.get(0).getBrandName());
+        verify(productRepository).findAll(
+                org.mockito.ArgumentMatchers.<Specification<Product>>any(),
+                any(Pageable.class)
+        );
+    }
+
+    @Test
+    void getSearchSuggestionsCapsRequestedLimit() {
+        when(productRepository.findAll(
+                org.mockito.ArgumentMatchers.<Specification<Product>>any(),
+                any(Pageable.class)
+        )).thenReturn(new PageImpl<>(
+                List.of(),
+                PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "name")),
+                0
+        ));
+
+        List<ProductSuggestionResponse> suggestions = productService.getSearchSuggestions("phone", 100);
+
+        assertNotNull(suggestions);
+        assertTrue(suggestions.isEmpty());
+        var pageableCaptor = org.mockito.ArgumentCaptor.forClass(Pageable.class);
+        verify(productRepository).findAll(
+                org.mockito.ArgumentMatchers.<Specification<Product>>any(),
+                pageableCaptor.capture()
+        );
+        assertEquals(10, pageableCaptor.getValue().getPageSize());
     }
 
     @Test

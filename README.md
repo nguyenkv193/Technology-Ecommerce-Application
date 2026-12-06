@@ -1,141 +1,220 @@
-# Technology-Ecommerce-Application
+<div align="center">
 
-## CI / Docker images
+# TechStore — Technology E-Commerce & AI Recommendation Platform
 
-GitHub Actions kiểm tra frontend, backend, AI và Docker images trên push/PR. Khi nhánh mặc định vượt qua toàn bộ CI, pipeline publish ba images lên GHCR với tag commit SHA và `latest`; chưa tự deploy lên server.
+**Hệ thống thương mại điện tử thiết bị công nghệ tích hợp AI gợi ý sản phẩm cá nhân hóa, thanh toán đa cổng và tổng hợp tin tức tự động.**
 
-Xem [hướng dẫn CI/CD](docs/ci-cd.md) để bật workflow, xem artifacts và cấu hình quyền GHCR.
+[![CI Pipeline](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white)](.github/workflows/ci.yml)
+[![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](backend/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-6DB33F?style=flat-square&logo=springboot&logoColor=white)](backend/)
+[![Vue 3](https://img.shields.io/badge/Vue-3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)](frontend/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square&logo=fastapi&logoColor=white)](aiservice/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)](docker-compose.yml)
 
-> **Đề tài Đồ án Tốt nghiệp**: Nghiên cứu và xây dựng hệ thống thương mại điện tử về sản phẩm công nghệ tích hợp AI trong phân tích hành vi người dùng và gợi ý sản phẩm.
-Ứng dụng thương mại điện tử sản phẩm công nghệ, tích hợp gợi ý bằng Content-Based Filtering.
+[Kiến trúc hệ thống](#kiến-trúc-hệ-thống) •
+[Tính năng chính](#tính-năng-chính) •
+[Hệ thống AI Gợi ý](#hệ-thống-ai-gợi-ý) •
+[Cài đặt & Chạy nhanh](#cài-đặt--chạy-nhanh) •
+[Cấu hình](#cấu-hình-biến-môi-trường) •
+[Kiểm thử & CI/CD](#kiểm-thử--cicd)
 
-## Cấu trúc
+</div>
 
-- `backend/`: Spring Boot 3.4, Java 21, PostgreSQL, JWT.
-- `frontend/`: Vue 3, TypeScript, Vite, Pinia, Tailwind CSS.
-- `aiservice/`: FastAPI, NumPy, Scikit-learn; một model TF-IDF + Cosine Similarity.
-- `docker-compose.yml`: PostgreSQL, backend, AI service và frontend.
+---
 
-## Luồng gợi ý
+> **Đề tài Đồ án Tốt nghiệp:** Nghiên cứu và xây dựng hệ thống thương mại điện tử về sản phẩm công nghệ tích hợp AI trong phân tích hành vi người dùng và gợi ý sản phẩm (Content-Based, Item-Item Collaborative Filtering và Hybrid).
 
-Frontend luôn giữ mục **Gợi Ý Dành Riêng Cho Bạn** và gọi backend:
+## Tổng quan
 
-- Có lịch sử: backend lấy tương tác của tài khoản từ JWT, gửi lịch sử mới nhất cho AI.
-- Khách hoặc tài khoản chưa có lịch sử: backend truy vấn sản phẩm bán chạy.
-- AI timeout, lỗi hoặc chưa sẵn sàng: backend trả sản phẩm bán chạy.
-- AI trả chưa đủ sản phẩm: bổ sung best seller, rồi sản phẩm có sẵn trong catalog nếu cần.
-- Loại sản phẩm đã tương tác, sản phẩm trùng, ngừng bán hoặc không còn biến thể ACTIVE còn hàng.
+**TechStore** là hệ thống thương mại điện tử full-stack theo kiến trúc đa dịch vụ (Monorepo), tách biệt rõ ràng giữa **Storefront khách hàng**, **Backoffice Admin Portal**, **Backend Core API**, và **AI Recommendation Service**:
 
-Best seller được xếp theo tổng `order_items.quantity`, gộp các biến thể của cùng sản phẩm,
-chỉ tính đơn `DELIVERED` và `PAID`. Khi chưa có doanh số hợp lệ, fallback dùng sản phẩm thật
-đang bán và còn hàng với nguồn `catalog`; không gắn nhãn bán chạy hoặc tạo điểm AI giả.
-Mục **Sản Phẩm Bán Chạy** riêng chỉ lấy sản phẩm có doanh số hợp lệ; khi chưa có dữ liệu,
-vẫn giữ mục trên trang chủ và hiển thị thông báo rõ ràng.
-Trang chủ còn có các danh sách **Sản Phẩm Mới Lên Kệ**, điện thoại, laptop, máy tính bảng,
-linh kiện/phụ kiện và tai nghe/âm thanh. Các danh sách lấy catalog ACTIVE có phân trang,
-xác định danh mục từ slug và có liên kết **Xem tất cả**, trạng thái tải và nút thử lại khi lỗi.
+| Dịch vụ | Công nghệ | Cổng mặc định | Vai trò |
+| :--- | :--- | :---: | :--- |
+| **Storefront (`frontend/`)** | Vue 3, TypeScript, Vite, Pinia, Tailwind CSS | `3000` | Giao diện mua sắm, giỏ hàng, thanh toán, tin tức, tài khoản |
+| **Admin Portal (`admin/`)** | Vue 3, TypeScript, Vite, Pinia, Tailwind CSS | `3001` | Quản trị sản phẩm, danh mục, đơn hàng, banner, người dùng, tin tức |
+| **Backend Core (`backend/`)** | Spring Boot 3.4, Java 21, Spring Security, JPA, Flyway | `8080` | REST API, JWT & OAuth2, thanh toán, crawler, thông báo |
+| **AI Service (`aiservice/`)** | Python 3.12, FastAPI, Scikit-learn, SciPy Sparse | `8001` | Gợi ý cá nhân hóa (Content-Based, Item-Item CF, Hybrid) |
+| **Database** | PostgreSQL 17 (Flyway migrations) | `5433` | Lưu trữ dữ liệu giao dịch, catalog, hành vi & thông báo |
 
-Trang chi tiết ưu tiên sản phẩm tương tự cùng danh mục; fallback cũng giới hạn trong danh mục đó
-và loại sản phẩm đang xem. AI chỉ tính mức tương đồng; backend kiểm tra dữ liệu bán hàng và bổ sung fallback.
+---
 
-### API dành cho frontend
+## Kiến trúc hệ thống
 
-- `GET /api/v1/recommendations/me?limit=4`: xác định người dùng từ JWT; khách được phép gọi.
-- `GET /api/v1/recommendations/similar/{productId}?limit=4`: sản phẩm tương tự.
-- `GET /api/v1/products/best-sellers?limit=4`: sản phẩm bán chạy thực tế.
+```mermaid
+flowchart LR
+    User["Khách hàng (Vue 3 :3000)"] -->|/api/v1/*| BE["Backend Core (Spring Boot :8080)"]
+    Admin["Quản trị viên (Vue 3 :3001)"] -->|/api/v1/*| BE
+    BE -->|JPA / Flyway| DB[("PostgreSQL 17 :5433")]
+    BE -->|POST /api/v1/recommend/*| AI["AI Service (FastAPI :8001)"]
+    AI -->|Catalog & Training Data| BE
+    BE -->|RSS & Jsoup Crawler| News["VnExpress / Thanh Niên / Tuổi Trẻ / VietnamNet / Znews / VTC"]
+    BE -->|VNPay / MoMo / VietQR| Pay["Cổng thanh toán"]
+```
 
-API gợi ý trả envelope `ApiResponse` với `data.source`, `data.fallbackReason` và `data.recommendations`.
-Mỗi phần tử chứa `product` đầy đủ để hiển thị card, `source` (`content_based`, `best_seller`, `catalog`),
-`score` (chỉ có khi tính bằng AI) và `reason`. Có thể có nhiều nguồn trong một danh sách;
-`data.source` phản ánh nguồn ưu tiên của danh sách.
+---
 
-### API và vòng đời AI
+## Tính năng chính
 
-- Backend xuất catalog có phân trang tại `GET /api/v1/products/recommendation-features`,
-  gồm tên, danh mục, thương hiệu, mô tả và thông số kỹ thuật.
-- AI tự refresh catalog mỗi 300 giây; khi backend chưa sẵn sàng, retry mỗi 10 giây.
-- Model được xây dựng riêng rồi thay thế nguyên tử. Refresh lỗi giữ snapshot thật trước đó;
-  quá 900 giây chưa cập nhật thành công thì AI trả 503 để backend dùng fallback.
-- Lịch sử được gửi theo mỗi request `POST /api/v1/recommend/user`, không lưu ma trận người dùng chung
-  hoặc retrain model cho mỗi lượt thao tác.
-- `GET /health`: trạng thái, số sản phẩm, nguồn dữ liệu, thời gian cập nhật.
-- `GET /ready`: trả 503 nếu model chưa sẵn sàng hoặc quá hạn.
-- Mock chỉ nằm trong test. Collaborative, Hybrid, Popularity, K-Means, Evaluation và AI Analytics UI đã được bỏ.
+### 1. Storefront Khách hàng (`frontend/`)
+- **Khám phá & Tìm kiếm sản phẩm:** MegaMenu danh mục động theo cấu hình từ Admin, tìm kiếm tức thì qua PostgreSQL Specification (tên, mô tả, thương hiệu, danh mục, khoảng giá theo biến thể SKU).
+- **Trải nghiệm mua sắm:** Chọn biến thể sản phẩm, kính lúp soi ảnh, danh sách yêu thích (Wishlist), giỏ hàng, sổ địa chỉ Việt Nam, điểm thưởng TechRewards.
+- **Thanh toán đa phương thức:**
+  - **COD** (Thanh toán khi nhận hàng).
+  - **VietQR** (Hiển thị mã QR chuyển khoản + theo dõi trạng thái qua SePay webhook).
+  - **VNPay** (HMAC-SHA512, hỗ trợ Sandbox thật và chế độ mô phỏng).
+  - **MoMo** (HMAC-SHA256 `captureWallet`, hỗ trợ Sandbox thật và chế độ mô phỏng).
+  - Cho phép **đổi phương thức thanh toán** ngay trong modal chi tiết đơn hàng khi đơn đang chờ xử lý.
+- **Chuông thông báo thời gian thực:** Tự động cập nhật badge chưa đọc khi Admin thay đổi trạng thái đơn hàng hoặc thanh toán (`/api/v1/notifications`).
+- **Tin tức công nghệ 24h (`/news`):** Tự động tổng hợp tin từ 6 đầu báo công nghệ Việt Nam, lọc theo chuyên mục, tìm kiếm, đọc bài viết và xem bài viết liên quan.
 
-## Chạy bằng Docker
+### 2. Backoffice Admin Portal (`admin/`)
+- **Dashboard tổng quan:** Thống kê doanh thu, đơn hàng, tương tác người dùng và biểu đồ phân tích.
+- **Quản lý Catalog & CMS:** Sản phẩm & biến thể SKU, thuộc tính kỹ thuật, Danh mục (kèm cấu hình MegaMenu), Thương hiệu, Banner & Slider.
+- **Quản lý Đơn hàng & Người dùng:** Cập nhật trạng thái đơn hàng/thanh toán (tự động gửi thông báo tới khách hàng), quản lý tài khoản & phân quyền.
+- **Quản lý Tin tức công nghệ (`/news`):** Kích hoạt batch crawl thủ công, ẩn/hiện hoặc xóa bài viết.
+
+### 3. Backend Core (`backend/`)
+- **Bảo mật:** Stateless JWT Bearer Authentication + Refresh Token Rotation + Google OAuth2 (one-time code exchange).
+- **Database Migration:** Quản lý schema chuẩn hóa bằng Flyway (`V1` → `V21`).
+- **Batch Jobs (`@Scheduled`):** Tự động thu thập tin tức công nghệ định kỳ mỗi 2 giờ bằng RSS + `Jsoup` (có `Safelist` chống XSS và chống trùng theo `source_url`).
+- **API Documentation:** Tích hợp OpenAPI / Swagger UI tại `http://localhost:8080/swagger-ui/index.html`.
+
+---
+
+## Hệ thống AI Gợi ý
+
+### Kiến trúc & Fallback an toàn
+Mục **Gợi Ý Dành Riêng Cho Bạn** (`GET /api/v1/recommendations/me`) và **Sản phẩm tương tự** (`GET /api/v1/recommendations/similar/{productId}`) được thiết kế theo cơ chế graceful degradation:
+- **Người dùng có lịch sử tương tác:** Backend trích xuất lịch sử hành vi mới nhất từ JWT và gọi AI Service kết hợp Content-Based + Item-Item Collaborative Filtering (khi chưa đủ dữ liệu CF, tự động giảm về Content-Based).
+- **Khách vãng lai / Chưa có lịch sử / AI timeout:** Backend tự động fallback sang sản phẩm bán chạy (`DELIVERED` & `PAID`, xếp theo tổng `order_items.quantity`) và catalog đang mở bán còn hàng.
+- **Lọc chất lượng:** Loại bỏ sản phẩm đã tương tác, sản phẩm trùng, ngừng bán hoặc hết hàng toàn bộ biến thể `ACTIVE`.
+
+### Vòng đời & Huấn luyện mô hình (`aiservice/`)
+- **Trọng số hành vi ngầm (Implicit Preference):** Xem `1`, Thêm giỏ `3`, Yêu thích `4`, Mua hàng `5`; đánh giá `4★–5★` đóng góp dương. Điểm được nén logarit và suy giảm theo thời gian (half-life 30 ngày).
+- **Bảo mật dữ liệu:** Backend xuất ma trận tương tác qua `GET /api/v1/behaviors/recommendation-training-data` bảo vệ bằng khóa nội bộ `X-AI-Service-Key`, không gửi thông tin định danh cá nhân (tên/email) sang AI Service.
+- **Atomic Model Swap:** AI Service tự refresh catalog mỗi `300s` (retry `10s` khi backend chưa sẵn sàng); nếu quá `900s` không cập nhật thành công, `/ready` trả `503` để backend fallback an toàn.
+- **Đánh giá offline:**
+  ```powershell
+  cd aiservice
+  python evaluate_recommenders.py --k 10
+  ```
+  Xuất các chỉ số `Precision@K`, `Recall@K`, `NDCG@K` bằng global temporal cutoff cho 4 chiến lược: Popularity baseline, Content-Based, Collaborative và Hybrid.
+
+---
+
+## Cài đặt & Chạy nhanh
+
+### Cách 1: Docker Compose (Khuyên dùng)
 
 ```powershell
+# 1. Tạo file cấu hình môi trường
+Copy-Item .env.example .env
+
+# 2. Khởi tạo và chạy toàn bộ hệ thống
 docker compose up -d --build
 ```
 
-- Frontend: http://localhost:3000
-- Backend Swagger: http://localhost:8080/swagger-ui/index.html
-- AI readiness: http://localhost:8001/ready
-- PostgreSQL: localhost:5433
+Sau khi khởi động thành công:
+- **Storefront (Khách hàng):** http://localhost:3000
+- **Admin Portal:** http://localhost:3001
+- **Backend Swagger UI:** http://localhost:8080/swagger-ui/index.html
+- **AI Service Readiness:** http://localhost:8001/ready
+- **PostgreSQL 17:** `localhost:5433`
 
-AI đợi backend healthy. Frontend chỉ phụ thuộc backend nên vẫn hoạt động khi AI không khả dụng.
+### Cách 2: Chạy Development cục bộ
 
-## Chạy development
-
-Cần Java 21, Node.js và Python. Khởi động PostgreSQL:
+Yêu cầu: **Java 21**, **Node.js 20+**, **Python 3.12**, **Docker** (cho PostgreSQL).
 
 ```powershell
+# 1. Khởi động PostgreSQL
 docker compose up -d postgres
 ```
 
-Backend:
-
 ```powershell
+# 2. Chạy Backend (port 8080)
 cd backend
 .\gradlew.bat bootRun
 ```
 
-AI:
-
 ```powershell
+# 3. Chạy AI Service (port 8001)
 cd aiservice
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8001
 ```
 
-Frontend:
-
 ```powershell
+# 4. Chạy Storefront Frontend (port 3000 / 5173)
 cd frontend
 npm ci
 npm run dev
 ```
 
-Frontend proxy toàn bộ API qua backend; không còn proxy `/ai-api`.
-Các giá trị development mặc định dùng localhost; Docker Compose thiết lập địa chỉ service nội bộ.
-
-## Cấu hình
-
-Xem `.env.example`:
-
-- `AI_SERVICE_URL`: URL AI dùng bởi backend.
-- `AI_TIMEOUT_MS`: giới hạn chờ mỗi request AI (bao gồm kết nối/DNS), mặc định 1500 ms.
-- `BACKEND_API_URL`: URL backend dùng để AI đọc catalog.
-- `AI_REFRESH_SECONDS`, `AI_RETRY_SECONDS`, `AI_MAX_MODEL_AGE_SECONDS`: chu kỳ refresh, retry và giới hạn tuổi model.
-
-## Kiểm tra
-
 ```powershell
-cd backend
-.\gradlew.bat test --no-daemon
+# 5. Chạy Admin Portal
+cd admin
+npm ci
+npm run dev
 ```
 
-Test query bán chạy chạy trên H2 trong bộ nhớ, không thay đổi database ứng dụng.
+---
+
+## Cấu hình biến môi trường
+
+Tham khảo đầy đủ tại [`.env.example`](.env.example). Các nhóm biến chính:
+
+| Nhóm | Biến môi trường | Mô tả |
+| :--- | :--- | :--- |
+| **Database** | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST_PORT` | Thông số kết nối PostgreSQL |
+| **JWT** | `JWT_SECRET`, `JWT_ACCESS_TOKEN_EXPIRATION`, `JWT_REFRESH_TOKEN_EXPIRATION` | Khóa ký và thời hạn token |
+| **AI Service** | `AI_SERVICE_URL`, `AI_TIMEOUT_MS`, `AI_INTERNAL_API_KEY`, `AI_REFRESH_SECONDS` | Kết nối Backend ↔ FastAPI và bật Collaborative Filtering |
+| **Google OAuth2** | `OAUTH2_GOOGLE_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `VITE_GOOGLE_OAUTH_ENABLED` | Đăng nhập Google OIDC (tùy chọn) |
+| **VietQR / SePay** | `VITE_VIETQR_BANK_ID`, `VITE_VIETQR_ACCOUNT_NO`, `SEPAY_WEBHOOK_API_KEY` | Tạo mã QR chuyển khoản & webhook đối soát |
+| **VNPay / MoMo** | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY` | Tích hợp cổng thanh toán Sandbox/Production (tự chạy mô phỏng nếu để trống) |
+
+---
+
+## Kiểm thử & CI/CD
+
+### Chạy kiểm thử cục bộ
 
 ```powershell
+# Backend (JUnit 5 + Mockito + H2 in-memory)
+cd backend
+.\gradlew.bat test --no-daemon
+
+# Frontend (Vitest + Vue TypeScript check)
+cd frontend
+npm test -- --run
+npm run build
+
+# Admin Portal (TypeScript + Vite build)
+cd admin
+npm run build
+
+# AI Service (Pytest)
 cd aiservice
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-```powershell
-cd frontend
-npm run build
-```
+### GitHub Actions CI/CD
+Pipeline tại [`.github/workflows/ci.yml`](.github/workflows/ci.yml) tự động chạy trên mỗi push/PR:
+- Kiểm tra build & typecheck Frontend, unit test & JAR Backend, unit test AI Service, cấu hình Docker Compose và build Docker images.
+- Khi nhánh mặc định vượt qua toàn bộ `CI gate`, pipeline tự động publish Docker images lên GHCR (`sha` và `latest`). Xem chi tiết tại [`docs/ci-cd.md`](docs/ci-cd.md).
 
-Build frontend kiểm tra cả TypeScript trong các file Vue bằng `vue-tsc`.
+---
+
+## Cấu trúc thư mục
+
+```text
+Technology-Ecommerce-Application/
+├── admin/                  # Backoffice Admin Portal (Vue 3 + TypeScript)
+├── aiservice/              # AI Recommendation Service (FastAPI + Scikit-learn)
+├── backend/                # Backend Core API (Spring Boot 3.4 + Java 21 + Flyway)
+├── docs/                   # Tài liệu kỹ thuật & hướng dẫn CI/CD
+├── frontend/               # Storefront Khách hàng (Vue 3 + TypeScript)
+├── .env.example            # Mẫu biến môi trường
+├── docker-compose.yml      # Orchestration toàn bộ services
+└── README.md
+```

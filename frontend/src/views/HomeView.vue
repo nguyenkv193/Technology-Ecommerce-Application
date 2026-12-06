@@ -1,203 +1,209 @@
 <template>
   <div class="space-y-12 sm:space-y-16">
-    <!-- Hero Banner (Enterprise Minimalist Style với Flagship Showcase Slide) -->
-    <section class="relative isolate overflow-hidden rounded-3xl border border-zinc-200/80 p-8 sm:p-10 lg:p-14 shadow-xs min-h-[520px] flex items-center">
-      <!-- Dynamic Product Background with Frosted Glass Blur Overlay -->
-      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-3xl">
-        <Transition name="hero-bg-crossfade">
-          <img 
-            :key="currentSlide.id"
-            :src="currentSlide.image" 
-            :alt="currentSlide.title"
-            class="absolute inset-0 w-full h-full object-cover object-center filter blur-[8px] scale-110"
-          />
-        </Transition>
-
-        <!-- Frosted Glass Protective Layer ("Hiệu ứng phủ mờ") -->
-        <div class="absolute inset-0 bg-white/40 backdrop-blur-sm"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-white/80 via-white/50 to-transparent"></div>
+    <!-- ================= MODERN E-COMMERCE HERO GRID (PHONG VŨ / CELLPHONES STYLE) ================= -->
+    <section class="space-y-3.5">
+      <!-- 1. Top Trending Keyword Tags Bar -->
+      <div class="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 px-1">
+        <span class="text-[11px] font-bold text-red-600 uppercase flex items-center gap-1.5 shrink-0">
+          <svg class="w-3.5 h-3.5 text-red-600 fill-red-500" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.468 5.99 5.99 0 0 0-1.925 3.547 5.975 5.975 0 0 1-2.133-1.001A3.75 3.75 0 0 0 12 18Z" />
+          </svg>
+          <span>Xu hướng:</span>
+        </span>
+        <div class="flex items-center gap-1.5 flex-nowrap shrink-0">
+          <router-link
+            v-for="tag in trendingTags"
+            :key="tag.label"
+            :to="tag.link"
+            class="px-2.5 py-1 rounded-full text-xs font-medium text-zinc-600 bg-zinc-100 hover:bg-red-50 hover:text-red-600 border border-zinc-200/60 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            {{ tag.label }}
+          </router-link>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10 w-full">
-        <!-- Left: Dynamic Copy & Actions (7 cols) -->
-        <div class="lg:col-span-7 space-y-6">
-          <Transition name="hero-text-fade" mode="out-in">
-            <div :key="currentSlide.id" class="space-y-6">
-              <!-- Kicker Pill Badge -->
-              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-zinc-200/80 text-zinc-800 text-xs font-semibold shadow-2xs">
-                <span class="w-1.5 h-1.5 rounded-full bg-zinc-900 animate-pulse"></span>
-                <span>{{ currentSlide.kicker }}</span>
-              </div>
 
-              <!-- Main Dynamic H1 -->
-              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight leading-[1.15]">
-                {{ currentSlide.headingLine1 }} <br/>
-                <span class="text-zinc-500">{{ currentSlide.headingLine2 }}</span>
-              </h1>
-
-              <!-- Dynamic Description -->
-              <p class="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-xl">
-                {{ currentSlide.description }}
-              </p>
-
-              <!-- Dynamic Action Buttons -->
-              <div class="flex flex-wrap gap-3 pt-1">
-                <router-link 
-                  :to="currentSlide.link"
-                  class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-zinc-900 hover:bg-black text-white shadow-xs transition-all active:scale-95 flex items-center gap-2"
-                >
-                  <span>{{ currentSlide.primaryCtaText }}</span>
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </router-link>
-
-                <router-link 
-                  :to="currentSlide.secondaryCtaLink"
-                  class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-white/90 hover:bg-white text-zinc-800 border border-zinc-200/80 shadow-2xs transition flex items-center gap-2"
-                >
-                  <span>{{ currentSlide.secondaryCtaText }}</span>
-                </router-link>
-              </div>
-            </div>
-          </Transition>
-
-          <!-- Redesigned Trust Badges (Modern Luxury Pill Badges) -->
-          <div class="pt-5 border-t border-zinc-200/70 flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <!-- 100% Chính Hãng -->
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-md border border-zinc-200/80 shadow-2xs hover:border-emerald-300 hover:shadow-xs transition-all duration-200 group/b">
-              <div class="w-5 h-5 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover/b:scale-110 transition-transform">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </div>
-              <span class="text-xs font-semibold text-zinc-800">100% Chính hãng</span>
-            </div>
-
-            <!-- Giao hỏa tốc 2H -->
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-md border border-zinc-200/80 shadow-2xs hover:border-blue-300 hover:shadow-xs transition-all duration-200 group/b">
-              <div class="w-5 h-5 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover/b:scale-110 transition-transform">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </div>
-              <span class="text-xs font-semibold text-zinc-800">Giao hỏa tốc 2H</span>
-            </div>
-
-            <!-- Bảo hành 12 tháng -->
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-md border border-zinc-200/80 shadow-2xs hover:border-violet-300 hover:shadow-xs transition-all duration-200 group/b">
-              <div class="w-5 h-5 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0 group-hover/b:scale-110 transition-transform">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              </div>
-              <span class="text-xs font-semibold text-zinc-800">Bảo hành 12 tháng</span>
-            </div>
-
-            <!-- Đổi trả 1-đổi-1 30 ngày -->
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-md border border-zinc-200/80 shadow-2xs hover:border-amber-300 hover:shadow-xs transition-all duration-200 group/b">
-              <div class="w-5 h-5 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover/b:scale-110 transition-transform">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><circle cx="18" cy="12" r="1"/></svg>
-              </div>
-              <span class="text-xs font-semibold text-zinc-800">Đổi mới 30 ngày</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: Interactive Flagship Showcase (5 cols) -->
+      <!-- 2. Main Hero Slider + Side Promo Banners Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         <div 
-          class="lg:col-span-5 relative flex flex-col items-center justify-center pt-2 lg:pt-0"
+          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
           @mouseenter="stopSlideTimer"
           @mouseleave="startSlideTimer"
         >
-          <!-- Soft Ambient Glow -->
-          <div class="absolute -top-6 -right-6 w-64 h-64 rounded-full bg-gradient-to-br from-zinc-200 to-zinc-100/20 blur-3xl pointer-events-none -z-0"></div>
-
-          <!-- Showcase Card with Fade-Slide Transition -->
-          <div class="relative z-10 w-full max-w-sm">
-            <Transition name="fade-slide" mode="out-in">
-              <div 
+          <!-- Full-bleed Image Banner Slide with Smooth Cross-Fade Transition -->
+          <div class="relative w-full h-full flex-1 overflow-hidden">
+            <Transition name="hero-slide-fade" mode="out-in">
+              <router-link
                 :key="currentSlide.id"
-                class="rounded-2xl bg-white/95 backdrop-blur-md border border-zinc-200/80 p-5 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                :to="currentSlide.link"
+                @click="trackBannerClick(currentSlide)"
+                class="absolute inset-0 block w-full h-full cursor-pointer group/slide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
               >
-                <!-- Top Header on Card -->
-                <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-700 border border-zinc-200/80">
-                    {{ currentSlide.tag }}
-                  </span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-900 text-white shadow-2xs">
-                    ★ {{ currentSlide.badge }}
-                  </span>
-                </div>
-
-                <!-- Product Showcase Image Canvas -->
-                <router-link 
-                  :to="currentSlide.link"
-                  class="relative aspect-[4/3] rounded-xl bg-[#f6f6f8] flex items-center justify-center p-4 overflow-hidden group cursor-pointer"
-                >
-                  <img 
-                    :src="currentSlide.image" 
-                    :alt="currentSlide.title"
-                    class="object-contain max-h-full max-w-full group-hover:scale-105 transition-transform duration-500 drop-shadow-sm"
-                  />
-                </router-link>
-
-                <!-- Spec Chips -->
-                <div class="flex flex-wrap gap-1.5 mt-3 mb-2">
-                  <span 
-                    v-for="(spec, sIdx) in currentSlide.specs" 
-                    :key="sIdx"
-                    class="text-[10px] text-zinc-600 bg-zinc-100/90 px-2 py-0.5 rounded-md font-medium border border-zinc-200/60"
-                  >
-                    {{ spec }}
-                  </span>
-                </div>
-
-                <!-- Product Info & Direct CTA -->
-                <div class="mt-2 pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <h3 class="font-bold text-zinc-900 text-sm truncate">
-                      {{ currentSlide.title }}
-                    </h3>
-                    <div class="text-xs font-bold text-zinc-900 mt-0.5">
-                      {{ formatCurrency(currentSlide.price) }}
+                <img 
+                  :src="currentSlide.image" 
+                  :alt="currentSlide.title"
+                  :class="currentSlide.isTet ? 'object-[54%_center] sm:object-center' : 'object-center'"
+                  class="w-full h-full object-cover transition-transform duration-700 ease-out"
+                  loading="eager"
+                />
+                
+                <template v-if="currentSlide.isTet">
+                  <div class="absolute inset-0 bg-gradient-to-r from-[#4d070a]/55 via-[#4d070a]/20 to-transparent pointer-events-none"></div>
+                  <div class="absolute inset-0 z-10 p-4 sm:p-7 lg:p-9 pointer-events-none">
+                    <div class="flex h-full max-w-[58%] flex-col items-start justify-between sm:max-w-[54%]">
+                      <div class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-3 shadow-lg shadow-red-950/20">
+                        <img src="/logo.png" alt="" class="h-9 w-9 object-contain sm:h-11 sm:w-11" />
+                        <span class="text-[11px] font-black tracking-wide text-[#173d70] sm:text-xs">TECHSTORE</span>
+                      </div>
+                      <div class="space-y-2.5 sm:space-y-3">
+                        <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-amber-200 sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
+                        <h2 class="max-w-[15ch] text-[21px] font-black leading-[1.05] tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
+                        <p v-if="currentSlide.subtitle" class="max-w-[28ch] text-[10px] font-medium leading-relaxed text-white/90 sm:text-sm">{{ currentSlide.subtitle }}</p>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-white/90 bg-[#fff5df] px-3 py-1.5 text-[10px] font-extrabold text-[#8e1717] shadow-md transition-transform group-hover/slide:translate-x-1 sm:px-4 sm:py-2 sm:text-xs">
+                          Khám phá công nghệ <span aria-hidden="true">→</span>
+                        </span>
+                      </div>
                     </div>
                   </div>
+                </template>
+                <template v-else>
+                  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
+                  <div class="absolute bottom-5 left-5 sm:left-7 right-28 sm:right-36 z-10 pointer-events-none">
+                    <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
+                      <span class="truncate font-sans">{{ currentSlide.title }}</span>
+                    </div>
+                  </div>
+                </template>
+              </router-link>
+            </Transition>
+          </div>
 
-                  <router-link 
-                    :to="currentSlide.link"
-                    class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-black text-white transition-all active:scale-95 flex items-center gap-1 shadow-2xs"
-                  >
-                    <span>Xem ngay</span>
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                  </router-link>
+          <!-- Prev / Next Navigation Arrows (Smooth hover reveal) -->
+          <button 
+            type="button"
+            @click.stop="prevSlide"
+            class="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label="Slide trước"
+          >
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button 
+            type="button"
+            @click.stop="nextSlide"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label="Slide tiếp theo"
+          >
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <!-- Bottom Navigation Indicators (Dots & Active Pill) -->
+          <div class="absolute bottom-5 right-5 sm:right-7 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 shadow-md">
+            <button
+              v-for="(slide, sIdx) in featuredSlides"
+              :key="slide.id"
+              type="button"
+              @click.stop="goToSlide(sIdx)"
+              class="h-2 rounded-full transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              :class="currentSlideIndex === sIdx ? 'w-7 bg-red-500' : 'w-2 bg-white/40 hover:bg-white/75'"
+              :aria-label="`Chuyển tới slide ${sIdx + 1}: ${slide.title}`"
+              :title="slide.title"
+            ></button>
+          </div>
+        </div>
+
+        <!-- Side Promo Banners (SIDE_PROMO) -->
+        <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5 lg:h-[420px]">
+          <component
+            :is="isExternalUrl(promo.link) ? 'a' : 'router-link'"
+            v-for="promo in sidePromoBanners.slice(0, 2)"
+            :key="promo.id"
+            :to="!isExternalUrl(promo.link) ? promo.link : undefined"
+            :href="isExternalUrl(promo.link) ? promo.link : undefined"
+            :target="isExternalUrl(promo.link) ? '_blank' : undefined"
+            :rel="isExternalUrl(promo.link) ? 'noopener noreferrer' : undefined"
+            @click="trackBannerClick(promo)"
+            class="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm h-[140px] sm:h-[180px] lg:h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+          >
+            <img
+              :src="promo.image"
+              :alt="promo.title"
+              class="w-full h-full object-cover object-center transition-opacity duration-300 group-hover:opacity-90"
+              loading="eager"
+            />
+            <template v-if="promo.isTet">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/30 to-transparent pointer-events-none"></div>
+              <div class="absolute inset-0 flex flex-col justify-between p-3 sm:p-4 pointer-events-none">
+                <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                  <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
+                  <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                </span>
+                <div class="max-w-[92%] space-y-1">
+                  <div class="text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
+                  <div class="text-xs font-extrabold leading-snug text-white drop-shadow sm:text-sm line-clamp-2">{{ promo.title }}</div>
+                  <div class="text-[9px] font-bold text-white/90 sm:text-[10px]">Khám phá ngay <span aria-hidden="true">→</span></div>
                 </div>
               </div>
-            </Transition>
-
-            <!-- Slide Navigation Controls -->
-            <div class="flex items-center justify-between mt-3 px-1">
-              <!-- Dots -->
-              <div class="flex items-center gap-1.5">
-                <button 
-                  v-for="(_, idx) in featuredSlides" 
-                  :key="idx"
-                  @click="goToSlide(idx)"
-                  class="h-1.5 rounded-full transition-all duration-300"
-                  :class="currentSlideIndex === idx ? 'w-6 bg-zinc-900' : 'w-2 bg-zinc-300 hover:bg-zinc-400'"
-                  :title="`Slide ${idx + 1}`"
-                ></button>
+            </template>
+            <template v-else>
+              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none"></div>
+              <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 pointer-events-none">
+                <span class="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-2">{{ promo.title }}</span>
+                <span class="text-xs font-semibold text-white/90 shrink-0" aria-hidden="true">→</span>
               </div>
+            </template>
+          </component>
+        </div>
+      </div>
 
-              <!-- Previous / Next Arrows -->
-              <div class="flex items-center gap-1">
-                <button 
-                  @click="prevSlide"
-                  class="p-1 rounded-lg bg-white/80 hover:bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-900 transition shadow-2xs"
-                  title="Trước"
-                >
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
-                </button>
-                <button 
-                  @click="nextSlide"
-                  class="p-1 rounded-lg bg-white/80 hover:bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-900 transition shadow-2xs"
-                  title="Tiếp theo"
-                >
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-              </div>
+      <!-- 3. Minimalist Brand Trust & Service Guarantee Bar -->
+      <div class="rounded-2xl border border-zinc-200/80 bg-white p-3.5 sm:p-4 shadow-sm">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 divide-zinc-100">
+          <!-- Item 1: 100% Chính Hãng -->
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">100% Chính Hãng</div>
+              <div class="text-[11px] text-zinc-500 truncate">Ủy quyền & bảo đảm nguồn gốc</div>
+            </div>
+          </div>
+
+          <!-- Item 2: Giao Hỏa Tốc 2H -->
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">Giao Hỏa Tốc 2H</div>
+              <div class="text-[11px] text-zinc-500 truncate">Nội thành miễn phí từ 500K</div>
+            </div>
+          </div>
+
+          <!-- Item 3: Bảo Hành 12 Tháng -->
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">Bảo Hành 12 Tháng</div>
+              <div class="text-[11px] text-zinc-500 truncate">Toàn diện tại TTBH ủy quyền</div>
+            </div>
+          </div>
+
+          <!-- Item 4: Đổi Mới 30 Ngày -->
+          <div class="flex items-center gap-3 p-2 rounded-xl transition-colors duration-200 hover:bg-zinc-50 group pt-3 sm:pt-2">
+            <svg class="w-5 h-5 text-zinc-700 group-hover:text-red-600 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight group-hover:text-red-600 transition-colors">Đổi Mới 30 Ngày</div>
+              <div class="text-[11px] text-zinc-500 truncate">Lỗi phần cứng 1-đổi-1 an tâm</div>
             </div>
           </div>
         </div>
@@ -214,7 +220,11 @@
       badge="Dành cho bạn"
       :items="personalizedProducts"
       :loading="loadingPersonalized"
-    />
+    >
+      <template #action>
+        <router-link to="/products" class="catalog-shelf-link">Khám phá thêm <span aria-hidden="true">→</span></router-link>
+      </template>
+    </RecommendationCarousel>
 
     <!-- Sản phẩm Nổi Bật -->
     <RecommendationCarousel
@@ -231,6 +241,62 @@
         <router-link to="/products" class="catalog-shelf-link">Khám phá sản phẩm <span aria-hidden="true">→</span></router-link>
       </template>
     </RecommendationCarousel>
+
+    <!-- Mid-Page Promotional Banners (BOTTOM_CARD) -->
+    <section v-if="bottomPromoBanners.length > 0" aria-label="Ưu đãi & Khuyến mãi nổi bật" class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight">Ưu Đãi Nổi Bật</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">Chương trình khuyến mãi và bộ sưu tập đang diễn ra</p>
+        </div>
+        <router-link to="/products" class="catalog-shelf-link">
+          Xem tất cả <span aria-hidden="true">→</span>
+        </router-link>
+      </div>
+      <div class="relative overflow-hidden rounded-2xl select-none pointer-events-none">
+        <div class="flex w-max promo-marquee-track">
+          <div
+            v-for="copy in 2"
+            :key="copy"
+            :aria-hidden="copy === 2 ? 'true' : undefined"
+            class="flex shrink-0 gap-4 pr-4"
+          >
+            <div
+              v-for="card in promoMarqueeItems"
+              :key="`${copy}-${card.id}`"
+              class="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm h-40 sm:h-44 w-[290px] sm:w-[360px] lg:w-[400px] shrink-0"
+            >
+              <img
+                :src="card.image"
+                :alt="copy === 1 ? card.title : ''"
+                class="w-full h-full object-cover object-center"
+                loading="lazy"
+                draggable="false"
+              />
+              <template v-if="card.isTet">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/35 to-transparent"></div>
+                <div class="absolute inset-0 flex flex-col justify-between p-3.5 sm:p-4">
+                  <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                    <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
+                    <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                  </span>
+                  <div class="max-w-[90%]">
+                    <div class="mb-1 text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
+                    <span class="text-sm font-extrabold leading-snug text-white drop-shadow line-clamp-2">{{ card.title }}</span>
+                  </div>
+                </div>
+              </template>
+              <template v-else>
+                <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+                <div class="absolute bottom-3.5 left-4 right-4">
+                  <span class="text-sm font-semibold text-white leading-snug line-clamp-2">{{ card.title }}</span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <template v-for="shelf in catalogShelves" :key="shelf.key">
       <RecommendationCarousel
@@ -260,6 +326,8 @@ import RecommendationCarousel from '@/components/RecommendationCarousel.vue'
 import FeaturedCategoriesGrid from '@/components/FeaturedCategoriesGrid.vue'
 import { recommendationApi } from '@/api/recommendationApi'
 import { catalogApi } from '@/api/catalogApi'
+import { bannerApi } from '@/api/bannerApi'
+import { behaviorApi } from '@/api/behaviorApi'
 import { useAuthStore } from '@/stores/auth'
 import type { Product, Category } from '@/types'
 
@@ -302,7 +370,7 @@ const loadCatalogShelf = async (shelf: CatalogShelf) => {
   shelf.error = ''
   try {
     const res = await catalogApi.getProducts({
-      page: 0, size: 8, status: 'ACTIVE', sortBy: 'createdAt', sortDirection: 'DESC',
+      page: 0, size: 10, status: 'ACTIVE', sortBy: 'createdAt', sortDirection: 'DESC',
       ...(shelf.categoryId !== undefined ? { categoryId: shelf.categoryId } : {})
     })
     if (!res.success) throw new Error('Catalog request failed')
@@ -348,103 +416,147 @@ const retryCatalogShelf = (shelf: CatalogShelf) => {
   }
 }
 
-// Flagship Showcase Slides
+// ================= E-COMMERCE HERO GRID DATA (ADMIN-READY) =================
+// Top Trending Keyword Tags (Tự động tải từ hành vi người dùng)
+interface TrendingTag {
+  label: string
+  link: string
+  count?: number
+}
+
+const trendingTags = ref<TrendingTag[]>([
+  { label: 'iPhone 16 Pro Max', link: '/products?keyword=iPhone+16' },
+  { label: 'Laptop AI 2026', link: '/products?keyword=AI' },
+  { label: 'MacBook Air M3', link: '/products?keyword=MacBook' },
+  { label: 'Màn Hình 144Hz', link: '/products?keyword=Màn+hình' },
+  { label: 'PC Gaming ROG', link: '/products?keyword=ROG' },
+  { label: 'Bàn Phím Cơ', link: '/products?keyword=Bàn+phím' },
+  { label: 'Tai Nghe ANC', link: '/products?keyword=Tai+nghe' },
+  { label: 'Back to School 50%', link: '/products?keyword=Khuyen+mai' }
+])
+
+const loadTrendingKeywords = async () => {
+  try {
+    const res = await behaviorApi.getTrendingKeywords(8, 7)
+    if (res.success && res.data && res.data.length > 0) {
+      trendingTags.value = res.data.map(item => ({
+        label: item.keyword,
+        link: item.link,
+        count: item.searchCount
+      }))
+    }
+  } catch (err) {
+    // Keep defaults on network/api error
+  }
+}
+
+// Flagship Showcase & Promo Banners
 interface FeaturedSlide {
   id: number
-  tag: string
-  badge: string
   title: string
-  specs: string[]
-  price: number
+  subtitle?: string
   image: string
-  bgImage: string
   link: string
-  kicker: string
-  headingLine1: string
-  headingLine2: string
-  description: string
-  primaryCtaText: string
-  secondaryCtaText: string
-  secondaryCtaLink: string
+  isLive?: boolean
+  isTet?: boolean
+}
+
+const sidePromoBanners = ref<FeaturedSlide[]>([
+  {
+    id: -101,
+    title: 'Bật ý tưởng mới cùng laptop',
+    subtitle: 'Góc làm việc mới, cảm hứng mới',
+    image: '/banners/tet-laptop.png',
+    link: '/products?keyword=Laptop',
+    isTet: true
+  },
+  {
+    id: -102,
+    title: 'Sắc xuân rộn ràng, chất game cuốn hút',
+    subtitle: 'Gaming gear & âm thanh',
+    image: '/banners/tet-gaming.png',
+    link: '/products?keyword=Gaming',
+    isTet: true
+  }
+])
+
+const bottomPromoBanners = ref<FeaturedSlide[]>([
+  {
+    id: -201,
+    title: 'Lên đời thiết bị, đón xuân rực rỡ',
+    subtitle: 'Điện thoại, tablet & phụ kiện',
+    image: '/banners/tet-devices.png',
+    link: '/products?keyword=Điện+thoại',
+    isTet: true
+  },
+  {
+    id: -202,
+    title: 'Rộn sắc xuân, trọn chất game',
+    subtitle: 'Màn hình, gaming gear & âm thanh',
+    image: '/banners/tet-gaming.png',
+    link: '/products?keyword=Gaming',
+    isTet: true
+  },
+  {
+    id: -203,
+    title: 'Bắt đầu năm mới với góc làm việc mới',
+    subtitle: 'Laptop cho học tập và sáng tạo',
+    image: '/banners/tet-laptop.png',
+    link: '/products?keyword=Laptop',
+    isTet: true
+  }
+])
+
+const promoMarqueeItems = computed(() => bottomPromoBanners.value.slice(0, 3))
+
+const isExternalUrl = (url?: string): boolean => Boolean(url && /^https?:\/\//i.test(url))
+
+const trackBannerClick = (banner: FeaturedSlide) => {
+  if (banner.isLive && banner.id > 0) {
+    void bannerApi.recordClick(banner.id).catch(() => {})
+  }
 }
 
 const featuredSlides = ref<FeaturedSlide[]>([
   {
     id: 3,
-    tag: 'Apple Silicon M3',
-    badge: 'Flagship Laptop',
-    title: 'MacBook Pro 14 M3 Pro',
-    specs: ['Apple M3 Pro 11-Core', '18GB Unified RAM', 'Liquid Retina XDR', 'Pin 18h'],
-    price: 49990000,
-    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=1600&auto=format&fit=crop&q=85',
+    title: 'Tết lên đời công nghệ cùng MacBook Pro',
+    subtitle: 'Góc làm việc mới, cảm hứng mới',
+    image: '/banners/tet-laptop.png',
     link: '/products/3',
-    kicker: 'Apple Silicon M3 Pro Siêu Phẩm',
-    headingLine1: 'Thiết Kế Đỉnh Cao.',
-    headingLine2: 'Hiệu Năng Vượt Bậc.',
-    description: 'Trang bị vi xử lý Apple M3 Pro thế hệ mới với 18GB RAM Unified, màn hình Liquid Retina XDR 120Hz rực rỡ và thời lượng pin 18 giờ liên tục, đáp ứng hoàn hảo mọi tác vụ đồ họa và lập trình chuyên sâu.',
-    primaryCtaText: 'Khám phá MacBook Pro',
-    secondaryCtaText: 'Xem tất cả Laptop',
-    secondaryCtaLink: '/products?categoryId=1'
+    isTet: true
   },
   {
     id: 1,
-    tag: 'Titanium Design',
-    badge: 'Smartphone Đỉnh Cao',
-    title: 'iPhone 16 Pro Max 256GB',
-    specs: ['Apple A18 Pro 3nm', 'Camera 48MP Zoom 5x', '6.9" 120Hz ProMotion', 'Titan Tự Nhiên'],
-    price: 34990000,
-    image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1600&auto=format&fit=crop&q=85',
-    link: '/products/1',
-    kicker: 'Khung Titan & Apple Intelligence',
-    headingLine1: 'Quyền Năng Bứt Phá.',
-    headingLine2: 'Chuẩn Mực Tương Lai.',
-    description: 'Tuyệt tác Flagship hàng đầu với chip vi xử lý Apple A18 Pro 3nm, cụm camera 48MP Fusion zoom quang học 5x sắc nét và màn hình viền siêu mỏng cùng khung titan chuẩn hàng không vũ trụ.',
-    primaryCtaText: 'Khám phá iPhone 16 Pro',
-    secondaryCtaText: 'Xem Flagship Phone',
-    secondaryCtaLink: '/products?categoryId=2'
+    title: 'Mở lộc đầu năm, sắm công nghệ mới',
+    subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới',
+    image: '/banners/tet-devices.png',
+    link: '/products?keyword=Điện+thoại',
+    isTet: true
   },
   {
     id: 5,
-    tag: 'AI Workstation & Gaming',
-    badge: 'Siêu Cấu Hình',
-    title: 'ASUS ROG Zephyrus G16 OLED',
-    specs: ['Core Ultra 9 185H', 'RTX 4070 8GB', 'Nebula OLED 240Hz', '32GB LPDDR5X'],
-    price: 64990000,
-    image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=1600&auto=format&fit=crop&q=85',
-    link: '/products/5',
-    kicker: 'AI Workstation & Gaming Đỉnh Cao',
-    headingLine1: 'Cỗ Máy Chiến Binh.',
-    headingLine2: 'Đồ Họa & AI Tối Thượng.',
-    description: 'Định nghĩa lại laptop gaming siêu mỏng nhẹ với vi xử lý Intel Core Ultra 9 tích hợp AI NPU, card đồ họa NVIDIA GeForce RTX 4070 và màn hình ROG Nebula OLED 240Hz siêu mượt mà.',
-    primaryCtaText: 'Khám phá ROG Zephyrus',
-    secondaryCtaText: 'Xem Máy trạm Gaming',
-    secondaryCtaLink: '/products?categoryId=1'
+    title: 'Rộn sắc xuân, trọn chất game',
+    subtitle: 'Màn hình, gaming gear & âm thanh',
+    image: '/banners/tet-gaming.png',
+    link: '/products?keyword=Gaming',
+    isTet: true
   },
   {
     id: 7,
-    tag: 'Chống Ồn Huyền Thoại',
-    badge: 'Hi-Res Audio',
-    title: 'Sony WH-1000XM5 Wireless',
-    specs: ['Bộ xử lý kép V1 + QN1', 'Âm thanh LDAC Hi-Res', 'Pin 30 giờ', 'Màng loa sợi carbon'],
-    price: 7990000,
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
-    bgImage: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1600&auto=format&fit=crop&q=85',
-    link: '/products/7',
-    kicker: 'Chống Ồn Chủ Động & Hi-Res Wireless',
-    headingLine1: 'Tĩnh Lặng Tuyệt Đối.',
-    headingLine2: 'Âm Thanh Chuẩn Studio.',
-    description: 'Đắm chìm vào thế giới âm thanh chân thực đỉnh cao với vi xử lý kép V1 và QN1, màng loa sợi carbon 30mm siêu nhẹ hỗ trợ giải mã LDAC và thời lượng pin vượt bậc lên đến 30 giờ.',
-    primaryCtaText: 'Trải nghiệm Sony XM5',
-    secondaryCtaText: 'Xem Thiết bị Âm thanh',
-    secondaryCtaLink: '/products?categoryId=4'
+    title: 'Nhà gọn Tết, thảnh thơi du xuân',
+    subtitle: 'Thiết bị nhà thông minh cho mùa sum vầy',
+    image: '/banners/tet-smarthome.png',
+    link: '/products?keyword=Nhà+thông+minh',
+    isTet: true
   }
 ])
 
 const currentSlideIndex = ref<number>(0)
-let slideTimer: number | null = null
+const slideProgress = ref<number>(0)
+let slideTimer: any = null
+const SLIDE_DURATION = 5000 // 5 seconds per slide
+const TICK_INTERVAL = 50
 
 const currentSlide = computed(() => {
   return featuredSlides.value[currentSlideIndex.value] || featuredSlides.value[0]
@@ -452,21 +564,28 @@ const currentSlide = computed(() => {
 
 const nextSlide = () => {
   currentSlideIndex.value = (currentSlideIndex.value + 1) % featuredSlides.value.length
+  slideProgress.value = 0
 }
 
 const prevSlide = () => {
   currentSlideIndex.value = (currentSlideIndex.value - 1 + featuredSlides.value.length) % featuredSlides.value.length
+  slideProgress.value = 0
 }
 
 const goToSlide = (idx: number) => {
   currentSlideIndex.value = idx
+  slideProgress.value = 0
 }
 
 const startSlideTimer = () => {
   stopSlideTimer()
-  slideTimer = window.setInterval(() => {
-    nextSlide()
-  }, 4500)
+  slideTimer = setInterval(() => {
+    slideProgress.value += (TICK_INTERVAL / SLIDE_DURATION) * 100
+    if (slideProgress.value >= 100) {
+      slideProgress.value = 0
+      nextSlide()
+    }
+  }, TICK_INTERVAL)
 }
 
 const stopSlideTimer = () => {
@@ -482,11 +601,56 @@ const formatCurrency = (value?: number | null): string => {
 }
 
 
+
+const seasonalSeedOverrides = [
+  { match: 'photo-1517336714731-489689fd1ca8', title: 'Tết lên đời công nghệ cùng MacBook Pro', subtitle: 'Góc làm việc mới, cảm hứng mới', image: '/banners/tet-laptop.png', link: '/products/3' },
+  { match: 'photo-1695048133142-1a20484d2569', title: 'Mở lộc đầu năm, sắm công nghệ mới', subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới', image: '/banners/tet-devices.png', link: '/products?keyword=Điện+thoại' },
+  { match: 'photo-1603302576837-37561b2e2302', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
+  { match: 'photo-1505740420928-5e560c06d30e', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-gaming.png', link: '/products?keyword=Tai+nghe' },
+  { match: 'photo-1523240795612-9a054b0db644', title: 'Bật ý tưởng mới cùng laptop', subtitle: 'Góc học tập và làm việc cho năm mới', image: '/banners/tet-laptop.png', link: '/products?keyword=Laptop' },
+  { match: 'photo-1607082348824-0a96f2a4b9da', title: 'Sắc xuân rộn ràng, chất game cuốn hút', subtitle: 'Gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
+  { match: '/banners/promo-apple.jpg', title: 'Lên đời thiết bị, đón xuân rực rỡ', subtitle: 'Điện thoại, tablet & phụ kiện', image: '/banners/tet-devices.png', link: '/products?keyword=Điện+thoại' },
+  { match: '/banners/promo-gaming.jpg', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
+  { match: '/banners/promo-audio.jpg', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-devices.png', link: '/products?keyword=Tai+nghe' }
+]
+
+const mapBannerToSlide = (b: { id: number; title: string; imageUrl: string; linkUrl: string }): FeaturedSlide => {
+  const seasonalContent = seasonalSeedOverrides.find(({ match }) => b.imageUrl.includes(match))
+
+  return {
+    id: b.id,
+    title: seasonalContent?.title || b.title,
+    subtitle: seasonalContent?.subtitle,
+    image: seasonalContent?.image || b.imageUrl,
+    link: b.linkUrl && b.linkUrl !== '#' ? b.linkUrl : seasonalContent?.link || '/products',
+    isLive: true,
+    isTet: Boolean(seasonalContent)
+  }
+}
+
+const loadBannersByPosition = async (position: string, target: { value: FeaturedSlide[] }) => {
+  try {
+    const res = await bannerApi.getActiveBanners(position)
+    if (res.success && res.data && res.data.length > 0) {
+      target.value = res.data.map(mapBannerToSlide)
+    }
+  } catch {
+    // Keep fallback banners when API is unavailable or empty
+  }
+}
+
+const loadHeroBanners = () =>
+  Promise.allSettled([
+    loadBannersByPosition('HERO_SLIDER', featuredSlides),
+    loadBannersByPosition('SIDE_PROMO', sidePromoBanners),
+    loadBannersByPosition('BOTTOM_CARD', bottomPromoBanners)
+  ])
+
 const loadBestSellers = async () => {
   loadingBestSellers.value = true
   bestSellerError.value = ''
   try {
-    const res = await catalogApi.getBestSellers(4)
+    const res = await catalogApi.getBestSellers(10)
     bestSellerProducts.value = res.data
   } catch (error) {
     bestSellerProducts.value = []
@@ -503,7 +667,7 @@ const loadPersonalized = async () => {
   loadingPersonalized.value = true
   personalizedProducts.value = []
   try {
-    const res = await recommendationApi.getPersonalized(4)
+    const res = await recommendationApi.getPersonalized(10)
     if (requestId !== personalizedRequestId) return
     personalizedProducts.value = res.data.recommendations.map(item => ({
       ...item.product,
@@ -520,6 +684,8 @@ const loadPersonalized = async () => {
 watch(() => authStore.token, loadPersonalized, { immediate: true })
 
 onMounted(() => {
+  void loadHeroBanners()
+  void loadTrendingKeywords()
   loadBestSellers()
   const newest = catalogShelves.value.find(shelf => shelf.key === 'newest')
   if (newest) void loadCatalogShelf(newest)
@@ -535,7 +701,7 @@ onUnmounted(() => {
 
 <style scoped>
 .catalog-shelf-link {
-  @apply inline-flex items-center justify-center gap-2 self-start sm:self-auto shrink-0 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2;
+ @apply inline-flex items-center justify-center gap-1.5 self-start sm:self-auto shrink-0 rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm transition-colors hover:border-zinc-300 hover:text-red-600 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2;
 }
 
 /* Card Slide Transition */
@@ -580,4 +746,82 @@ onUnmounted(() => {
   opacity: 0;
   transform: translateY(-8px);
 }
+
+/* Floating Animations for Product & Spec HUDs */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 4.5s ease-in-out infinite;
+}
+
+@keyframes hover-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-hover-gentle {
+  animation: hover-gentle 3.5s ease-in-out infinite;
+}
+
+.animate-hover-gentle-delay {
+  animation: hover-gentle 4s ease-in-out infinite 1.8s;
+}
+
+/* Hero Product Zoom Transition */
+.hero-product-zoom-enter-active,
+.hero-product-zoom-leave-active {
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-product-zoom-enter-from {
+  opacity: 0;
+  transform: scale(0.93) translateY(12px);
+}
+
+.hero-product-zoom-leave-to {
+  opacity: 0;
+  transform: scale(0.96) translateY(-12px);
+}
+
+/* Hero Image Slide Fade Transition */
+.hero-slide-fade-enter-active,
+.hero-slide-fade-leave-active {
+  transition: opacity 0.4s ease;
+}
+.hero-slide-fade-enter-from,
+.hero-slide-fade-leave-to {
+  opacity: 0;
+}
+
+@keyframes promo-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.promo-marquee-track {
+  animation: promo-marquee 22s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-marquee-track {
+    animation: none;
+  }
+}
+
 </style>

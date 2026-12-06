@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { ApiResponse, User } from '@/types'
+import type { ApiResponse, User, UserAddress, CreateAddressRequest, PointTransaction } from '@/types'
 
 export interface LoginResponseData {
   accessToken: string
@@ -18,19 +18,43 @@ export const authApi = {
     
   refreshToken: (token: string): Promise<ApiResponse<LoginResponseData>> => 
     apiClient.post('/auth/refresh', { refreshToken: token }),
+
+  exchangeOAuthCode: (code: string): Promise<ApiResponse<LoginResponseData>> =>
+    apiClient.post('/auth/oauth2/exchange', { code }),
     
   getProfile: (): Promise<ApiResponse<User>> => 
     apiClient.get('/auth/me'),
     
-  updateProfile: (data: { fullName: string; phoneNumber?: string }): Promise<ApiResponse<User>> => 
+  updateProfile: (data: { fullName: string; phone?: string; avatarUrl?: string }): Promise<ApiResponse<User>> => 
     apiClient.put('/users/profile', data),
+
+  uploadAvatar: (file: File): Promise<ApiResponse<{ url: string; publicId: string }>> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiClient.post('/uploads/image', formData, {
+      params: { folder: 'avatars' },
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+  },
     
-  changePassword: (data: { oldPassword: string; newPassword: string }): Promise<ApiResponse<void>> => 
+  changePassword: (data: { currentPassword: string; newPassword: string }): Promise<ApiResponse<void>> => 
     apiClient.post('/users/change-password', data),
     
-  getAddresses: (): Promise<ApiResponse<any[]>> => 
+  getAddresses: (): Promise<ApiResponse<UserAddress[]>> => 
     apiClient.get('/users/addresses'),
     
-  addAddress: (data: any): Promise<ApiResponse<any>> => 
-    apiClient.post('/users/addresses', data)
+  addAddress: (data: CreateAddressRequest): Promise<ApiResponse<UserAddress>> =>
+    apiClient.post('/users/addresses', data),
+
+  updateAddress: (id: number, data: CreateAddressRequest): Promise<ApiResponse<UserAddress>> =>
+    apiClient.put(`/users/addresses/${id}`, data),
+
+  deleteAddress: (id: number): Promise<ApiResponse<void>> =>
+    apiClient.delete(`/users/addresses/${id}`),
+
+  setDefaultAddress: (id: number): Promise<ApiResponse<UserAddress>> =>
+    apiClient.patch(`/users/addresses/${id}/default`),
+
+  getPointsHistory: (): Promise<ApiResponse<PointTransaction[]>> =>
+    apiClient.get('/users/me/points-history')
 }

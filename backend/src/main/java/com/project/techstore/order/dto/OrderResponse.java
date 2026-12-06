@@ -52,6 +52,12 @@ public class OrderResponse {
     @Schema(description = "Tổng tiền thanh toán cuối cùng", example = "39990000")
     private BigDecimal finalAmount;
 
+    @Schema(description = "Số điểm thưởng đã sử dụng cho đơn hàng", example = "500")
+    private Integer pointsUsed;
+
+    @Schema(description = "Số điểm thưởng tích lũy từ đơn hàng", example = "1290")
+    private Integer pointsEarned;
+
     @Schema(description = "Trạng thái đơn hàng (PENDING, CONFIRMED, SHIPPING, DELIVERED, CANCELLED)", example = "PENDING")
     private String orderStatus;
 
@@ -60,6 +66,12 @@ public class OrderResponse {
 
     @Schema(description = "Trạng thái thanh toán (PENDING, PAID, FAILED, REFUNDED)", example = "PENDING")
     private String paymentStatus;
+
+    @Schema(description = "Thời hạn thanh toán VietQR")
+    private Instant paymentExpiresAt;
+
+    @Schema(description = "Thời điểm xác nhận đã thanh toán")
+    private Instant paidAt;
 
     @Schema(description = "Danh sách sản phẩm trong đơn")
     private List<OrderItemResponse> items;
@@ -89,9 +101,13 @@ public class OrderResponse {
                 .shippingFee(order.getShippingFee())
                 .discountAmount(order.getDiscountAmount())
                 .finalAmount(order.getFinalAmount())
+                .pointsUsed(order.getPointsUsed() != null ? order.getPointsUsed() : 0)
+                .pointsEarned(order.getPointsEarned() != null ? order.getPointsEarned() : 0)
                 .orderStatus(order.getOrderStatus() != null ? order.getOrderStatus().name() : null)
                 .paymentMethod(order.getPaymentMethod() != null ? order.getPaymentMethod().name() : null)
                 .paymentStatus(order.getPaymentStatus() != null ? order.getPaymentStatus().name() : null)
+                .paymentExpiresAt(order.getPaymentExpiresAt())
+                .paidAt(order.getPaidAt())
                 .items(itemDtos)
                 .createdAt(order.getCreatedAt())
                 .updatedAt(order.getUpdatedAt())
