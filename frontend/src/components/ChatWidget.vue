@@ -198,27 +198,47 @@
       </div>
     </transition>
 
-    <!-- Floating Toggle Buttons -->
-    <div class="flex flex-col items-end gap-2.5">
+    <!-- Unified Floating Support Dock -->
+    <div class="bg-white/95 backdrop-blur-md border border-zinc-200/90 rounded-2xl p-1.5 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.2)] flex flex-col gap-1">
       <button
         v-if="tawkEnabled"
         type="button"
-        class="px-4 py-3 rounded-full bg-white text-zinc-900 border border-zinc-200/90 shadow-[0_8px_20px_-5px_rgba(0,0,0,0.15)] hover:bg-zinc-50 hover:border-zinc-300 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2"
+        class="group flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-700 hover:bg-zinc-100/90 hover:text-zinc-950 active:scale-[0.98] transition-all text-left"
         aria-label="Chat với nhân viên"
         @click="openLiveSupport"
       >
-        <Headset class="w-4 h-4 text-zinc-700" />
-        <span class="text-sm font-medium hidden sm:inline">Chat với nhân viên</span>
+        <span class="w-8 h-8 rounded-xl bg-zinc-100 group-hover:bg-white border border-zinc-200/70 flex items-center justify-center shrink-0 transition">
+          <Headset class="w-4 h-4 text-zinc-700" />
+        </span>
+        <div class="hidden sm:block pr-1.5">
+          <p class="text-xs font-semibold leading-tight text-zinc-900">Chat nhân viên</p>
+          <p class="text-[10px] text-zinc-400 leading-tight mt-0.5">Hỗ trợ trực tiếp</p>
+        </div>
       </button>
+
+      <div v-if="tawkEnabled" class="h-px bg-zinc-100 mx-2" />
 
       <button
         type="button"
-        class="group relative px-4 py-3.5 rounded-full bg-zinc-900 text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35)] hover:bg-zinc-800 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2"
+        class="group flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all active:scale-[0.98] text-left"
+        :class="isOpen ? 'bg-zinc-900 text-white' : 'hover:bg-zinc-100/90 text-zinc-900'"
         aria-label="Mở trợ lý tư vấn"
         @click="isOpen = !isOpen"
       >
-        <MessageSquare class="w-4 h-4" />
-        <span class="text-sm font-medium hidden sm:inline">Tư vấn AI</span>
+        <span
+          class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition"
+          :class="isOpen ? 'bg-white/15 text-white' : 'bg-zinc-900 text-white'"
+        >
+          <Sparkles class="w-4 h-4" />
+        </span>
+        <div class="hidden sm:block pr-1.5">
+          <p class="text-xs font-semibold leading-tight" :class="isOpen ? 'text-white' : 'text-zinc-900'">
+            Tư vấn AI
+          </p>
+          <p class="text-[10px] leading-tight mt-0.5" :class="isOpen ? 'text-zinc-300' : 'text-zinc-400'">
+            Tìm máy &amp; báo giá
+          </p>
+        </div>
       </button>
     </div>
   </div>
