@@ -52,9 +52,9 @@
                   <div class="absolute inset-0 bg-gradient-to-r from-[#4d070a]/55 via-[#4d070a]/20 to-transparent pointer-events-none"></div>
                   <div class="absolute inset-0 z-10 p-4 sm:p-7 lg:p-9 pointer-events-none">
                     <div class="flex h-full max-w-[58%] flex-col items-start justify-between sm:max-w-[54%]">
-                      <div class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-3 shadow-lg shadow-red-950/20">
+                      <div class="inline-flex items-center gap-1.5 drop-shadow-md">
                         <img src="/logo.png" alt="" class="h-9 w-9 object-contain sm:h-11 sm:w-11" />
-                        <span class="text-[11px] font-black tracking-wide text-[#173d70] sm:text-xs">TECHSTORE</span>
+                        <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[11px] font-black tracking-wide text-transparent sm:text-xs">TECHSTORE</span>
                       </div>
                       <div class="space-y-2.5 sm:space-y-3">
                         <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-amber-200 sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
@@ -134,9 +134,9 @@
             <template v-if="promo.isTet">
               <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/30 to-transparent pointer-events-none"></div>
               <div class="absolute inset-0 flex flex-col justify-between p-3 sm:p-4 pointer-events-none">
-                <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                <span class="inline-flex self-start items-center gap-1 drop-shadow-md">
                   <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
-                  <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                  <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[9px] font-black tracking-wide text-transparent">TECHSTORE</span>
                 </span>
                 <div class="max-w-[92%] space-y-1">
                   <div class="text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
@@ -276,9 +276,9 @@
               <template v-if="card.isTet">
                 <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/35 to-transparent"></div>
                 <div class="absolute inset-0 flex flex-col justify-between p-3.5 sm:p-4">
-                  <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                  <span class="inline-flex self-start items-center gap-1 drop-shadow-md">
                     <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
-                    <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                    <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[9px] font-black tracking-wide text-transparent">TECHSTORE</span>
                   </span>
                   <div class="max-w-[90%]">
                     <div class="mb-1 text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
