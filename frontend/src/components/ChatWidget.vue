@@ -27,16 +27,6 @@
 
           <div class="flex items-center gap-1">
             <button
-              v-if="tawkEnabled"
-              type="button"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition mr-1"
-              title="Chuyển sang chat trực tiếp với nhân viên"
-              @click="openLiveSupport"
-            >
-              <Headset class="w-3.5 h-3.5" />
-              <span>Nhân viên</span>
-            </button>
-            <button
               v-if="messages.length > 0"
               type="button"
               class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition"
@@ -208,16 +198,29 @@
       </div>
     </transition>
 
-    <!-- Floating Toggle Button -->
-    <button
-      type="button"
-      class="group relative px-4 py-3.5 rounded-full bg-zinc-900 text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35)] hover:bg-zinc-800 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2"
-      aria-label="Mở trợ lý tư vấn"
-      @click="isOpen = !isOpen"
-    >
-      <MessageSquare class="w-4 h-4" />
-      <span class="text-sm font-medium hidden sm:inline">Tư vấn AI</span>
-    </button>
+    <!-- Floating Toggle Buttons -->
+    <div class="flex flex-col items-end gap-2.5">
+      <button
+        v-if="tawkEnabled"
+        type="button"
+        class="px-4 py-3 rounded-full bg-white text-zinc-900 border border-zinc-200/90 shadow-[0_8px_20px_-5px_rgba(0,0,0,0.15)] hover:bg-zinc-50 hover:border-zinc-300 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2"
+        aria-label="Chat với nhân viên"
+        @click="openLiveSupport"
+      >
+        <Headset class="w-4 h-4 text-zinc-700" />
+        <span class="text-sm font-medium hidden sm:inline">Chat với nhân viên</span>
+      </button>
+
+      <button
+        type="button"
+        class="group relative px-4 py-3.5 rounded-full bg-zinc-900 text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35)] hover:bg-zinc-800 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2"
+        aria-label="Mở trợ lý tư vấn"
+        @click="isOpen = !isOpen"
+      >
+        <MessageSquare class="w-4 h-4" />
+        <span class="text-sm font-medium hidden sm:inline">Tư vấn AI</span>
+      </button>
+    </div>
   </div>
 </template>
 
