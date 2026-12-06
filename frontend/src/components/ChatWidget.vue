@@ -261,6 +261,7 @@ declare global {
 
 const crispWebsiteId = (import.meta.env.VITE_CRISP_WEBSITE_ID || '').trim()
 const crispEnabled = Boolean(crispWebsiteId)
+const crispGreeted = ref(false)
 
 function initCrisp() {
   if (!crispEnabled || document.getElementById('crisp-script')) return
@@ -288,6 +289,14 @@ function openLiveSupport() {
   isOpen.value = false
   window.$crisp?.push(['do', 'chat:show'])
   window.$crisp?.push(['do', 'chat:open'])
+  if (!crispGreeted.value) {
+    crispGreeted.value = true
+    window.$crisp?.push([
+      'do',
+      'message:show',
+      ['text', 'Xin chào! Nhân viên TechStore sẵn sàng hỗ trợ bạn. Bạn cần tư vấn sản phẩm hay đơn hàng nào ạ?']
+    ])
+  }
 }
 
 onMounted(() => {
