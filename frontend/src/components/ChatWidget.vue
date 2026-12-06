@@ -214,7 +214,7 @@
           </span>
         </span>
         <span class="relative z-10 flex items-center justify-center">
-          <span class="absolute inset-0 rounded-full bg-blue-500/35 soft-pulse" />
+          <span class="absolute inset-0 rounded-full bg-blue-500 soft-pulse" />
           <span
             class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.45)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
           >
@@ -242,7 +242,7 @@
           </span>
         </span>
         <span class="relative z-10 flex items-center justify-center">
-          <span class="absolute inset-0 rounded-full bg-blue-500/35 soft-pulse" />
+          <span class="absolute inset-0 rounded-full bg-blue-500 soft-pulse" />
           <span
             class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.45)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
           >
@@ -269,7 +269,7 @@
           </span>
         </span>
         <span class="relative z-10 flex items-center justify-center">
-          <span v-if="!isOpen" class="absolute inset-0 rounded-full bg-zinc-500/30 soft-pulse" />
+          <span v-if="!isOpen" class="absolute inset-0 rounded-full bg-zinc-600 soft-pulse" />
           <span
             class="relative w-12 h-12 rounded-full bg-zinc-900 text-white shadow-[0_8px_20px_-4px_rgba(24,24,27,0.45)] group-hover:bg-zinc-800 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
           >
@@ -482,14 +482,14 @@ async function sendMessage(text: string) {
 @keyframes soft-pulse {
   0% {
     transform: scale(1);
-    opacity: 0.45;
+    opacity: 0.65;
   }
   100% {
-    transform: scale(1.24);
+    transform: scale(1.48);
     opacity: 0;
   }
 }
 .soft-pulse {
-  animation: soft-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: soft-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 </style>
