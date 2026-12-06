@@ -1,141 +1,213 @@
 <template>
-  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end font-sans">
     <!-- Chat Panel -->
     <transition
       enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0 translate-y-3 scale-95"
+      enter-from-class="opacity-0 translate-y-4 scale-95"
       enter-to-class="opacity-100 translate-y-0 scale-100"
       leave-active-class="transition duration-150 ease-in"
       leave-from-class="opacity-100 translate-y-0 scale-100"
-      leave-to-class="opacity-0 translate-y-3 scale-95"
+      leave-to-class="opacity-0 translate-y-4 scale-95"
     >
       <div
         v-if="isOpen"
-        class="mb-3 w-[360px] sm:w-[400px] h-[540px] max-h-[80vh] bg-white border border-zinc-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        class="mb-3 w-[370px] sm:w-[420px] h-[580px] max-h-[82vh] bg-white border border-zinc-200/80 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden"
       >
         <!-- Header -->
-        <div class="px-4 py-3.5 bg-zinc-900 text-white flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
-              <Bot class="w-4 h-4 text-white" />
+        <div class="px-4 py-3.5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-800 text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="relative w-9 h-9 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center">
+              <Sparkles class="w-4 h-4 text-emerald-300" />
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-zinc-900" />
             </div>
             <div>
-              <h3 class="text-sm font-semibold leading-tight">Trợ lý tư vấn TechStore</h3>
-              <p class="text-[11px] text-zinc-300">Hỏi sản phẩm, giá &amp; tồn kho</p>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-sm font-semibold tracking-tight leading-tight">TechStore AI</h3>
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-200">
+                  RAG
+                </span>
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-0.5">Tư vấn sản phẩm, giá &amp; tồn kho thực tế</p>
             </div>
           </div>
-          <button
-            type="button"
-            class="p-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition"
-            aria-label="Đóng chat"
-            @click="isOpen = false"
-          >
-            <X class="w-4 h-4" />
-          </button>
+
+          <div class="flex items-center gap-1">
+            <button
+              v-if="messages.length > 0"
+              type="button"
+              class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition"
+              title="Cuộc trò chuyện mới"
+              aria-label="Làm mới hội thoại"
+              @click="resetChat"
+            >
+              <RotateCcw class="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition"
+              aria-label="Đóng chat"
+              @click="isOpen = false"
+            >
+              <X class="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <!-- Messages -->
-        <div ref="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4 bg-zinc-50/70">
-          <!-- Welcome / Quick Prompts -->
-          <div v-if="messages.length === 0" class="space-y-3">
-            <div class="bg-white border border-zinc-200 rounded-2xl rounded-tl-sm p-3.5 text-sm text-zinc-700 shadow-sm">
-              Xin chào! Mình có thể giúp bạn tìm sản phẩm, báo giá mới nhất và kiểm tra số lượng tồn kho tại TechStore.
+        <div ref="messagesContainer" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-[#f8f9fb]">
+          <!-- Welcome State -->
+          <div v-if="messages.length === 0" class="space-y-4">
+            <div class="bg-white border border-zinc-200/80 rounded-2xl p-4 shadow-sm space-y-2">
+              <div class="flex items-center gap-2 text-xs font-semibold text-zinc-900">
+                <Bot class="w-4 h-4 text-zinc-700" />
+                <span>Xin chào! Mình có thể giúp gì cho bạn?</span>
+              </div>
+              <p class="text-xs text-zinc-600 leading-relaxed">
+                Hỏi mình về cấu hình, so sánh sản phẩm, tầm giá hoặc kiểm tra số lượng tồn kho mới nhất tại TechStore.
+              </p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button
-                v-for="preset in quickPrompts"
-                :key="preset"
-                type="button"
-                class="text-xs px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 transition text-left"
-                @click="sendMessage(preset)"
-              >
-                {{ preset }}
-              </button>
+
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider px-1">
+                Gợi ý nhanh
+              </p>
+              <div class="flex flex-col gap-2">
+                <button
+                  v-for="preset in quickPrompts"
+                  :key="preset"
+                  type="button"
+                  class="group flex items-center justify-between gap-2 text-xs px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200/80 text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 hover:shadow-sm transition text-left"
+                  @click="sendMessage(preset)"
+                >
+                  <span>{{ preset }}</span>
+                  <ArrowUpRight class="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 shrink-0 transition" />
+                </button>
+              </div>
             </div>
           </div>
 
+          <!-- Conversation Turns -->
           <div
             v-for="(item, idx) in messages"
             :key="idx"
-            class="flex flex-col gap-2"
+            class="flex flex-col gap-2.5"
             :class="item.role === 'user' ? 'items-end' : 'items-start'"
           >
+            <!-- User Bubble -->
             <div
               v-if="item.role === 'user'"
-              class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-line leading-relaxed bg-zinc-900 text-white rounded-tr-sm"
+              class="max-w-[82%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-[13px] whitespace-pre-line leading-relaxed bg-zinc-900 text-white shadow-sm"
             >
               {{ item.content }}
             </div>
-            <div
-              v-else
-              class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed bg-white border border-zinc-200 text-zinc-800 rounded-tl-sm shadow-sm chat-markdown"
-              v-html="formatAssistantMessage(item.content)"
-            />
 
-            <!-- Suggested Product Cards -->
-            <div v-if="item.products && item.products.length > 0" class="w-full space-y-2 mt-1">
-              <router-link
-                v-for="product in item.products"
-                :key="product.id"
-                :to="`/products/${product.id}`"
-                class="flex items-center gap-3 p-2.5 bg-white border border-zinc-200 rounded-xl hover:border-zinc-900 transition group"
-                @click="isOpen = false"
-              >
-                <img
-                  v-if="product.thumbnailUrl"
-                  :src="product.thumbnailUrl"
-                  :alt="product.name"
-                  class="w-12 h-12 rounded-lg object-cover bg-zinc-100 shrink-0"
-                />
-                <div
-                  v-else
-                  class="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0"
+            <!-- Assistant Bubble -->
+            <div v-else class="w-full flex items-start gap-2">
+              <div class="w-6 h-6 rounded-full bg-zinc-900 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <Bot class="w-3.5 h-3.5" />
+              </div>
+              <div
+                class="min-w-0 flex-1 rounded-2xl rounded-tl-md px-3.5 py-3 text-[13px] leading-relaxed bg-white border border-zinc-200/80 text-zinc-800 shadow-sm chat-markdown"
+                v-html="formatAssistantMessage(item.content)"
+              />
+            </div>
+
+            <!-- Horizontal Product Carousel -->
+            <div v-if="item.products && item.products.length > 0" class="w-full pl-8">
+              <div class="flex items-center justify-between mb-1.5 pr-1">
+                <span class="text-[11px] font-medium text-zinc-500">
+                  Sản phẩm gợi ý ({{ item.products.length }})
+                </span>
+                <span v-if="item.products.length > 1" class="text-[10px] text-zinc-400">
+                  Lướt ngang để xem thêm →
+                </span>
+              </div>
+
+              <div class="flex gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory chat-scroll">
+                <router-link
+                  v-for="product in item.products"
+                  :key="product.id"
+                  :to="`/products/${product.id}`"
+                  class="snap-start w-[215px] shrink-0 p-2.5 bg-white border border-zinc-200/90 rounded-2xl hover:border-zinc-900 hover:shadow-md transition-all group flex flex-col gap-2"
+                  @click="isOpen = false"
                 >
-                  <Package class="w-5 h-5" />
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-semibold text-zinc-900 truncate group-hover:underline">
-                    {{ product.name }}
-                  </p>
-                  <div class="flex items-center justify-between gap-2 mt-1">
-                    <span class="text-xs font-bold text-zinc-900">
-                      {{ formatVnd(product.minPrice) }}
-                    </span>
+                  <div class="flex items-center gap-2.5">
+                    <img
+                      v-if="product.thumbnailUrl"
+                      :src="product.thumbnailUrl"
+                      :alt="product.name"
+                      class="w-12 h-12 rounded-xl object-contain bg-zinc-50 border border-zinc-100 p-1 shrink-0"
+                    />
+                    <div
+                      v-else
+                      class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0"
+                    >
+                      <Package class="w-5 h-5" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[10px] font-medium text-zinc-400 truncate">
+                        {{ product.brandName || product.categoryName || 'TechStore' }}
+                      </p>
+                      <p class="text-xs font-semibold text-zinc-900 line-clamp-2 leading-snug group-hover:underline">
+                        {{ product.name }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-zinc-100">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-zinc-950 truncate">
+                        {{ formatVnd(product.minPrice) }}
+                      </p>
+                      <p
+                        v-if="product.originalPrice && product.minPrice && product.originalPrice > product.minPrice"
+                        class="text-[10px] text-zinc-400 line-through truncate"
+                      >
+                        {{ formatVnd(product.originalPrice) }}
+                      </p>
+                    </div>
                     <span
-                      class="text-[10px] font-medium px-2 py-0.5 rounded-full"
+                      class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
                       :class="product.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
                     >
                       {{ product.inStock ? `Còn ${product.totalStock}` : 'Hết hàng' }}
                     </span>
                   </div>
-                </div>
-              </router-link>
+                </router-link>
+              </div>
             </div>
           </div>
 
           <!-- Typing Indicator -->
-          <div v-if="loading" class="flex items-start">
-            <div class="bg-white border border-zinc-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-zinc-500 shadow-sm flex items-center gap-2">
-              <Loader2 class="w-3.5 h-3.5 animate-spin" />
-              Đang tìm sản phẩm &amp; kiểm tra kho...
+          <div v-if="loading" class="flex items-start gap-2">
+            <div class="w-6 h-6 rounded-full bg-zinc-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Bot class="w-3.5 h-3.5" />
+            </div>
+            <div class="bg-white border border-zinc-200/80 rounded-2xl rounded-tl-md px-4 py-3 shadow-sm flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce [animation-delay:-0.3s]" />
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce [animation-delay:-0.15s]" />
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" />
             </div>
           </div>
         </div>
 
-        <!-- Input -->
-        <form class="p-3 bg-white border-t border-zinc-200 flex items-center gap-2" @submit.prevent="handleSubmit">
+        <!-- Input Bar -->
+        <form
+          class="p-3 bg-white border-t border-zinc-200/80 flex items-center gap-2 shrink-0"
+          @submit.prevent="handleSubmit"
+        >
           <input
             v-model="inputText"
             type="text"
             maxlength="1000"
-            placeholder="Hỏi sản phẩm, giá, tồn kho..."
-            class="flex-1 text-sm px-3.5 py-2 rounded-xl border border-zinc-200 focus:outline-none focus:border-zinc-900 bg-zinc-50 focus:bg-white transition"
+            placeholder="Nhập nhu cầu, tầm giá hoặc tên sản phẩm..."
+            class="flex-1 text-[13px] px-3.5 py-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 focus:bg-white focus:ring-2 focus:ring-zinc-900/10 transition"
             :disabled="loading"
           />
           <button
             type="submit"
             :disabled="loading || !inputText.trim()"
-            class="p-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            class="w-10 h-10 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed transition flex items-center justify-center shrink-0 shadow-sm"
             aria-label="Gửi tin nhắn"
           >
             <Send class="w-4 h-4" />
@@ -147,11 +219,15 @@
     <!-- Floating Toggle Button -->
     <button
       type="button"
-      class="w-13 h-13 px-4 py-3.5 rounded-full bg-zinc-900 text-white shadow-lg hover:bg-zinc-800 active:scale-95 transition flex items-center gap-2"
+      class="group relative px-4 py-3.5 rounded-full bg-zinc-900 text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35)] hover:bg-zinc-800 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2.5"
       aria-label="Mở trợ lý tư vấn"
       @click="isOpen = !isOpen"
     >
-      <MessageSquare class="w-5 h-5" />
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+      </span>
+      <MessageSquare class="w-4 h-4" />
       <span class="text-sm font-medium hidden sm:inline">Tư vấn AI</span>
     </button>
   </div>
@@ -159,7 +235,7 @@
 
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
-import { Bot, Loader2, MessageSquare, Package, Send, X } from 'lucide-vue-next'
+import { ArrowUpRight, Bot, MessageSquare, Package, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
 import { chatApi, type ChatMessage, type ChatProductCard } from '@/api/chatApi'
 
 interface UiMessage {
@@ -175,10 +251,14 @@ const messages = ref<UiMessage[]>([])
 const messagesContainer = ref<HTMLElement | null>(null)
 
 const quickPrompts = [
-  'Laptop gaming dưới 25 triệu còn hàng',
-  'Điện thoại chụp ảnh đẹp tầm 20 triệu',
-  'Tai nghe chống ồn giá tốt'
+  'Tư vấn laptop gaming còn hàng',
+  'Điện thoại tầm 8 triệu chụp ảnh đẹp',
+  'Laptop phù hợp cho việc lập trình'
 ]
+
+function resetChat() {
+  messages.value = []
+}
 
 function formatVnd(value?: number): string {
   if (value === undefined || value === null) return 'Liên hệ'
@@ -196,7 +276,7 @@ function escapeHtml(text: string): string {
 
 function formatInlineMarkdown(escapedLine: string): string {
   return escapedLine
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-zinc-900">$1</strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-zinc-950">$1</strong>')
     .replace(/\*([^*]+?)\*/g, '<em class="italic text-zinc-700">$1</em>')
     .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-zinc-100 text-zinc-900 text-xs">$1</code>')
 }
@@ -288,5 +368,12 @@ async function sendMessage(text: string) {
 .chat-markdown :deep(p:last-child),
 .chat-markdown :deep(ul:last-child) {
   margin-bottom: 0;
+}
+.chat-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 9999px;
 }
 </style>
