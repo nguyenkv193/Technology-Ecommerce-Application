@@ -253,6 +253,9 @@ declare global {
   interface Window {
     $crisp?: unknown[][]
     CRISP_WEBSITE_ID?: string
+    CRISP_RUNTIME_CONFIG?: {
+      locale?: string
+    }
   }
 }
 
@@ -264,6 +267,7 @@ function initCrisp() {
 
   window.$crisp = window.$crisp || []
   window.CRISP_WEBSITE_ID = crispWebsiteId
+  window.CRISP_RUNTIME_CONFIG = { locale: 'vi' }
   window.$crisp.push(['do', 'chat:hide'])
   window.$crisp.push([
     'on',
