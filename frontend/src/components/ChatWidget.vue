@@ -214,9 +214,9 @@
           </span>
         </span>
         <span class="relative z-10 flex items-center justify-center">
-          <span class="absolute inset-0 rounded-full bg-blue-500/40 animate-ping" />
+          <span class="absolute inset-0 rounded-full bg-blue-500/35 soft-pulse" />
           <span
-            class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+            class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.45)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
           >
             <Phone class="w-5 h-5" />
           </span>
@@ -242,9 +242,9 @@
           </span>
         </span>
         <span class="relative z-10 flex items-center justify-center">
-          <span class="absolute inset-0 rounded-full bg-blue-500/40 animate-ping" />
+          <span class="absolute inset-0 rounded-full bg-blue-500/35 soft-pulse" />
           <span
-            class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+            class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.45)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
           >
             <Headset class="w-5 h-5" />
           </span>
@@ -269,9 +269,9 @@
           </span>
         </span>
         <span class="relative z-10 flex items-center justify-center">
-          <span v-if="!isOpen" class="absolute inset-0 rounded-full bg-zinc-500/40 animate-ping" />
+          <span v-if="!isOpen" class="absolute inset-0 rounded-full bg-zinc-500/30 soft-pulse" />
           <span
-            class="relative w-12 h-12 rounded-full bg-zinc-900 text-white shadow-[0_8px_20px_-4px_rgba(24,24,27,0.5)] group-hover:bg-zinc-800 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+            class="relative w-12 h-12 rounded-full bg-zinc-900 text-white shadow-[0_8px_20px_-4px_rgba(24,24,27,0.45)] group-hover:bg-zinc-800 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
           >
             <X v-if="isOpen" class="w-5 h-5" />
             <Sparkles v-else class="w-5 h-5" />
@@ -478,5 +478,18 @@ async function sendMessage(text: string) {
 .chat-scroll::-webkit-scrollbar-thumb {
   background: #d4d4d8;
   border-radius: 9999px;
+}
+@keyframes soft-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+.soft-pulse {
+  animation: soft-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 </style>
