@@ -27,7 +27,7 @@
       <!-- 2. Main Hero Slider + Side Promo Banners Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         <div 
-          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-white/75 bg-zinc-950 shadow-none flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
+          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-xs flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
           @mouseenter="stopSlideTimer"
           @mouseleave="startSlideTimer"
         >
@@ -123,7 +123,7 @@
             :target="isExternalUrl(promo.link) ? '_blank' : undefined"
             :rel="isExternalUrl(promo.link) ? 'noopener noreferrer' : undefined"
             @click="trackBannerClick(promo)"
-            class="relative overflow-hidden rounded-2xl border border-white/75 bg-zinc-950 shadow-none h-[140px] sm:h-[180px] lg:h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+            class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-xs h-[140px] sm:h-[180px] lg:h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
           >
             <img
               :src="promo.image"
@@ -264,7 +264,7 @@
             <div
               v-for="card in promoMarqueeItems"
               :key="`${copy}-${card.id}`"
-              class="relative overflow-hidden rounded-2xl border border-white/75 bg-zinc-950 shadow-none h-40 sm:h-44 w-[290px] sm:w-[360px] lg:w-[400px] shrink-0"
+              class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-xs h-40 sm:h-44 w-[290px] sm:w-[360px] lg:w-[400px] shrink-0"
             >
               <img
                 :src="card.image"
