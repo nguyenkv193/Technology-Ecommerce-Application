@@ -27,6 +27,16 @@
 
           <div class="flex items-center gap-1">
             <button
+              v-if="tawkEnabled"
+              type="button"
+              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition mr-1"
+              title="Chuyển sang chat trực tiếp với nhân viên"
+              @click="openLiveSupport"
+            >
+              <Headset class="w-3.5 h-3.5" />
+              <span>Nhân viên</span>
+            </button>
+            <button
               v-if="messages.length > 0"
               type="button"
               class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition"
@@ -212,9 +222,57 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
-import { ArrowUpRight, Bot, MessageSquare, Package, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
+import { nextTick, onMounted, ref } from 'vue'
+import { ArrowUpRight, Bot, Headset, MessageSquare, Package, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
 import { chatApi, type ChatMessage, type ChatProductCard } from '@/api/chatApi'
+
+declare global {
+  interface Window {
+    Tawk_API?: {
+      onLoad?: () => void
+      onChatMinimized?: () => void
+      hideWidget?: () => void
+      showWidget?: () => void
+      maximize?: () => void
+    }
+    Tawk_LoadStart?: Date
+  }
+}
+
+const tawkPropertyId = (import.meta.env.VITE_TAWKTO_PROPERTY_ID || '').trim()
+const tawkWidgetId = (import.meta.env.VITE_TAWKTO_WIDGET_ID || '').trim()
+const tawkEnabled = Boolean(tawkPropertyId && tawkWidgetId)
+
+function initTawkTo() {
+  if (!tawkEnabled || document.getElementById('tawkto-script')) return
+
+  window.Tawk_API = window.Tawk_API || {}
+  window.Tawk_LoadStart = new Date()
+  window.Tawk_API.onLoad = () => {
+    window.Tawk_API?.hideWidget?.()
+  }
+  window.Tawk_API.onChatMinimized = () => {
+    window.Tawk_API?.hideWidget?.()
+  }
+
+  const script = document.createElement('script')
+  script.id = 'tawkto-script'
+  script.async = true
+  script.src = `https://embed.tawk.to/${tawkPropertyId}/${tawkWidgetId}`
+  script.charset = 'UTF-8'
+  script.setAttribute('crossorigin', '*')
+  document.head.appendChild(script)
+}
+
+function openLiveSupport() {
+  isOpen.value = false
+  window.Tawk_API?.showWidget?.()
+  window.Tawk_API?.maximize?.()
+}
+
+onMounted(() => {
+  initTawkTo()
+})
 
 interface UiMessage {
   role: 'user' | 'assistant'
