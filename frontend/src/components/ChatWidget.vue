@@ -21,12 +21,7 @@
               <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-zinc-900" />
             </div>
             <div>
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-sm font-semibold tracking-tight leading-tight">TechStore AI</h3>
-                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-200">
-                  RAG
-                </span>
-              </div>
+              <h3 class="text-sm font-semibold tracking-tight leading-tight">TechStore AI</h3>
               <p class="text-[11px] text-zinc-400 mt-0.5">Tư vấn sản phẩm, giá &amp; tồn kho thực tế</p>
             </div>
           </div>
@@ -56,33 +51,21 @@
         <!-- Messages -->
         <div ref="messagesContainer" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-[#f8f9fb]">
           <!-- Welcome State -->
-          <div v-if="messages.length === 0" class="space-y-4">
-            <div class="bg-white border border-zinc-200/80 rounded-2xl p-4 shadow-sm space-y-2">
-              <div class="flex items-center gap-2 text-xs font-semibold text-zinc-900">
-                <Bot class="w-4 h-4 text-zinc-700" />
-                <span>Xin chào! Mình có thể giúp gì cho bạn?</span>
-              </div>
-              <p class="text-xs text-zinc-600 leading-relaxed">
-                Hỏi mình về cấu hình, so sánh sản phẩm, tầm giá hoặc kiểm tra số lượng tồn kho mới nhất tại TechStore.
-              </p>
-            </div>
-
-            <div class="space-y-1.5">
-              <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider px-1">
-                Gợi ý nhanh
-              </p>
-              <div class="flex flex-col gap-2">
-                <button
-                  v-for="preset in quickPrompts"
-                  :key="preset"
-                  type="button"
-                  class="group flex items-center justify-between gap-2 text-xs px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200/80 text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 hover:shadow-sm transition text-left"
-                  @click="sendMessage(preset)"
-                >
-                  <span>{{ preset }}</span>
-                  <ArrowUpRight class="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 shrink-0 transition" />
-                </button>
-              </div>
+          <div v-if="messages.length === 0" class="space-y-2">
+            <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider px-1">
+              Gợi ý nhanh
+            </p>
+            <div class="flex flex-col gap-2">
+              <button
+                v-for="preset in quickPrompts"
+                :key="preset"
+                type="button"
+                class="group flex items-center justify-between gap-2 text-xs px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200/80 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50/80 hover:text-zinc-900 hover:shadow-sm transition text-left"
+                @click="sendMessage(preset)"
+              >
+                <span>{{ preset }}</span>
+                <ArrowUpRight class="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-600 shrink-0 transition" />
+              </button>
             </div>
           </div>
 
@@ -128,7 +111,7 @@
                   v-for="product in item.products"
                   :key="product.id"
                   :to="`/products/${product.id}`"
-                  class="snap-start w-[215px] shrink-0 p-2.5 bg-white border border-zinc-200/90 rounded-2xl hover:border-zinc-900 hover:shadow-md transition-all group flex flex-col gap-2"
+                  class="snap-start w-[215px] shrink-0 p-2.5 bg-white border border-zinc-200/90 rounded-2xl hover:border-zinc-300 hover:shadow-md transition-all group flex flex-col gap-2"
                   @click="isOpen = false"
                 >
                   <div class="flex items-center gap-2.5">
@@ -201,7 +184,7 @@
             type="text"
             maxlength="1000"
             placeholder="Nhập nhu cầu, tầm giá hoặc tên sản phẩm..."
-            class="flex-1 text-[13px] px-3.5 py-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 focus:bg-white focus:ring-2 focus:ring-zinc-900/10 transition"
+            class="flex-1 text-[13px] px-3.5 py-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 focus:bg-white focus:ring-2 focus:ring-zinc-900/5 transition"
             :disabled="loading"
           />
           <button
