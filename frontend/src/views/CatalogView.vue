@@ -199,7 +199,7 @@ interface FilterState {
 const filters = reactive<FilterState>({
   keyword: (route.query.keyword as string) || '',
   categoryId: route.query.categoryId ? Number(route.query.categoryId) : null,
-  brandId: null,
+  brandId: route.query.brandId ? Number(route.query.brandId) : null,
   minPrice: null,
   maxPrice: null,
   page: 0,
@@ -286,11 +286,11 @@ const fetchFilterOptions = async () => {
 }
 
 watch(() => route.query, (newQuery) => {
-  if (newQuery.keyword !== undefined) {
-    filters.keyword = newQuery.keyword as string
-    filters.sortBy = filters.keyword.trim() ? 'relevance' : 'createdAt'
-  }
-  if (newQuery.categoryId !== undefined) filters.categoryId = Number(newQuery.categoryId)
+  filters.keyword = (newQuery.keyword as string) || ''
+  filters.categoryId = newQuery.categoryId ? Number(newQuery.categoryId) : null
+  filters.brandId = newQuery.brandId ? Number(newQuery.brandId) : null
+  filters.sortBy = filters.keyword.trim() ? 'relevance' : 'createdAt'
+  filters.page = 0
   fetchProducts()
 })
 
