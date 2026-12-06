@@ -213,10 +213,13 @@
             1800 8889
           </span>
         </span>
-        <span
-          class="relative z-10 w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
-        >
-          <Phone class="w-5 h-5" />
+        <span class="relative z-10 flex items-center justify-center">
+          <span class="absolute inset-0 rounded-full bg-blue-500/40 animate-ping" />
+          <span
+            class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+          >
+            <Phone class="w-5 h-5" />
+          </span>
         </span>
       </a>
 
@@ -238,10 +241,13 @@
             Tư vấn viên
           </span>
         </span>
-        <span
-          class="relative z-10 w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
-        >
-          <Headset class="w-5 h-5" />
+        <span class="relative z-10 flex items-center justify-center">
+          <span class="absolute inset-0 rounded-full bg-blue-500/40 animate-ping" />
+          <span
+            class="relative w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+          >
+            <Headset class="w-5 h-5" />
+          </span>
         </span>
       </button>
 
@@ -262,11 +268,14 @@
             Trợ lý AI
           </span>
         </span>
-        <span
-          class="relative z-10 w-12 h-12 rounded-full bg-zinc-900 text-white shadow-[0_8px_20px_-4px_rgba(24,24,27,0.5)] group-hover:bg-zinc-800 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
-        >
-          <X v-if="isOpen" class="w-5 h-5" />
-          <Sparkles v-else class="w-5 h-5" />
+        <span class="relative z-10 flex items-center justify-center">
+          <span v-if="!isOpen" class="absolute inset-0 rounded-full bg-zinc-500/40 animate-ping" />
+          <span
+            class="relative w-12 h-12 rounded-full bg-zinc-900 text-white shadow-[0_8px_20px_-4px_rgba(24,24,27,0.5)] group-hover:bg-zinc-800 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+          >
+            <X v-if="isOpen" class="w-5 h-5" />
+            <Sparkles v-else class="w-5 h-5" />
+          </span>
         </span>
       </button>
     </div>
