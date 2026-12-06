@@ -198,47 +198,56 @@
       </div>
     </transition>
 
-    <!-- Unified Floating Support Dock -->
-    <div class="bg-white/95 backdrop-blur-md border border-zinc-200/90 rounded-2xl p-1.5 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.2)] flex flex-col gap-1">
+    <!-- Floating Circular Action Stack -->
+    <div class="flex flex-col items-end gap-3">
+      <!-- Crisp Live Support -->
       <button
         v-if="crispEnabled"
         type="button"
-        class="group flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-700 hover:bg-zinc-100/90 hover:text-zinc-950 active:scale-[0.98] transition-all text-left"
-        aria-label="Chat với nhân viên"
+        class="group relative flex items-center"
+        aria-label="Chat với tư vấn viên"
         @click="openLiveSupport"
       >
-        <span class="w-8 h-8 rounded-xl bg-zinc-100 group-hover:bg-white border border-zinc-200/70 flex items-center justify-center shrink-0 transition">
-          <Headset class="w-4 h-4 text-zinc-700" />
+        <span
+          class="hidden sm:flex flex-col items-end mr-[-18px] pl-3.5 pr-6 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
+        >
+          <span class="text-[9px] font-bold uppercase tracking-wide text-zinc-700 leading-none">
+            Chat với
+          </span>
+          <span class="text-[11px] font-extrabold uppercase text-rose-600 leading-tight mt-0.5">
+            Tư vấn viên
+          </span>
         </span>
-        <div class="hidden sm:block pr-1.5">
-          <p class="text-xs font-semibold leading-tight text-zinc-900">Chat nhân viên</p>
-          <p class="text-[10px] text-zinc-400 leading-tight mt-0.5">Hỗ trợ trực tiếp</p>
-        </div>
+        <span
+          class="relative z-10 w-12 h-12 rounded-full bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(37,99,235,0.5)] group-hover:bg-blue-700 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+        >
+          <Headset class="w-5 h-5" />
+        </span>
       </button>
 
-      <div v-if="crispEnabled" class="h-px bg-zinc-100 mx-2" />
-
+      <!-- AI Chatbot Toggle -->
       <button
         type="button"
-        class="group flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all active:scale-[0.98] text-left"
-        :class="isOpen ? 'bg-zinc-900 text-white' : 'hover:bg-zinc-100/90 text-zinc-900'"
-        aria-label="Mở trợ lý tư vấn"
+        class="group relative flex items-center"
+        aria-label="Mở trợ lý tư vấn AI"
         @click="isOpen = !isOpen"
       >
         <span
-          class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition"
-          :class="isOpen ? 'bg-white/15 text-white' : 'bg-zinc-900 text-white'"
+          class="hidden sm:flex flex-col items-end mr-[-18px] pl-3.5 pr-6 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
         >
-          <Sparkles class="w-4 h-4" />
+          <span class="text-[9px] font-bold uppercase tracking-wide text-zinc-500 leading-none">
+            Hỏi đáp 24/7
+          </span>
+          <span class="text-[11px] font-extrabold uppercase text-zinc-900 leading-tight mt-0.5">
+            Trợ lý AI
+          </span>
         </span>
-        <div class="hidden sm:block pr-1.5">
-          <p class="text-xs font-semibold leading-tight" :class="isOpen ? 'text-white' : 'text-zinc-900'">
-            Tư vấn AI
-          </p>
-          <p class="text-[10px] leading-tight mt-0.5" :class="isOpen ? 'text-zinc-300' : 'text-zinc-400'">
-            Tìm máy &amp; báo giá
-          </p>
-        </div>
+        <span
+          class="relative z-10 w-12 h-12 rounded-full bg-zinc-900 text-white shadow-[0_8px_20px_-4px_rgba(24,24,27,0.5)] group-hover:bg-zinc-800 group-hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-2 ring-white"
+        >
+          <X v-if="isOpen" class="w-5 h-5" />
+          <Sparkles v-else class="w-5 h-5" />
+        </span>
       </button>
     </div>
   </div>
