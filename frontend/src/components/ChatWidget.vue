@@ -197,6 +197,7 @@ function escapeHtml(text: string): string {
 function formatInlineMarkdown(escapedLine: string): string {
   return escapedLine
     .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-zinc-900">$1</strong>')
+    .replace(/\*([^*]+?)\*/g, '<em class="italic text-zinc-700">$1</em>')
     .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-zinc-100 text-zinc-900 text-xs">$1</code>')
 }
 

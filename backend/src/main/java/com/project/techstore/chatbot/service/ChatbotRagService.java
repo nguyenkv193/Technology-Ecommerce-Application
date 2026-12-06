@@ -37,8 +37,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ChatbotRagService {
 
-    private static final Pattern BUDGET_UNDER_PATTERN = Pattern.compile("(?:duoi|toi da|max|tam|khoang)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:trieu|tr|cu|m)");
+    private static final Pattern BUDGET_UNDER_PATTERN = Pattern.compile("(?:duoi|toi da|max)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:trieu|tr|cu|m)");
     private static final Pattern BUDGET_OVER_PATTERN = Pattern.compile("(?:tren|tu|toi thieu|min)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:trieu|tr|cu|m)");
+    private static final Pattern BUDGET_AROUND_PATTERN = Pattern.compile("(?:tam|khoang)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:trieu|tr|cu|m)");
     private static final Locale VI_LOCALE = Locale.forLanguageTag("vi-VN");
 
     private final ChatbotProperties properties;
@@ -218,13 +219,32 @@ public class ChatbotRagService {
         String normalizedQuery = normalizeText(query);
         BigDecimal maxBudget = extractBudget(BUDGET_UNDER_PATTERN, normalizedQuery);
         BigDecimal minBudget = extractBudget(BUDGET_OVER_PATTERN, normalizedQuery);
+        BigDecimal aroundBudget = extractBudget(BUDGET_AROUND_PATTERN, normalizedQuery);
+        if (aroundBudget != null) {
+            if (minBudget == null) minBudget = aroundBudget.multiply(BigDecimal.valueOf(0.75));
+            if (maxBudget == null) maxBudget = aroundBudget.multiply(BigDecimal.valueOf(1.25));
+        }
         boolean requireInStock = normalizedQuery.contains("con hang") || normalizedQuery.contains("san hang");
 
         Map<Long, Double> semanticScores = computeSemanticScores(query);
         Set<String> queryTokens = tokenize(normalizedQuery);
 
+        BigDecimal finalMinBudget = minBudget;
+        BigDecimal finalMaxBudget = maxBudget;
+
+        List<Product> filtered = allActive.stream()
+                .filter(p -> matchesBudgetAndStock(p, finalMinBudget, finalMaxBudget, requireInStock))
+                .sorted(Comparator.comparingDouble((Product p) -> scoreProduct(p, queryTokens, semanticScores)).reversed())
+                .limit(topK)
+                .toList();
+
+        if (!filtered.isEmpty() || (finalMinBudget == null && finalMaxBudget == null)) {
+            return filtered;
+        }
+
+        // Nếu lọc tầm giá không ra sản phẩm nào, trả về các sản phẩm sát nhu cầu nhất để bot gợi ý thay thế
         return allActive.stream()
-                .filter(p -> matchesBudgetAndStock(p, minBudget, maxBudget, requireInStock))
+                .filter(p -> !requireInStock || hasActiveStock(p))
                 .sorted(Comparator.comparingDouble((Product p) -> scoreProduct(p, queryTokens, semanticScores)).reversed())
                 .limit(topK)
                 .toList();
@@ -293,9 +313,10 @@ public class ChatbotRagService {
                 Quy tắc bắt buộc:
                 1. CHỈ sử dụng thông tin sản phẩm, giá bán, biến thể và số lượng tồn kho có trong PRODUCT_CONTEXT bên dưới.
                 2. Tuyệt đối KHÔNG bịa thông số, giá bán hoặc tình trạng tồn kho ngoài dữ liệu được cung cấp.
-                3. Khi báo giá, định dạng rõ ràng theo tiền VND (ví dụ: 24.990.000đ) và nêu rõ còn hàng hay hết hàng.
-                4. Trả lời ngắn gọn, lịch sự, dễ đọc (dùng gạch đầu dòng khi liệt kê nhiều sản phẩm).
-                5. Nếu không có sản phẩm phù hợp trong PRODUCT_CONTEXT, hãy nói rõ chưa tìm thấy mẫu khớp hoàn toàn và gợi ý khách điều chỉnh tầm giá hoặc nhu cầu.
+                3. Khi khách hỏi "tầm X triệu" hoặc "khoảng X triệu", các sản phẩm có giá xấp xỉ (ví dụ 7.990.000đ cho tầm 8 triệu) là ĐÚNG tầm giá — hãy tư vấn trực tiếp, KHÔNG nói "chưa có sản phẩm giá chính xác X triệu".
+                4. Khi báo giá, định dạng rõ ràng theo tiền VND (ví dụ: 24.990.000đ) và nêu rõ còn hàng hay hết hàng.
+                5. Trả lời ngắn gọn, tự nhiên, lịch sự, dùng gạch đầu dòng (-) khi liệt kê.
+                6. Chỉ báo "chưa có sản phẩm phù hợp" khi PRODUCT_CONTEXT thực sự không có sản phẩm nào gần với tầm giá hoặc nhu cầu của khách.
                 """;
     }
 
