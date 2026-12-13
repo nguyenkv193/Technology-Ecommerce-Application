@@ -24,5 +24,12 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     List<Long> findBestSellingProductIds(@Param("excludedIds") Collection<Long> excludedIds,
                                         @Param("categoryId") Long categoryId, Pageable pageable);
 
+    @Query("SELECT p.id, COALESCE(SUM(i.quantity), 0) FROM OrderItem i JOIN i.variant v JOIN v.product p JOIN i.order o " +
+            "WHERE o.orderStatus = com.project.techstore.order.entity.OrderStatus.DELIVERED " +
+            "AND o.paymentStatus = com.project.techstore.order.entity.PaymentStatus.PAID " +
+            "AND p.id IN :productIds " +
+            "GROUP BY p.id")
+    List<Object[]> sumSoldQuantityByProductIds(@Param("productIds") Collection<Long> productIds);
+
     List<OrderItem> findByOrderId(Long orderId);
 }

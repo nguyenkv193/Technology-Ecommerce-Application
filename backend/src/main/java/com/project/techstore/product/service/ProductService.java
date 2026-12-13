@@ -7,6 +7,7 @@ import com.project.techstore.category.service.CategoryService;
 import com.project.techstore.common.dto.PageResponse;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
+import com.project.techstore.order.repository.OrderItemRepository;
 import com.project.techstore.product.dto.*;
 import com.project.techstore.product.entity.*;
 import com.project.techstore.product.repository.ProductRepository;
@@ -26,7 +27,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -35,6 +40,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
+    private final OrderItemRepository orderItemRepository;
     private final CategoryService categoryService;
     private final BrandService brandService;
 
@@ -112,7 +118,13 @@ public class ProductService {
         );
 
         Page<Product> page = productRepository.findAll(spec, pageable);
-        return PageResponse.of(page.map(ProductResponse::from));
+        List<Long> productIds = page.getContent().stream().map(Product::getId).toList();
+        Map<Long, Long> soldCounts = loadSoldCounts(productIds);
+        return PageResponse.of(page.map(product -> {
+            ProductResponse dto = ProductResponse.from(product);
+            dto.setSoldCount(soldCounts.getOrDefault(product.getId(), 0L));
+            return dto;
+        }));
     }
 
     @Transactional(readOnly = true)
@@ -139,14 +151,35 @@ public class ProductService {
     public ProductDetailResponse getById(Long id) {
         Product product = productRepository.findWithDetailsById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND, "Không tìm thấy sản phẩm với ID: " + id));
-        return ProductDetailResponse.from(product);
+        ProductDetailResponse response = ProductDetailResponse.from(product);
+        response.setSoldCount(loadSoldCounts(List.of(product.getId())).getOrDefault(product.getId(), 0L));
+        return response;
     }
 
     @Transactional(readOnly = true)
     public ProductDetailResponse getBySlug(String slug) {
         Product product = productRepository.findWithDetailsBySlug(slug)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND, "Không tìm thấy sản phẩm với slug: " + slug));
-        return ProductDetailResponse.from(product);
+        ProductDetailResponse response = ProductDetailResponse.from(product);
+        response.setSoldCount(loadSoldCounts(List.of(product.getId())).getOrDefault(product.getId(), 0L));
+        return response;
+    }
+
+    private Map<Long, Long> loadSoldCounts(Collection<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<Object[]> rows = orderItemRepository.sumSoldQuantityByProductIds(productIds);
+        if (rows == null || rows.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, Long> map = new HashMap<>(rows.size());
+        for (Object[] row : rows) {
+            if (row != null && row.length >= 2 && row[0] instanceof Number pid && row[1] instanceof Number qty) {
+                map.put(pid.longValue(), qty.longValue());
+            }
+        }
+        return map;
     }
 
     @Transactional

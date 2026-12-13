@@ -57,6 +57,11 @@
               <span class="text-zinc-400 underline decoration-zinc-300">({{ reviewSummary.totalReviews }} đánh giá)</span>
             </a>
 
+            <span data-testid="product-detail-sold-count" class="flex items-center gap-1 text-zinc-600 font-medium">
+              <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <span>Đã bán {{ formatSoldCount(product.soldCount) }}</span>
+            </span>
+
             <button 
               @click="scrollToSection('specs')" 
               class="flex items-center gap-1 hover:text-red-600 transition cursor-pointer text-zinc-600"
@@ -1459,6 +1464,14 @@ function emptyStorefrontContent(): ProductStorefrontContent {
     storePolicy: {},
     comparisonProductIds: []
   }
+}
+
+const formatSoldCount = (value?: number | null): string => {
+  const count = Math.max(0, Number(value) || 0)
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, '')}k`
+  }
+  return String(count)
 }
 
 const formatPrice = (value?: number | null): string => {

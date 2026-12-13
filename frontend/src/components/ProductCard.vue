@@ -154,11 +154,19 @@
           </span>
         </div>
 
-        <div class="mt-1.5 flex items-center gap-1.5">
-          <PaymentMethodLogo method="COD" size="sm" />
-          <PaymentMethodLogo method="BANK_TRANSFER" size="sm" />
-          <PaymentMethodLogo method="VNPAY" size="sm" />
-          <PaymentMethodLogo method="MOMO" size="sm" />
+        <div class="mt-1.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <PaymentMethodLogo method="COD" size="sm" />
+            <PaymentMethodLogo method="BANK_TRANSFER" size="sm" />
+            <PaymentMethodLogo method="VNPAY" size="sm" />
+            <PaymentMethodLogo method="MOMO" size="sm" />
+          </div>
+          <span
+            data-testid="product-sold-count"
+            class="text-[10px] sm:text-[11px] font-medium text-zinc-500 whitespace-nowrap shrink-0"
+          >
+            Đã bán {{ formattedSoldCount }}
+          </span>
         </div>
       </div>
 
@@ -363,6 +371,16 @@ const discountPercent = computed(() => {
   if (!displayOriginalPrice.value || displayOriginalPrice.value <= displayPrice.value) return 0
   return Math.round(((displayOriginalPrice.value - displayPrice.value) / displayOriginalPrice.value) * 100)
 })
+
+const formatSoldCount = (value?: number | null): string => {
+  const count = Math.max(0, Number(value) || 0)
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, '')}k`
+  }
+  return String(count)
+}
+
+const formattedSoldCount = computed(() => formatSoldCount(props.product.soldCount))
 
 const addVariantToCart = async (redirectToCart: boolean) => {
   if (!authStore.isAuthenticated) {

@@ -214,6 +214,7 @@ export interface Product {
   minPrice?: number
   maxPrice?: number
   totalStock?: number
+  soldCount?: number
   status?: string
   attributes?: ProductAttribute[]
   variants?: ProductVariant[]
