@@ -1292,31 +1292,137 @@ const galleryImages = computed(() => {
 })
 
 const highlightSpecs = computed(() => {
-  const attrs = product.value?.attributes || []
-  const findVal = (...queries: string[]) => attrs.find(a => queries.some(query => a.name.toLowerCase().includes(query)))?.value || ''
-
-  return [
-    {
-      title: 'Kích thước màn hình',
-      value: findVal('màn hình'),
-      iconSvg: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/>'
-    },
-    {
-      title: 'Hệ thống Camera',
-      value: findVal('camera'),
-      iconSvg: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'
-    },
-    {
-      title: 'Vi xử lý & RAM',
-      value: [findVal('cpu', 'chip', 'vi xử lý'), findVal('ram')].filter(Boolean).join(' | '),
-      iconSvg: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>'
-    },
-    {
-      title: 'Pin & Công nghệ sạc',
-      value: findVal('pin', 'sạc'),
-      iconSvg: '<rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/>'
+  const current = product.value
+  const attrs = current?.attributes || []
+  const normalize = (value: string) => value.toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .trim()
+  const findVal = (...queries: string[]) => {
+    for (const query of queries) {
+      const key = normalize(query)
+      const match = attrs.find(attribute => normalize(attribute.name) === key)
+        || attrs.find(attribute => normalize(attribute.name).startsWith(key))
+      if (match?.value?.trim()) return match.value.trim()
     }
-  ]
+    return ''
+  }
+  const icons = {
+    display: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+    battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/>',
+    network: '<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>'
+  }
+  const specs: Array<{ title: string; value: string; iconSvg: string }> = []
+  const add = (title: string, queries: string[], icon: keyof typeof icons = 'cpu') => {
+    const value = findVal(...queries)
+    if (value && !specs.some(spec => spec.title === title)) {
+      specs.push({ title, value, iconSvg: icons[icon] })
+    }
+  }
+  const addCombined = (title: string, parts: Array<[string, string]>, icon: keyof typeof icons = 'cpu') => {
+    const value = parts.filter(([, partValue]) => partValue).map(([label, partValue]) => `${label}: ${partValue}`).join(' · ')
+    if (value && !specs.some(spec => spec.title === title)) {
+      specs.push({ title, value, iconSvg: icons[icon] })
+    }
+  }
+  const category = normalize(current?.categoryName || current?.category?.name || '')
+  const type = normalize(findVal('Loại sản phẩm'))
+  const name = normalize(current?.name || '')
+  const isType = (...values: string[]) => values.some(value => type.includes(normalize(value)))
+
+  if (isType('cpu', 'vi xử lý', 'processor') || /(^|\s)cpu\s/.test(name)) {
+    add('Bộ xử lý', ['CPU', 'Chip xử lý (CPU)', 'Chip vi xử lý (CPU)', 'Model'])
+    addCombined('Nhân / luồng', [['Nhân', findVal('Số nhân')], ['Luồng', findVal('Số luồng')]])
+    addCombined('Xung nhịp', [['Cơ bản', findVal('Xung nhịp cơ bản')], ['Tối đa', findVal('Xung nhịp tối đa', 'Xung nhịp tăng tốc')]])
+    addCombined('Socket / TDP', [['Socket', findVal('Socket')], ['TDP', findVal('TDP')]])
+  } else if (isType('ssd', 'ổ cứng', 'lưu trữ') || /\bssd\b/.test(name)) {
+    add('Dung lượng', ['Dung lượng', 'Dung lượng ổ cứng', 'Ổ cứng lưu trữ', 'Bộ nhớ trong'])
+    add('Giao tiếp', ['Giao tiếp', 'Chuẩn giao tiếp', 'Chuẩn kết nối'])
+    add('Tốc độ đọc', ['Tốc độ đọc'])
+    add('Tốc độ ghi', ['Tốc độ ghi'])
+  } else if (isType('bo mạch chủ', 'mainboard', 'motherboard')) {
+    add('Socket', ['Socket'])
+    add('Chipset', ['Chipset'])
+    add('Loại RAM', ['Loại RAM', 'Chuẩn RAM'])
+    add('Chuẩn bo mạch', ['Chuẩn bo mạch', 'Kích thước bo mạch'])
+  } else if (isType('nguồn máy tính', 'nguồn pc', 'psu')) {
+    add('Công suất', ['Công suất'])
+    add('Hiệu suất nguồn', ['Chứng nhận hiệu suất', 'Hiệu suất'])
+    add('Chuẩn nguồn', ['Chuẩn nguồn'])
+    add('Kết nối', ['Kết nối'])
+  } else if (category.includes('laptop')) {
+    add('Bộ xử lý', ['CPU', 'Chip xử lý (CPU)', 'Chip vi xử lý (CPU)', 'Chip'])
+    add('RAM', ['RAM', 'Bộ nhớ RAM', 'Dung lượng RAM'])
+    add('Lưu trữ', ['Dung lượng ổ cứng', 'Ổ cứng lưu trữ', 'Bộ nhớ trong', 'Dung lượng lưu trữ'])
+    add('Màn hình', ['Kích thước màn hình', 'Màn hình'], 'display')
+    add('Đồ họa', ['Card đồ họa (GPU)', 'Card đồ hoạ', 'Đồ họa (GPU)', 'GPU'])
+  } else if (category.includes('dien thoai')) {
+    add('Màn hình', ['Kích thước màn hình', 'Màn hình'], 'display')
+    add('Chip xử lý', ['Chip xử lý (CPU)', 'Chip vi xử lý (CPU)', 'Chipset', 'Chip set', 'Chip'])
+    add('RAM', ['RAM', 'Dung lượng RAM', 'Bộ nhớ RAM'])
+    add('Camera', ['Camera sau', 'Camera'], 'camera')
+    add('Bộ nhớ trong', ['Bộ nhớ trong', 'Dung lượng lưu trữ'])
+    add('Pin', ['Dung lượng pin', 'Pin'], 'battery')
+  } else if (category.includes('may tinh bang') || category.includes('may doc sach')) {
+    add('Màn hình', ['Kích thước màn hình', 'Loại/ Công nghệ màn hình', 'Màn hình'], 'display')
+    add('Chip xử lý', ['Chip xử lý (CPU)', 'Chip vi xử lý (CPU)', 'Chipset', 'Chip set', 'Chip'])
+    add('RAM', ['RAM', 'Dung lượng RAM', 'Bộ nhớ RAM'])
+    add('Bộ nhớ trong', ['Dung lượng ổ cứng', 'Bộ nhớ trong', 'Bộ nhớ khả dụng'])
+    add('Pin', ['Dung lượng pin', 'Thời gian pin'], 'battery')
+  } else if (category.includes('man hinh')) {
+    add('Kích thước màn hình', ['Kích thước màn hình', 'Kích thước & Tấm nền', 'Màn hình'], 'display')
+    add('Độ phân giải', ['Độ phân giải'])
+    add('Tần số quét', ['Tần số quét', 'Tốc độ làm tươi'])
+    add('Tấm nền', ['Tấm nền', 'Công nghệ màn hình'])
+  } else if (category.includes('dong ho')) {
+    add('Màn hình', ['Kích thước mặt đồng hồ', 'Kích thước màn hình', 'Công nghệ màn hình'], 'display')
+    add('GPS', ['GPS', 'Định vị'])
+    add('Theo dõi sức khỏe', ['Theo dõi sức khỏe', 'Tính năng'])
+    add('Thời lượng pin', ['Thời lượng pin', 'Thời gian pin'], 'battery')
+    add('Kháng nước', ['Kháng nước, kháng bụi', 'Chống nước'])
+  } else if (category.includes('tai nghe') || isType('tai nghe', 'headphone', 'earbuds')) {
+    add('Kiểu kết nối', ['Kiểu kết nối', 'Chuẩn kết nối', 'Bluetooth'], 'network')
+    add('Chống ồn', ['Công nghệ chống ồn', 'Bộ xử lý chống ồn', 'Tính năng'])
+    add('Thời lượng pin', ['Thời lượng pin', 'Thời lượng pin & Sạc', 'Thời gian sử dụng'], 'battery')
+    add('Màng loa', ['Màng loa (Driver)', 'Driver'])
+  } else if (category.includes('may in')) {
+    add('Loại máy in', ['Loại máy in'])
+    add('Chất lượng in', ['Chất lượng in', 'Độ phân giải'])
+    add('Tốc độ in', ['Tốc độ in'])
+    add('Kết nối', ['Kết nối'])
+  } else if (category.includes('camera')) {
+    add('Độ phân giải', ['Độ phân giải', 'Chất lượng hình ảnh'])
+    add('Chất lượng video', ['Chất lượng video'])
+    add('Cảm biến', ['Bộ cảm biến ảnh', 'Cảm biến'])
+    add('Kết nối', ['Kết nối', 'Chuẩn kết nối'], 'network')
+  } else if (category.includes('tivi')) {
+    add('Kích thước màn hình', ['Kích thước màn hình'], 'display')
+    add('Độ phân giải', ['Độ phân giải'])
+    add('Tần số quét', ['Tần số quét', 'Tốc độ làm tươi'])
+    add('Hệ điều hành', ['Hệ điều hành', 'Hệ điều hành, giao diện'])
+  } else if (category.includes('am thanh')) {
+    add('Công suất', ['Công suất'])
+    add('Kết nối', ['Kết nối', 'Chuẩn kết nối', 'Bluetooth'], 'network')
+    add('Thời lượng pin', ['Thời lượng pin', 'Thời gian sử dụng'], 'battery')
+    add('Màng loa', ['Màng loa (Driver)', 'Driver'])
+  }
+
+  if (specs.length === 0 || specs.length < 3) {
+    const ignored = ['thuong hieu', 'xuat xu', 'bao hanh', 'vat', 'nha san xuat', 'loai san pham']
+    for (const attribute of attrs) {
+      const key = normalize(attribute.name)
+      const value = attribute.value?.trim()
+      if (!value || value.length > 120 || /<[^>]+>/.test(value) || ignored.some(term => key.includes(term))) continue
+      if (specs.some(spec => normalize(spec.title) === key)) continue
+      specs.push({ title: attribute.name, value, iconSvg: icons.cpu })
+      if (specs.length >= 4) break
+    }
+  }
+
+  return specs.slice(0, 4)
 })
 
 const starBreakdown = computed(() => {
