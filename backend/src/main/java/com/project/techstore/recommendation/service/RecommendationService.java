@@ -30,8 +30,12 @@ public class RecommendationService {
 
     @Transactional(readOnly = true)
     public List<ProductResponse> getBestSellers(int limit) {
-        return orderedProducts(bestSellerIds(Set.of(), null, limit)).stream()
-                .filter(this::available).map(ProductResponse::from).toList();
+        List<Product> availableProducts = orderedProducts(bestSellerIds(Set.of(), null, limit)).stream()
+                .filter(this::available).toList();
+        Map<Long, Long> soldCounts = loadSoldCounts(availableProducts.stream().map(Product::getId).toList());
+        return availableProducts.stream()
+                .map(p -> toProductResponse(p, soldCounts))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -118,11 +122,40 @@ public class RecommendationService {
     }
 
     private RecommendationResponse response(List<Item> result, String fallbackReason) {
+        Map<Long, Long> soldCounts = loadSoldCounts(
+                result.stream().map(i -> i.product().getId()).filter(Objects::nonNull).toList()
+        );
+        result.forEach(i -> i.product().setSoldCount(soldCounts.getOrDefault(i.product().getId(), 0L)));
         String source = result.stream().anyMatch(i -> "hybrid".equals(i.source())) ? "hybrid"
                 : result.stream().anyMatch(i -> "collaborative".equals(i.source())) ? "collaborative"
                 : result.stream().anyMatch(i -> "content_based".equals(i.source())) ? "content_based"
                 : result.stream().anyMatch(i -> "best_seller".equals(i.source())) ? "best_seller" : "catalog";
         return new RecommendationResponse(source, fallbackReason, List.copyOf(result));
+    }
+
+    private ProductResponse toProductResponse(Product product, Map<Long, Long> soldCounts) {
+        ProductResponse dto = ProductResponse.from(product);
+        if (dto != null) {
+            dto.setSoldCount(soldCounts.getOrDefault(product.getId(), 0L));
+        }
+        return dto;
+    }
+
+    private Map<Long, Long> loadSoldCounts(Collection<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<Object[]> rows = orderItems.sumSoldQuantityByProductIds(productIds);
+        if (rows == null || rows.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, Long> map = new HashMap<>(rows.size());
+        for (Object[] row : rows) {
+            if (row != null && row.length >= 2 && row[0] instanceof Number pid && row[1] instanceof Number qty) {
+                map.put(pid.longValue(), qty.longValue());
+            }
+        }
+        return map;
     }
 
     private boolean isAiSource(String source) {
