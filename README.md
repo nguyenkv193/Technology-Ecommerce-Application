@@ -22,7 +22,7 @@
 
 ---
 
-> **Đề tài Đồ án Tốt nghiệp:** Nghiên cứu và xây dựng hệ thống thương mại điện tử về sản phẩm công nghệ tích hợp AI trong phân tích hành vi người dùng và gợi ý sản phẩm (Content-Based, Item-Item Collaborative Filtering và Hybrid).
+> **Đề tài Đồ án Tốt nghiệp:** Nghiên cứu và xây dựng hệ thống thương mại điện tử về sản phẩm công nghệ tích hợp AI gợi ý sản phẩm (Content-Based Filtering), Chatbot tư vấn sản phẩm bằng RAG, hỗ trợ trực tuyến Crisp Chat và tổng hợp tin tức công nghệ tự động.
 
 ## Tổng quan
 
@@ -32,8 +32,8 @@
 | :--- | :--- | :---: | :--- |
 | **Storefront (`frontend/`)** | Vue 3, TypeScript, Vite, Pinia, Tailwind CSS | `3000` | Giao diện mua sắm, giỏ hàng, thanh toán, tin tức, tài khoản |
 | **Admin Portal (`admin/`)** | Vue 3, TypeScript, Vite, Pinia, Tailwind CSS | `3001` | Quản trị sản phẩm, danh mục, đơn hàng, banner, người dùng, tin tức |
-| **Backend Core (`backend/`)** | Spring Boot 3.4, Java 21, Spring Security, JPA, Flyway | `8080` | REST API, JWT & OAuth2, thanh toán, crawler, thông báo |
-| **AI Service (`aiservice/`)** | Python 3.12, FastAPI, Scikit-learn, SciPy Sparse | `8001` | Gợi ý cá nhân hóa (Content-Based, Item-Item CF, Hybrid) |
+| **Backend Core (`backend/`)** | Spring Boot 3.4, Java 21, Spring Security, JPA, Flyway | `8080` | REST API, JWT & OAuth2, RAG Chatbot, thanh toán, crawler, thông báo |
+| **AI Service (`aiservice/`)** | Python 3.12, FastAPI, Scikit-learn, SciPy Sparse | `8001` | Gợi ý sản phẩm bằng Content-Based Filtering (TF-IDF + Cosine Similarity) |
 | **Database** | PostgreSQL 17 (Flyway migrations) | `5433` | Lưu trữ dữ liệu giao dịch, catalog, hành vi & thông báo |
 
 ---
@@ -46,7 +46,9 @@ flowchart LR
     Admin["Quản trị viên (Vue 3 :3001)"] -->|/api/v1/*| BE
     BE -->|JPA / Flyway| DB[("PostgreSQL 17 :5433")]
     BE -->|POST /api/v1/recommend/*| AI["AI Service (FastAPI :8001)"]
-    AI -->|Catalog & Training Data| BE
+    AI -->|Catalog Data| BE
+    BE -->|Gemini / OpenAI API| LLM["RAG Chatbot (Embeddings + LLM)"]
+    User -.->|Live Support| Crisp["Crisp Chat Widget"]
     BE -->|RSS & Jsoup Crawler| News["VnExpress / Thanh Niên / Tuổi Trẻ / VietnamNet / Znews / VTC"]
     BE -->|VNPay / MoMo / VietQR| Pay["Cổng thanh toán"]
 ```
@@ -65,7 +67,8 @@ flowchart LR
   - **MoMo** (HMAC-SHA256 `captureWallet`, hỗ trợ Sandbox thật và chế độ mô phỏng).
   - Cho phép **đổi phương thức thanh toán** ngay trong modal chi tiết đơn hàng khi đơn đang chờ xử lý.
 - **Chuông thông báo thời gian thực:** Tự động cập nhật badge chưa đọc khi Admin thay đổi trạng thái đơn hàng hoặc thanh toán (`/api/v1/notifications`).
-- **Tin tức công nghệ 24h (`/news`):** Tự động tổng hợp tin từ 6 đầu báo công nghệ Việt Nam, lọc theo chuyên mục, tìm kiếm, đọc bài viết và xem bài viết liên quan.
+- **Trợ lý AI (RAG) & Hỗ trợ trực tuyến (Crisp Chat):** Tích hợp widget chat kép (`ChatWidget`) cho phép khách hàng hỏi đáp thông tin sản phẩm, giá bán, tồn kho theo thời gian thực qua RAG Chatbot (`/api/v1/chat`) hoặc chuyển sang chat trực tiếp với nhân viên qua Crisp Live Support.
+- **Tin tức công nghệ 24h (`/news`):** Tự động tổng hợp tin từ 10 nguồn RSS thuộc 6 đầu báo công nghệ Việt Nam, lọc theo chuyên mục, tìm kiếm, đọc bài viết và xem bài viết liên quan.
 
 ### 2. Backoffice Admin Portal (`admin/`)
 - **Dashboard tổng quan:** Thống kê doanh thu, đơn hàng, tương tác người dùng và biểu đồ phân tích.
@@ -75,8 +78,9 @@ flowchart LR
 
 ### 3. Backend Core (`backend/`)
 - **Bảo mật:** Stateless JWT Bearer Authentication + Refresh Token Rotation + Google OAuth2 (one-time code exchange).
-- **Database Migration:** Quản lý schema chuẩn hóa bằng Flyway (`V1` → `V21`).
-- **Batch Jobs (`@Scheduled`):** Tự động thu thập tin tức công nghệ định kỳ mỗi 2 giờ bằng RSS + `Jsoup` (có `Safelist` chống XSS và chống trùng theo `source_url`).
+- **Database Migration:** Quản lý schema chuẩn hóa bằng Flyway (`V1` → `V25`, bao gồm bảng `product_embeddings` cho RAG).
+- **Chatbot RAG (`/api/v1/chat`):** Truy xuất ngữ cảnh sản phẩm từ `product_embeddings` (Top-K theo độ tương đồng vector), kết hợp dữ liệu giá bán/tồn kho thực tế để sinh câu trả lời qua Gemini hoặc OpenAI; hỗ trợ rate limit theo user/IP và đồng bộ lại embedding (`POST /api/v1/chat/reindex`).
+- **Batch Crawler (`TechNewsCrawlerService`):** Tự động thu thập tin tức công nghệ định kỳ mỗi 2 giờ (`@Scheduled`) từ 10 RSS feeds (6 đầu báo, tối đa 35 bài/nguồn) kết hợp `Jsoup` (có `Safelist` chống XSS và chống trùng theo `source_url`), đồng thời cho phép Admin kích hoạt thủ công qua `POST /api/v1/admin/news/crawl`.
 - **API Documentation:** Tích hợp OpenAPI / Swagger UI tại `http://localhost:8080/swagger-ui/index.html`.
 
 ---
@@ -84,9 +88,11 @@ flowchart LR
 ## Hệ thống AI Gợi ý
 
 ### Kiến trúc & Fallback an toàn
-Mục **Gợi Ý Dành Riêng Cho Bạn** (`GET /api/v1/recommendations/me`) và **Sản phẩm tương tự** (`GET /api/v1/recommendations/similar/{productId}`) được thiết kế theo cơ chế graceful degradation:
-- **Người dùng có lịch sử tương tác:** Backend trích xuất lịch sử hành vi mới nhất từ JWT và gọi AI Service kết hợp Content-Based + Item-Item Collaborative Filtering (khi chưa đủ dữ liệu CF, tự động giảm về Content-Based).
-- **Khách vãng lai / Chưa có lịch sử / AI timeout:** Backend tự động fallback sang sản phẩm bán chạy (`DELIVERED` & `PAID`, xếp theo tổng `order_items.quantity`) và catalog đang mở bán còn hàng.
+Mục **Gợi Ý Dành Riêng Cho Bạn** (`GET /api/v1/recommendations/me`) và **Sản phẩm tương tự** (`GET /api/v1/recommendations/similar/{productId}`) sử dụng duy nhất mô hình **Content-Based Filtering** (`TF-IDF` + `Cosine Similarity` trên tên, thương hiệu, danh mục, mô tả và thuộc tính kỹ thuật) với cơ chế graceful degradation:
+- **Người dùng có lịch sử tương tác:** Backend trích xuất lịch sử hành vi mới nhất từ JWT và gọi AI Service (`strategy=content_based`) để tính độ tương đồng với hồ sơ sở thích người dùng.
+- **Khách vãng lai / Chưa có lịch sử / AI timeout:**
+  - **Gợi Ý Dành Riêng Cho Bạn (`/recommendations/me`):** Fallback thẳng sang danh sách sản phẩm đang mở bán còn hàng trong catalog (`source: "catalog"`), tránh trùng lặp với mục Sản phẩm bán chạy trên trang chủ.
+  - **Sản phẩm tương tự (`/recommendations/similar/{productId}`):** Fallback sang sản phẩm bán chạy cùng danh mục (`best_seller`), sau đó đến catalog cùng danh mục.
 - **Lọc chất lượng:** Loại bỏ sản phẩm đã tương tác, sản phẩm trùng, ngừng bán hoặc hết hàng toàn bộ biến thể `ACTIVE`.
 
 ### Vòng đời & Huấn luyện mô hình (`aiservice/`)
@@ -168,7 +174,9 @@ Tham khảo đầy đủ tại [`.env.example`](.env.example). Các nhóm biến
 | :--- | :--- | :--- |
 | **Database** | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST_PORT` | Thông số kết nối PostgreSQL |
 | **JWT** | `JWT_SECRET`, `JWT_ACCESS_TOKEN_EXPIRATION`, `JWT_REFRESH_TOKEN_EXPIRATION` | Khóa ký và thời hạn token |
-| **AI Service** | `AI_SERVICE_URL`, `AI_TIMEOUT_MS`, `AI_INTERNAL_API_KEY`, `AI_REFRESH_SECONDS` | Kết nối Backend ↔ FastAPI và bật Collaborative Filtering |
+| **AI Service** | `AI_SERVICE_URL`, `AI_TIMEOUT_MS`, `AI_INTERNAL_API_KEY`, `AI_REFRESH_SECONDS` | Kết nối Backend ↔ FastAPI và khóa nội bộ đồng bộ dữ liệu |
+| **Chatbot RAG** | `CHATBOT_ENABLED`, `CHATBOT_PROVIDER`, `CHATBOT_API_KEY`, `CHATBOT_CHAT_MODEL`, `CHATBOT_EMBEDDING_MODEL`, `CHATBOT_TOP_K`, `CHATBOT_RATE_LIMIT_PER_MINUTE` | Cấu hình LLM/Embedding (Gemini hoặc OpenAI) và giới hạn tần suất chat |
+| **Crisp Chat** | `VITE_CRISP_WEBSITE_ID` | Website ID kích hoạt kênh hỗ trợ trực tuyến Crisp Live Support trên Storefront |
 | **Google OAuth2** | `OAUTH2_GOOGLE_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `VITE_GOOGLE_OAUTH_ENABLED` | Đăng nhập Google OIDC (tùy chọn) |
 | **VietQR / SePay** | `VITE_VIETQR_BANK_ID`, `VITE_VIETQR_ACCOUNT_NO`, `SEPAY_WEBHOOK_API_KEY` | Tạo mã QR chuyển khoản & webhook đối soát |
 | **VNPay / MoMo** | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY` | Tích hợp cổng thanh toán Sandbox/Production (tự chạy mô phỏng nếu để trống) |
