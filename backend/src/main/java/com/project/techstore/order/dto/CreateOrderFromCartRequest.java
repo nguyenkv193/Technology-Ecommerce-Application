@@ -31,7 +31,7 @@ public class CreateOrderFromCartRequest {
     @Schema(description = "Ghi chú đơn hàng", example = "Giao giờ hành chính giúp tôi")
     private String note;
 
-    @Schema(description = "Phương thức thanh toán (COD, VNPAY, MOMO, BANK_TRANSFER)", example = "COD")
+    @Schema(description = "Phương thức thanh toán (COD, VNPAY, BANK_TRANSFER)", example = "COD")
     @Builder.Default
     private PaymentMethod paymentMethod = PaymentMethod.COD;
 

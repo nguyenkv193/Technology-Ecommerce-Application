@@ -73,6 +73,9 @@ public class ProductDetailResponse {
     @Schema(description = "Tổng tồn kho các biến thể", example = "100")
     private Integer totalStock;
 
+    @Schema(description = "Tổng số lượng đã bán (đơn đã giao & đã thanh toán)", example = "25")
+    private Long soldCount;
+
     @Schema(description = "Danh sách thông số kỹ thuật (RAM, CPU, GPU, Màn hình,...)")
     private List<ProductAttributeDto> attributes;
 
@@ -153,6 +156,7 @@ public class ProductDetailResponse {
                 .minPrice(min)
                 .maxPrice(max)
                 .totalStock(stockSum)
+                .soldCount(0L)
                 .attributes(attrDtos)
                 .variants(variantDtos)
                 .images(imageDtos)

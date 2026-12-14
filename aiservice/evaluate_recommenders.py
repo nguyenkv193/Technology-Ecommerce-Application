@@ -22,21 +22,19 @@ def parse_iso_datetime(value: str | datetime) -> datetime:
 
 def format_table(metrics: dict[str, dict[str, float]], k: int) -> str:
     name_map = {
-        "popularity": "1. Popularity (Baseline)",
-        "content_based": "2. Content-Based (TF-IDF)",
-        "collaborative": "3. Item-Item Collaborative Filtering",
-        "hybrid": "4. Hybrid Recommender (Content + CF)",
+        "content_based": "1. Content-Based (TF-IDF)",
+        "collaborative": "2. Item-Item Collaborative Filtering",
     }
 
     lines = [
         f"\n{'='*78}",
-        f"  BẢNG SO SÁNH HIỆU NĂNG 4 MÔ HÌNH GỢI Ý SẢN PHẨM (OFFLINE EVALUATION, K={k})",
+        f"  BẢNG SO SÁNH HIỆU NĂNG 2 MÔ HÌNH GỢI Ý SẢN PHẨM (OFFLINE EVALUATION, K={k})",
         f"{'='*78}",
         f"| {'Mô hình / Thuật toán':<38} | {f'Precision@{k}':<12} | {f'Recall@{k}':<12} | {f'NDCG@{k}':<12} |",
         f"|:{'-'*38}-|-{'-'*12}:|-{'-'*12}:|-{'-'*12}:|",
     ]
 
-    for key in ["popularity", "content_based", "collaborative", "hybrid"]:
+    for key in ["content_based", "collaborative"]:
         if key in metrics:
             m = metrics[key]
             p = f"{m.get(f'precision@{k}', 0.0):.4f}"
@@ -49,7 +47,7 @@ def format_table(metrics: dict[str, dict[str, float]], k: int) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Temporal offline evaluation for TechStore recommenders (5 models)")
+    parser = argparse.ArgumentParser(description="Temporal offline evaluation for TechStore recommenders (2 models)")
     parser.add_argument("--k", type=int, default=10, choices=range(1, 51), help="Top-K cutoff for evaluation")
     parser.add_argument(
         "--dataset",
