@@ -116,8 +116,7 @@ public class SecurityConfig {
                                 "/api/v1/chat",
                                 "/api/v1/behaviors/track",
                                 "/api/v1/banners/*/click",
-                                "/api/v1/payments/vietqr/webhook",
-                                "/api/v1/payments/momo/ipn"
+                                "/api/v1/payments/vietqr/webhook"
                         ).permitAll()
 
                         // 4. Protected Endpoints (Yêu cầu JWT Token hợp lệ)

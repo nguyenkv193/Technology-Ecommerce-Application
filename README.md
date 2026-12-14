@@ -50,7 +50,7 @@ flowchart LR
     BE -->|Gemini / OpenAI API| LLM["RAG Chatbot (Embeddings + LLM)"]
     User -.->|Live Support| Crisp["Crisp Chat Widget"]
     BE -->|RSS & Jsoup Crawler| News["VnExpress / Thanh Niên / Tuổi Trẻ / VietnamNet / Znews / VTC"]
-    BE -->|VNPay / MoMo / VietQR| Pay["Cổng thanh toán"]
+    BE -->|VNPay / VietQR| Pay["Cổng thanh toán"]
 ```
 
 ---
@@ -64,7 +64,6 @@ flowchart LR
   - **COD** (Thanh toán khi nhận hàng).
   - **VietQR** (Hiển thị mã QR chuyển khoản + theo dõi trạng thái qua SePay webhook).
   - **VNPay** (HMAC-SHA512, hỗ trợ Sandbox thật và chế độ mô phỏng).
-  - **MoMo** (HMAC-SHA256 `captureWallet`, hỗ trợ Sandbox thật và chế độ mô phỏng).
   - Cho phép **đổi phương thức thanh toán** ngay trong modal chi tiết đơn hàng khi đơn đang chờ xử lý.
 - **Chuông thông báo thời gian thực:** Tự động cập nhật badge chưa đọc khi Admin thay đổi trạng thái đơn hàng hoặc thanh toán (`/api/v1/notifications`).
 - **Trợ lý AI (RAG) & Hỗ trợ trực tuyến (Crisp Chat):** Tích hợp widget chat kép (`ChatWidget`) cho phép khách hàng hỏi đáp thông tin sản phẩm, giá bán, tồn kho theo thời gian thực qua RAG Chatbot (`/api/v1/chat`) hoặc chuyển sang chat trực tiếp với nhân viên qua Crisp Live Support.
@@ -179,7 +178,7 @@ Tham khảo đầy đủ tại [`.env.example`](.env.example). Các nhóm biến
 | **Crisp Chat** | `VITE_CRISP_WEBSITE_ID` | Website ID kích hoạt kênh hỗ trợ trực tuyến Crisp Live Support trên Storefront |
 | **Google OAuth2** | `OAUTH2_GOOGLE_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `VITE_GOOGLE_OAUTH_ENABLED` | Đăng nhập Google OIDC (tùy chọn) |
 | **VietQR / SePay** | `VITE_VIETQR_BANK_ID`, `VITE_VIETQR_ACCOUNT_NO`, `SEPAY_WEBHOOK_API_KEY` | Tạo mã QR chuyển khoản & webhook đối soát |
-| **VNPay / MoMo** | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY` | Tích hợp cổng thanh toán Sandbox/Production (tự chạy mô phỏng nếu để trống) |
+| **VNPay** | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL` | Tích hợp cổng thanh toán Sandbox/Production (tự chạy mô phỏng nếu để trống) |
 
 ---
 

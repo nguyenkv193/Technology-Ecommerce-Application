@@ -27,14 +27,14 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/payments")
 @RequiredArgsConstructor
-@Tag(name = "VNPay & MoMo Payment", description = "Tạo liên kết thanh toán và nhận IPN/Return từ VNPay, MoMo")
+@Tag(name = "VNPay Payment", description = "Tạo liên kết thanh toán và nhận IPN/Return từ VNPay")
 public class PaymentGatewayController {
 
     private final PaymentGatewayService paymentGatewayService;
 
     @PostMapping("/orders/{orderId}/create-url")
     @SecurityRequirement(name = "BearerAuth")
-    @Operation(summary = "Tạo URL thanh toán VNPay hoặc MoMo cho đơn hàng")
+    @Operation(summary = "Tạo URL thanh toán VNPay cho đơn hàng")
     public ResponseEntity<ApiResponse<PaymentUrlResponse>> createPaymentUrl(
             @AuthenticationPrincipal User currentUser,
             @PathVariable Long orderId,
@@ -87,12 +87,5 @@ public class PaymentGatewayController {
         return ResponseEntity.status(HttpStatus.FOUND)
                 .header(HttpHeaders.LOCATION, URI.create(redirectUrl).toString())
                 .build();
-    }
-
-    @PostMapping("/momo/ipn")
-    @Operation(summary = "Webhook IPN từ MoMo")
-    public ResponseEntity<Void> handleMoMoIpn(@RequestBody Map<String, Object> payload) {
-        paymentGatewayService.processMoMoIpn(payload);
-        return ResponseEntity.noContent().build();
     }
 }

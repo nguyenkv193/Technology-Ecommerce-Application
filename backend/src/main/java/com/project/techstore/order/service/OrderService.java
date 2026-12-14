@@ -125,8 +125,7 @@ public class OrderService {
         String orderCode = "ORD" + timestamp + shortId;
 
         boolean isQrPayment = request.getPaymentMethod() == PaymentMethod.BANK_TRANSFER
-                || request.getPaymentMethod() == PaymentMethod.VNPAY
-                || request.getPaymentMethod() == PaymentMethod.MOMO;
+                || request.getPaymentMethod() == PaymentMethod.VNPAY;
         Instant paymentExpiresAt = isQrPayment
                 ? Instant.now().plus(Math.max(1, vietQrExpireMinutes), ChronoUnit.MINUTES)
                 : null;
@@ -322,9 +321,8 @@ public class OrderService {
         }
 
         if (order.getPaymentMethod() != PaymentMethod.BANK_TRANSFER
-                && order.getPaymentMethod() != PaymentMethod.VNPAY
-                && order.getPaymentMethod() != PaymentMethod.MOMO) {
-            throw new AppException(ErrorCode.INVALID_REQUEST, "Chỉ hỗ trợ xác nhận thanh toán trực tuyến cho đơn VietQR, VNPay hoặc MoMo");
+                && order.getPaymentMethod() != PaymentMethod.VNPAY) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Chỉ hỗ trợ xác nhận thanh toán trực tuyến cho đơn VietQR hoặc VNPay");
         }
 
         order.setPaymentStatus(PaymentStatus.PAID);
@@ -362,8 +360,7 @@ public class OrderService {
         }
 
         boolean isOnline = newMethod == PaymentMethod.BANK_TRANSFER
-                || newMethod == PaymentMethod.VNPAY
-                || newMethod == PaymentMethod.MOMO;
+                || newMethod == PaymentMethod.VNPAY;
         order.setPaymentExpiresAt(isOnline
                 ? Instant.now().plus(Math.max(1, vietQrExpireMinutes), ChronoUnit.MINUTES)
                 : null);
@@ -379,7 +376,7 @@ public class OrderService {
                 .findByOrderStatusAndPaymentStatusAndPaymentMethodInAndPaymentExpiresAtBefore(
                         OrderStatus.PENDING,
                         PaymentStatus.PENDING,
-                        List.of(PaymentMethod.BANK_TRANSFER, PaymentMethod.VNPAY, PaymentMethod.MOMO),
+                        List.of(PaymentMethod.BANK_TRANSFER, PaymentMethod.VNPAY),
                         Instant.now()
                 );
 
