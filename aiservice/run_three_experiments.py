@@ -1,3 +1,4 @@
+import argparse
 import json
 import math
 import random
@@ -121,8 +122,12 @@ def evaluate_models_at_k(
 
 def main():
     base_dir = Path(__file__).resolve().parent
-    dataset_path = base_dir / "data" / "techstore_benchmark.json"
-    output_path = base_dir / "data" / "three_experiments_results.json"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", type=Path, default=base_dir / "data" / "techstore_benchmark_v2.json")
+    args = parser.parse_args()
+    dataset_path = args.dataset
+    mode = "normalized"
+    output_path = base_dir / "data" / f"three_experiments_{dataset_path.stem}_{mode}.json"
 
     print(f"Loading dataset: {dataset_path}")
     products, full_train, full_test, cutoff = load_benchmark(dataset_path)
@@ -149,6 +154,7 @@ def main():
 
     results = {
         "dataset": str(dataset_path.name),
+        "preprocessing": mode,
         "cutoff": cutoff.isoformat(),
         "products": len(products),
         "full_train_interactions": len(full_train),
