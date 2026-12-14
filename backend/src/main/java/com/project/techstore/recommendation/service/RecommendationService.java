@@ -54,7 +54,7 @@ public class RecommendationService {
                 fallbackReason = "ai_unavailable";
             }
         }
-        fill(result, excluded, null, limit);
+        fill(result, excluded, null, limit, false);
         return response(result, fallbackReason);
     }
 
@@ -73,7 +73,7 @@ public class RecommendationService {
             log.warn("AI similar products unavailable for product {}: {}", productId, e.getMessage());
             fallbackReason = "ai_unavailable";
         }
-        fill(result, excluded, categoryId, limit);
+        fill(result, excluded, categoryId, limit, true);
         return response(result, fallbackReason);
     }
 
@@ -98,19 +98,21 @@ public class RecommendationService {
         return result;
     }
 
-    private void fill(List<Item> result, Set<Long> excluded, Long categoryId, int limit) {
+    private void fill(List<Item> result, Set<Long> excluded, Long categoryId, int limit, boolean includeBestSellers) {
         Set<Long> seen = new HashSet<>(excluded);
         result.forEach(i -> seen.add(i.product().getId()));
         int remaining = limit - result.size();
         if (remaining <= 0) return;
-        for (Product p : orderedProducts(bestSellerIds(seen, categoryId, remaining))) {
-            if (available(p) && seen.add(p.getId())) {
-                result.add(new Item(ProductResponse.from(p), "best_seller", null,
-                        "Sản phẩm bán chạy từ các đơn hàng đã giao và thanh toán"));
+        if (includeBestSellers) {
+            for (Product p : orderedProducts(bestSellerIds(seen, categoryId, remaining))) {
+                if (available(p) && seen.add(p.getId())) {
+                    result.add(new Item(ProductResponse.from(p), "best_seller", null,
+                            "Sản phẩm bán chạy từ các đơn hàng đã giao và thanh toán"));
+                }
             }
+            remaining = limit - result.size();
+            if (remaining <= 0) return;
         }
-        remaining = limit - result.size();
-        if (remaining <= 0) return;
         // Không gắn nhãn bán chạy cho sản phẩm chưa có doanh số.
         for (Product p : products.findAvailableForRecommendations(nonEmptyIds(seen), categoryId,
                 PageRequest.of(0, remaining))) {
