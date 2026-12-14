@@ -12,7 +12,7 @@
       <AdminHeader />
 
       <!-- Scrollable Main View Area -->
-      <main class="flex-1 overflow-y-auto px-6 py-8 lg:px-8 bg-transparent relative z-10">
+      <main class="flex-1 overflow-y-auto px-6 py-8 lg:px-8 bg-transparent relative">
         <div class="max-w-7xl mx-auto space-y-8 pb-12">
           <router-view />
         </div>
