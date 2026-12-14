@@ -1,6 +1,7 @@
 <template>
-  <div
-    v-if="isOpen"
+  <Teleport to="body">
+    <div
+      v-if="isOpen"
     role="dialog"
     aria-modal="true"
     :aria-label="title"
@@ -44,7 +45,8 @@
         </button>
       </div>
     </div>
-  </div>
+    </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">

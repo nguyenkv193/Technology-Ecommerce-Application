@@ -189,10 +189,11 @@
     </div>
 
     <!-- Modal Add/Edit Banner -->
-    <div
-      v-if="showModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
-    >
+    <Teleport to="body">
+      <div
+        v-if="showModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      >
       <div class="bg-white rounded-2xl border border-zinc-200 max-w-lg w-full p-6 shadow-2xl space-y-5  motion-reduce:animate-none fade-in zoom-in-95 duration-150">
         <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
           <h3 class="text-base font-semibold text-zinc-900">
@@ -312,7 +313,8 @@
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </Teleport>
 
     <ConfirmModal
       :is-open="!!bannerToDelete"
