@@ -47,9 +47,6 @@ class PaymentGatewayServiceTest {
         ReflectionTestUtils.setField(paymentGatewayService, "frontendReturnUrl", "http://localhost:3000/payment/result");
         ReflectionTestUtils.setField(paymentGatewayService, "vnpPayUrl", "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html");
         ReflectionTestUtils.setField(paymentGatewayService, "vnpReturnUrl", "http://localhost:8080/api/v1/payments/vnpay/return");
-        ReflectionTestUtils.setField(paymentGatewayService, "momoEndpoint", "https://test-payment.momo.vn/v2/gateway/api/create");
-        ReflectionTestUtils.setField(paymentGatewayService, "momoReturnUrl", "http://localhost:3000/payment/result");
-        ReflectionTestUtils.setField(paymentGatewayService, "momoIpnUrl", "http://localhost:8080/api/v1/payments/momo/ipn");
 
         User user = User.builder().email("buyer@techstore.vn").build();
         user.setId(1L);
@@ -136,60 +133,5 @@ class PaymentGatewayServiceTest {
         Map<String, String> result = paymentGatewayService.processVnPayIpn(params);
         assertEquals("97", result.get("RspCode"));
         assertEquals(PaymentStatus.PENDING, sampleOrder.getPaymentStatus());
-    }
-
-    @Test
-    void processMoMoIpn_validSignatureMarksOrderPaid() {
-        sampleOrder.setPaymentMethod(PaymentMethod.MOMO);
-        ReflectionTestUtils.setField(paymentGatewayService, "momoPartnerCode", "MOMO_PARTNER");
-        ReflectionTestUtils.setField(paymentGatewayService, "momoAccessKey", "MOMO_ACCESS");
-        ReflectionTestUtils.setField(paymentGatewayService, "momoSecretKey", "MOMO_SECRET");
-
-        String rawSig = "accessKey=MOMO_ACCESS&amount=15000000&extraData=&message=Successful."
-                + "&orderId=ORD20261205ABC123&orderInfo=Thanh+toan&orderType=momo_wallet"
-                + "&partnerCode=MOMO_PARTNER&payType=qr&requestId=REQ1&responseTime=1700000000000"
-                + "&resultCode=0&transId=99887766";
-        String sig = PaymentGatewayService.hmacHex("HmacSHA256", "MOMO_SECRET", rawSig);
-
-        Map<String, Object> payload = Map.ofEntries(
-                Map.entry("partnerCode", "MOMO_PARTNER"),
-                Map.entry("orderId", "ORD20261205ABC123"),
-                Map.entry("requestId", "REQ1"),
-                Map.entry("amount", 15000000L),
-                Map.entry("orderInfo", "Thanh+toan"),
-                Map.entry("orderType", "momo_wallet"),
-                Map.entry("transId", 99887766L),
-                Map.entry("resultCode", 0),
-                Map.entry("message", "Successful."),
-                Map.entry("payType", "qr"),
-                Map.entry("responseTime", 1700000000000L),
-                Map.entry("extraData", ""),
-                Map.entry("signature", sig)
-        );
-
-        when(orderRepository.findWithDetailsByNormalizedOrderCode("ORD20261205ABC123"))
-                .thenReturn(Optional.of(sampleOrder));
-        when(paymentTransactionRepository.existsByGatewayTransactionId("MOMO-99887766")).thenReturn(false);
-
-        paymentGatewayService.processMoMoIpn(payload);
-
-        assertEquals(PaymentStatus.PAID, sampleOrder.getPaymentStatus());
-        assertEquals(OrderStatus.CONFIRMED, sampleOrder.getOrderStatus());
-    }
-
-    @Test
-    void processMoMoIpn_invalidSignatureThrowsUnauthorized() {
-        ReflectionTestUtils.setField(paymentGatewayService, "momoPartnerCode", "MOMO_PARTNER");
-        ReflectionTestUtils.setField(paymentGatewayService, "momoAccessKey", "MOMO_ACCESS");
-        ReflectionTestUtils.setField(paymentGatewayService, "momoSecretKey", "MOMO_SECRET");
-
-        Map<String, Object> payload = Map.of(
-                "orderId", "ORD20261205ABC123",
-                "resultCode", 0,
-                "signature", "invalid"
-        );
-
-        AppException ex = assertThrows(AppException.class, () -> paymentGatewayService.processMoMoIpn(payload));
-        assertEquals(ErrorCode.UNAUTHORIZED, ex.getErrorCode());
     }
 }

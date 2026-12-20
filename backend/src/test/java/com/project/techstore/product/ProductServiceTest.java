@@ -7,6 +7,7 @@ import com.project.techstore.category.service.CategoryService;
 import com.project.techstore.common.dto.PageResponse;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
+import com.project.techstore.order.repository.OrderItemRepository;
 import com.project.techstore.product.dto.*;
 import com.project.techstore.product.entity.Product;
 import com.project.techstore.product.entity.ProductStatus;
@@ -42,6 +43,9 @@ class ProductServiceTest {
 
     @Mock
     private ProductVariantRepository productVariantRepository;
+
+    @Mock
+    private OrderItemRepository orderItemRepository;
 
     @Mock
     private CategoryService categoryService;

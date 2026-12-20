@@ -6,7 +6,7 @@ export interface CheckoutRequest {
   phoneNumber: string
   shippingAddress: string
   note?: string
-  paymentMethod: 'COD' | 'VNPAY' | 'MOMO' | 'BANK_TRANSFER'
+  paymentMethod: 'COD' | 'VNPAY' | 'BANK_TRANSFER'
   pointsToUse?: number
 }
 
@@ -32,7 +32,7 @@ export const orderApi = {
   confirmSandboxPayment: (orderCode: string, status: 'SUCCESS' | 'FAILED'): Promise<ApiResponse<Order>> =>
     apiClient.post('/payments/sandbox/confirm', { orderCode, status }),
 
-  changePaymentMethod: (id: number, paymentMethod: 'COD' | 'VNPAY' | 'MOMO' | 'BANK_TRANSFER'): Promise<ApiResponse<Order>> =>
+  changePaymentMethod: (id: number, paymentMethod: 'COD' | 'VNPAY' | 'BANK_TRANSFER'): Promise<ApiResponse<Order>> =>
     apiClient.put(`/orders/${id}/payment-method`, { paymentMethod }),
 
   updateStatus: (id: number, data: { orderStatus: string; paymentStatus?: string }): Promise<ApiResponse<Order>> =>

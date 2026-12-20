@@ -12,6 +12,9 @@
     <!-- Global Auth Modal -->
     <AuthModal />
 
+    <!-- Global AI Chatbot Widget -->
+    <ChatWidget />
+
     <!-- Minimalist Bottom-Right Toast Notifications -->
     <Toaster position="bottom-right" :duration="2500" :closeButton="false" :richColors="false" theme="light" />
   </div>
@@ -24,6 +27,7 @@ import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
 import TetDecorations from '@/components/TetDecorations.vue'
 import AuthModal from '@/components/auth/AuthModal.vue'
+import ChatWidget from '@/components/ChatWidget.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'

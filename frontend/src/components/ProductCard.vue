@@ -98,9 +98,23 @@
         </button>
 
         <!-- Brand Badge -->
-        <div v-if="brandDisplayName" class="absolute bottom-2.5 left-2.5">
-          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
+        <div v-if="brandDisplayName" class="absolute bottom-2.5 left-2.5 max-w-[52%]">
+          <span class="block truncate text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
             {{ brandDisplayName }}
+          </span>
+        </div>
+
+        <!-- Best-Seller Flame Badge -->
+        <div
+          v-if="showBestSellerBadge && (product.soldCount ?? 0) > 0"
+          data-testid="product-bestseller-badge"
+          class="absolute z-10 bottom-2.5 right-2.5 pointer-events-none select-none"
+        >
+          <span
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide text-white bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#f97316] shadow-sm ring-1 ring-white/50"
+          >
+            <Flame class="w-3 h-3 text-amber-100 fill-amber-200/90 shrink-0" :stroke-width="2.2" aria-hidden="true" />
+            <span>Bán chạy</span>
           </span>
         </div>
       </div>
@@ -154,11 +168,18 @@
           </span>
         </div>
 
-        <div class="mt-1.5 flex items-center gap-1.5">
-          <PaymentMethodLogo method="COD" size="sm" />
-          <PaymentMethodLogo method="BANK_TRANSFER" size="sm" />
-          <PaymentMethodLogo method="VNPAY" size="sm" />
-          <PaymentMethodLogo method="MOMO" size="sm" />
+        <div class="mt-1.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <PaymentMethodLogo method="COD" size="sm" />
+            <PaymentMethodLogo method="BANK_TRANSFER" size="sm" />
+            <PaymentMethodLogo method="VNPAY" size="sm" />
+          </div>
+          <span
+            data-testid="product-sold-count"
+            class="text-[10px] sm:text-[11px] font-medium text-zinc-500 whitespace-nowrap shrink-0"
+          >
+            Đã bán {{ formattedSoldCount }}
+          </span>
         </div>
       </div>
 
@@ -194,6 +215,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, getCurrentInstance } from 'vue'
 import { toast } from 'vue-sonner'
+import { Flame } from 'lucide-vue-next'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
@@ -303,9 +325,11 @@ const props = withDefaults(defineProps<{
   product: Product
   reason?: string
   compact?: boolean
+  showBestSellerBadge?: boolean
 }>(), {
   reason: '',
-  compact: false
+  compact: false,
+  showBestSellerBadge: false
 })
 
 const defaultImage = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60'
@@ -363,6 +387,16 @@ const discountPercent = computed(() => {
   if (!displayOriginalPrice.value || displayOriginalPrice.value <= displayPrice.value) return 0
   return Math.round(((displayOriginalPrice.value - displayPrice.value) / displayOriginalPrice.value) * 100)
 })
+
+const formatSoldCount = (value?: number | null): string => {
+  const count = Math.max(0, Number(value) || 0)
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, '')}k`
+  }
+  return String(count)
+}
+
+const formattedSoldCount = computed(() => formatSoldCount(props.product.soldCount))
 
 const addVariantToCart = async (redirectToCart: boolean) => {
   if (!authStore.isAuthenticated) {

@@ -1,6 +1,7 @@
 <template>
-  <div
-    v-if="isOpen && order"
+  <Teleport to="body">
+    <div
+      v-if="isOpen && order"
     role="dialog"
     aria-modal="true"
     :aria-label="`Chi tiết đơn hàng ${order.orderCode}`"
@@ -178,7 +179,8 @@
         </div>
       </div>
     </div>
-  </div>
+    </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">

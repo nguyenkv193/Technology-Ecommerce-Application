@@ -27,7 +27,7 @@
       <!-- 2. Main Hero Slider + Side Promo Banners Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         <div 
-          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
+          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-xs flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
           @mouseenter="stopSlideTimer"
           @mouseleave="startSlideTimer"
         >
@@ -49,18 +49,18 @@
                 />
                 
                 <template v-if="currentSlide.isTet">
-                  <div class="absolute inset-0 bg-gradient-to-r from-[#4d070a]/55 via-[#4d070a]/20 to-transparent pointer-events-none"></div>
+                  <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/65 to-transparent pointer-events-none"></div>
                   <div class="absolute inset-0 z-10 p-4 sm:p-7 lg:p-9 pointer-events-none">
                     <div class="flex h-full max-w-[58%] flex-col items-start justify-between sm:max-w-[54%]">
-                      <div class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-3 shadow-lg shadow-red-950/20">
+                      <div class="inline-flex items-center gap-1.5 drop-shadow-md">
                         <img src="/logo.png" alt="" class="h-9 w-9 object-contain sm:h-11 sm:w-11" />
-                        <span class="text-[11px] font-black tracking-wide text-[#173d70] sm:text-xs">TECHSTORE</span>
+                        <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[11px] font-black tracking-wide text-transparent sm:text-xs">TECHSTORE</span>
                       </div>
                       <div class="space-y-2.5 sm:space-y-3">
-                        <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-amber-200 sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
-                        <h2 class="max-w-[15ch] text-[21px] font-black leading-[1.05] tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
-                        <p v-if="currentSlide.subtitle" class="max-w-[28ch] text-[10px] font-medium leading-relaxed text-white/90 sm:text-sm">{{ currentSlide.subtitle }}</p>
-                        <span class="inline-flex items-center gap-2 rounded-full border border-white/90 bg-[#fff5df] px-3 py-1.5 text-[10px] font-extrabold text-[#8e1717] shadow-md transition-transform group-hover/slide:translate-x-1 sm:px-4 sm:py-2 sm:text-xs">
+                        <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#946200] sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
+                        <h2 class="max-w-[15ch] text-[21px] font-black leading-[1.05] tracking-tight text-[#12345b] sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
+                        <p v-if="currentSlide.subtitle" class="max-w-[28ch] text-[10px] font-medium leading-relaxed text-[#334a63] sm:text-sm">{{ currentSlide.subtitle }}</p>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-[#0B52B2]/20 bg-[#0B52B2] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-md transition-transform group-hover/slide:translate-x-1 sm:px-4 sm:py-2 sm:text-xs">
                           Khám phá công nghệ <span aria-hidden="true">→</span>
                         </span>
                       </div>
@@ -123,7 +123,7 @@
             :target="isExternalUrl(promo.link) ? '_blank' : undefined"
             :rel="isExternalUrl(promo.link) ? 'noopener noreferrer' : undefined"
             @click="trackBannerClick(promo)"
-            class="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm h-[140px] sm:h-[180px] lg:h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+            class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-xs h-[140px] sm:h-[180px] lg:h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
           >
             <img
               :src="promo.image"
@@ -132,16 +132,16 @@
               loading="eager"
             />
             <template v-if="promo.isTet">
-              <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/30 to-transparent pointer-events-none"></div>
+              <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/78 to-white/5 pointer-events-none"></div>
               <div class="absolute inset-0 flex flex-col justify-between p-3 sm:p-4 pointer-events-none">
-                <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                <span class="inline-flex self-start items-center gap-1 drop-shadow-md">
                   <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
-                  <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                  <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[9px] font-black tracking-wide text-transparent">TECHSTORE</span>
                 </span>
                 <div class="max-w-[92%] space-y-1">
-                  <div class="text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
-                  <div class="text-xs font-extrabold leading-snug text-white drop-shadow sm:text-sm line-clamp-2">{{ promo.title }}</div>
-                  <div class="text-[9px] font-bold text-white/90 sm:text-[10px]">Khám phá ngay <span aria-hidden="true">→</span></div>
+                  <div class="text-[8px] font-bold uppercase tracking-[0.15em] text-[#946200]">Tết công nghệ</div>
+                  <div class="text-xs font-extrabold leading-snug text-[#12345b] sm:text-sm line-clamp-2">{{ promo.title }}</div>
+                  <div class="text-[9px] font-bold text-[#34526f] sm:text-[10px]">Khám phá ngay <span aria-hidden="true">→</span></div>
                 </div>
               </div>
             </template>
@@ -264,7 +264,7 @@
             <div
               v-for="card in promoMarqueeItems"
               :key="`${copy}-${card.id}`"
-              class="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-950 shadow-sm h-40 sm:h-44 w-[290px] sm:w-[360px] lg:w-[400px] shrink-0"
+              class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-xs h-40 sm:h-44 w-[290px] sm:w-[360px] lg:w-[400px] shrink-0"
             >
               <img
                 :src="card.image"
@@ -274,15 +274,15 @@
                 draggable="false"
               />
               <template v-if="card.isTet">
-                <div class="absolute inset-0 bg-gradient-to-r from-[#41090b]/75 via-[#41090b]/35 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/78 to-white/5"></div>
                 <div class="absolute inset-0 flex flex-col justify-between p-3.5 sm:p-4">
-                  <span class="inline-flex self-start items-center gap-1 rounded-full border border-white/80 bg-[#fff9ed] py-0.5 pl-0.5 pr-2 shadow-md">
+                  <span class="inline-flex self-start items-center gap-1 drop-shadow-md">
                     <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
-                    <span class="text-[9px] font-black tracking-wide text-[#173d70]">TECHSTORE</span>
+                    <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[9px] font-black tracking-wide text-transparent">TECHSTORE</span>
                   </span>
                   <div class="max-w-[90%]">
-                    <div class="mb-1 text-[8px] font-bold uppercase tracking-[0.15em] text-amber-200">Tết công nghệ</div>
-                    <span class="text-sm font-extrabold leading-snug text-white drop-shadow line-clamp-2">{{ card.title }}</span>
+                    <div class="mb-1 text-[8px] font-bold uppercase tracking-[0.15em] text-[#946200]">Tết công nghệ</div>
+                    <span class="text-sm font-extrabold leading-snug text-[#12345b] line-clamp-2">{{ card.title }}</span>
                   </div>
                 </div>
               </template>
@@ -466,7 +466,7 @@ const sidePromoBanners = ref<FeaturedSlide[]>([
     id: -101,
     title: 'Bật ý tưởng mới cùng laptop',
     subtitle: 'Góc làm việc mới, cảm hứng mới',
-    image: '/banners/tet-laptop.png',
+    image: '/banners/tet-laptop-bright.png',
     link: '/products?keyword=Laptop',
     isTet: true
   },
@@ -474,7 +474,7 @@ const sidePromoBanners = ref<FeaturedSlide[]>([
     id: -102,
     title: 'Sắc xuân rộn ràng, chất game cuốn hút',
     subtitle: 'Gaming gear & âm thanh',
-    image: '/banners/tet-gaming.png',
+    image: '/banners/tet-gaming-bright.png',
     link: '/products?keyword=Gaming',
     isTet: true
   }
@@ -485,7 +485,7 @@ const bottomPromoBanners = ref<FeaturedSlide[]>([
     id: -201,
     title: 'Lên đời thiết bị, đón xuân rực rỡ',
     subtitle: 'Điện thoại, tablet & phụ kiện',
-    image: '/banners/tet-devices.png',
+    image: '/banners/tet-devices-bright.png',
     link: '/products?keyword=Điện+thoại',
     isTet: true
   },
@@ -493,16 +493,16 @@ const bottomPromoBanners = ref<FeaturedSlide[]>([
     id: -202,
     title: 'Rộn sắc xuân, trọn chất game',
     subtitle: 'Màn hình, gaming gear & âm thanh',
-    image: '/banners/tet-gaming.png',
+    image: '/banners/tet-gaming-bright.png',
     link: '/products?keyword=Gaming',
     isTet: true
   },
   {
     id: -203,
-    title: 'Bắt đầu năm mới với góc làm việc mới',
-    subtitle: 'Laptop cho học tập và sáng tạo',
-    image: '/banners/tet-laptop.png',
-    link: '/products?keyword=Laptop',
+    title: 'Nhà gọn Tết, thảnh thơi du xuân',
+    subtitle: 'Thiết bị nhà thông minh cho mùa sum vầy',
+    image: '/banners/tet-smarthome-bright.png',
+    link: '/products?keyword=Nhà+thông+minh',
     isTet: true
   }
 ])
@@ -522,7 +522,7 @@ const featuredSlides = ref<FeaturedSlide[]>([
     id: 3,
     title: 'Tết lên đời công nghệ cùng MacBook Pro',
     subtitle: 'Góc làm việc mới, cảm hứng mới',
-    image: '/banners/tet-laptop.png',
+    image: '/banners/tet-laptop-bright.png',
     link: '/products/3',
     isTet: true
   },
@@ -530,7 +530,7 @@ const featuredSlides = ref<FeaturedSlide[]>([
     id: 1,
     title: 'Mở lộc đầu năm, sắm công nghệ mới',
     subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới',
-    image: '/banners/tet-devices.png',
+    image: '/banners/tet-devices-bright.png',
     link: '/products?keyword=Điện+thoại',
     isTet: true
   },
@@ -538,7 +538,7 @@ const featuredSlides = ref<FeaturedSlide[]>([
     id: 5,
     title: 'Rộn sắc xuân, trọn chất game',
     subtitle: 'Màn hình, gaming gear & âm thanh',
-    image: '/banners/tet-gaming.png',
+    image: '/banners/tet-gaming-bright.png',
     link: '/products?keyword=Gaming',
     isTet: true
   },
@@ -546,7 +546,7 @@ const featuredSlides = ref<FeaturedSlide[]>([
     id: 7,
     title: 'Nhà gọn Tết, thảnh thơi du xuân',
     subtitle: 'Thiết bị nhà thông minh cho mùa sum vầy',
-    image: '/banners/tet-smarthome.png',
+    image: '/banners/tet-smarthome-bright.png',
     link: '/products?keyword=Nhà+thông+minh',
     isTet: true
   }
@@ -603,15 +603,15 @@ const formatCurrency = (value?: number | null): string => {
 
 
 const seasonalSeedOverrides = [
-  { match: 'photo-1517336714731-489689fd1ca8', title: 'Tết lên đời công nghệ cùng MacBook Pro', subtitle: 'Góc làm việc mới, cảm hứng mới', image: '/banners/tet-laptop.png', link: '/products/3' },
-  { match: 'photo-1695048133142-1a20484d2569', title: 'Mở lộc đầu năm, sắm công nghệ mới', subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới', image: '/banners/tet-devices.png', link: '/products?keyword=Điện+thoại' },
-  { match: 'photo-1603302576837-37561b2e2302', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
-  { match: 'photo-1505740420928-5e560c06d30e', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-gaming.png', link: '/products?keyword=Tai+nghe' },
-  { match: 'photo-1523240795612-9a054b0db644', title: 'Bật ý tưởng mới cùng laptop', subtitle: 'Góc học tập và làm việc cho năm mới', image: '/banners/tet-laptop.png', link: '/products?keyword=Laptop' },
-  { match: 'photo-1607082348824-0a96f2a4b9da', title: 'Sắc xuân rộn ràng, chất game cuốn hút', subtitle: 'Gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
-  { match: '/banners/promo-apple.jpg', title: 'Lên đời thiết bị, đón xuân rực rỡ', subtitle: 'Điện thoại, tablet & phụ kiện', image: '/banners/tet-devices.png', link: '/products?keyword=Điện+thoại' },
-  { match: '/banners/promo-gaming.jpg', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming.png', link: '/products?keyword=Gaming' },
-  { match: '/banners/promo-audio.jpg', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-devices.png', link: '/products?keyword=Tai+nghe' }
+  { match: 'photo-1517336714731-489689fd1ca8', title: 'Tết lên đời công nghệ cùng MacBook Pro', subtitle: 'Góc làm việc mới, cảm hứng mới', image: '/banners/tet-laptop-bright.png', link: '/products/3' },
+  { match: 'photo-1695048133142-1a20484d2569', title: 'Mở lộc đầu năm, sắm công nghệ mới', subtitle: 'Điện thoại, tablet & phụ kiện cho nhịp sống mới', image: '/banners/tet-devices-bright.png', link: '/products?keyword=Điện+thoại' },
+  { match: 'photo-1603302576837-37561b2e2302', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming-bright.png', link: '/products?keyword=Gaming' },
+  { match: 'photo-1505740420928-5e560c06d30e', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-gaming-bright.png', link: '/products?keyword=Tai+nghe' },
+  { match: 'photo-1523240795612-9a054b0db644', title: 'Bật ý tưởng mới cùng laptop', subtitle: 'Góc học tập và làm việc cho năm mới', image: '/banners/tet-laptop-bright.png', link: '/products?keyword=Laptop' },
+  { match: 'photo-1607082348824-0a96f2a4b9da', title: 'Sắc xuân rộn ràng, chất game cuốn hút', subtitle: 'Gaming gear & âm thanh', image: '/banners/tet-gaming-bright.png', link: '/products?keyword=Gaming' },
+  { match: '/banners/promo-apple.jpg', title: 'Lên đời thiết bị, đón xuân rực rỡ', subtitle: 'Điện thoại, tablet & phụ kiện', image: '/banners/tet-devices-bright.png', link: '/products?keyword=Điện+thoại' },
+  { match: '/banners/promo-gaming.jpg', title: 'Rộn sắc xuân, trọn chất game', subtitle: 'Màn hình, gaming gear & âm thanh', image: '/banners/tet-gaming-bright.png', link: '/products?keyword=Gaming' },
+  { match: '/banners/promo-audio.jpg', title: 'Sắc xuân rộn ràng, chất âm cuốn hút', subtitle: 'Tai nghe & thiết bị giải trí cho mùa sum vầy', image: '/banners/tet-devices-bright.png', link: '/products?keyword=Tai+nghe' }
 ]
 
 const mapBannerToSlide = (b: { id: number; title: string; imageUrl: string; linkUrl: string }): FeaturedSlide => {

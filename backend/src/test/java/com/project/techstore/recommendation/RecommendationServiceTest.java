@@ -42,35 +42,36 @@ class RecommendationServiceTest {
     }
 
     @Test
-    void guestUsesBestSellerWithoutCallingAiOrAnyUsersHistory() {
-        when(orderItems.findBestSellingProductIds(anyCollection(), isNull(), any())).thenReturn(List.of(3L, 2L));
-        when(products.findAllById(List.of(3L, 2L))).thenReturn(List.of(product(2, 4), product(3, 5)));
+    void guestUsesCatalogWithoutCallingAiOrBestSeller() {
+        when(products.findAvailableForRecommendations(anyCollection(), isNull(), any()))
+                .thenReturn(List.of(product(3, 5), product(2, 4)));
         var response = service.forUser(null, 2);
-        assertEquals("best_seller", response.source());
+        assertEquals("catalog", response.source());
         assertEquals("no_history", response.fallbackReason());
         assertEquals(List.of(3L, 2L), response.recommendations().stream().map(i -> i.product().getId()).toList());
         verifyNoInteractions(ai, behaviors);
+        verify(orderItems, never()).findBestSellingProductIds(anyCollection(), any(), any());
     }
 
     @Test
-    void newAuthenticatedUserAlsoUsesBestSeller() {
+    void newAuthenticatedUserAlsoUsesCatalog() {
         when(behaviors.getInteractionsForUser(7L)).thenReturn(List.of());
-        when(orderItems.findBestSellingProductIds(anyCollection(), isNull(), any())).thenReturn(List.of(2L));
-        when(products.findAllById(List.of(2L))).thenReturn(List.of(product(2, 1)));
-        assertEquals("best_seller", service.forUser(7L, 1).source());
+        when(products.findAvailableForRecommendations(anyCollection(), isNull(), any())).thenReturn(List.of(product(2, 1)));
+        assertEquals("catalog", service.forUser(7L, 1).source());
         verifyNoInteractions(ai);
+        verify(orderItems, never()).findBestSellingProductIds(anyCollection(), any(), any());
     }
 
     @Test
-    void aiFailureFallsBackAndExcludesInteractedProducts() {
+    void aiFailureFallsBackToCatalogAndExcludesInteractedProducts() {
         when(behaviors.getInteractionsForUser(7L)).thenReturn(history());
         when(ai.forUser(anyList(), anyInt())).thenThrow(new IllegalStateException("503 not ready"));
-        when(orderItems.findBestSellingProductIds(anyCollection(), isNull(), any())).thenReturn(List.of(2L));
-        when(products.findAllById(List.of(2L))).thenReturn(List.of(product(2, 1)));
+        when(products.findAvailableForRecommendations(anyCollection(), isNull(), any())).thenReturn(List.of(product(2, 1)));
         var response = service.forUser(7L, 1);
         assertEquals("ai_unavailable", response.fallbackReason());
-        assertEquals("best_seller", response.source());
-        verify(orderItems).findBestSellingProductIds(argThat(ids -> ids.contains(1L)), isNull(), any());
+        assertEquals("catalog", response.source());
+        verify(products).findAvailableForRecommendations(argThat(ids -> ids.contains(1L)), isNull(), any());
+        verify(orderItems, never()).findBestSellingProductIds(anyCollection(), any(), any());
         assertEquals(2L, response.recommendations().getFirst().product().getId());
     }
 
@@ -86,18 +87,16 @@ class RecommendationServiceTest {
                 new AiRecommendationClient.AiItem(5L, Double.NaN, "invalid")));
         when(products.findAllById(List.of(1L, 2L, 3L, 999L, 5L)))
                 .thenReturn(List.of(product(1, 1), product(2, 1), product(3, 0), product(5, 1)));
-        when(orderItems.findBestSellingProductIds(anyCollection(), isNull(), any())).thenReturn(List.of(4L));
-        when(products.findAllById(List.of(4L))).thenReturn(List.of(product(4, 1)));
+        when(products.findAvailableForRecommendations(anyCollection(), isNull(), any())).thenReturn(List.of(product(4, 1)));
         var response = service.forUser(7L, 2);
         assertEquals("content_based", response.source());
         assertEquals(List.of(2L, 4L), response.recommendations().stream().map(i -> i.product().getId()).toList());
-        assertEquals(List.of("content_based", "best_seller"), response.recommendations().stream().map(i -> i.source()).toList());
-        verify(orderItems).findBestSellingProductIds(argThat(ids -> ids.containsAll(Set.of(1L, 2L))), isNull(), any());
+        assertEquals(List.of("content_based", "catalog"), response.recommendations().stream().map(i -> i.source()).toList());
+        verify(products).findAvailableForRecommendations(argThat(ids -> ids.containsAll(Set.of(1L, 2L))), isNull(), any());
     }
 
     @Test
     void noSalesUsesRealCatalogWithHonestSourceAndNoInventedScore() {
-        when(orderItems.findBestSellingProductIds(anyCollection(), isNull(), any())).thenReturn(List.of());
         when(products.findAvailableForRecommendations(anyCollection(), isNull(), any())).thenReturn(List.of(product(6, 2)));
         var response = service.forUser(null, 4);
         assertEquals("catalog", response.source());

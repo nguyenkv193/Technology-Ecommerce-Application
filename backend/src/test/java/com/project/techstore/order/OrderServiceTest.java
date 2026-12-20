@@ -211,9 +211,9 @@ class OrderServiceTest {
         when(orderRepository.findWithDetailsById(2001L)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        OrderResponse res = orderService.changePaymentMethod(1L, 2001L, false, PaymentMethod.MOMO);
+        OrderResponse res = orderService.changePaymentMethod(1L, 2001L, false, PaymentMethod.BANK_TRANSFER);
 
-        assertEquals("MOMO", res.getPaymentMethod());
+        assertEquals("BANK_TRANSFER", res.getPaymentMethod());
         assertEquals("PENDING", res.getPaymentStatus());
         assertNotNull(order.getPaymentExpiresAt());
 

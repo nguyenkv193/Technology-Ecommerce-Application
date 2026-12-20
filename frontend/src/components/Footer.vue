@@ -159,10 +159,6 @@
                 <PaymentMethodLogo method="VNPAY" size="sm" />
                 <span class="text-[11px] font-medium text-zinc-200">VNPay</span>
               </div>
-              <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                <PaymentMethodLogo method="MOMO" size="sm" />
-                <span class="text-[11px] font-medium text-zinc-200">Ví MoMo</span>
-              </div>
             </div>
           </div>
 

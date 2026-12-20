@@ -21,6 +21,12 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     @EntityGraph(attributePaths = {"category", "brand"})
     Page<Product> findByStatus(ProductStatus status, Pageable pageable);
 
+    @EntityGraph(attributePaths = {"category", "brand"})
+    List<Product> findByStatus(ProductStatus status);
+
+    @EntityGraph(attributePaths = {"category", "brand"})
+    List<Product> findByIdIn(Collection<Long> ids);
+
     @Query("SELECT p FROM Product p WHERE p.status = com.project.techstore.product.entity.ProductStatus.ACTIVE " +
             "AND p.id NOT IN :excludedIds AND (:categoryId IS NULL OR p.category.id = :categoryId) " +
             "AND EXISTS (SELECT v.id FROM ProductVariant v WHERE v.product = p AND v.status = 'ACTIVE' AND v.stock > 0) " +

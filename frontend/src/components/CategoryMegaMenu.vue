@@ -115,7 +115,13 @@
                     class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-700 hover:text-zinc-950 hover:bg-white transition border border-transparent hover:border-zinc-200/80 shadow-2xs group"
                   >
                     <div class="w-5 h-5 rounded-md bg-white border border-zinc-200/80 flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
-                      <img v-if="b.logoUrl" :src="b.logoUrl" :alt="b.name" class="max-h-full max-w-full object-contain" />
+                      <img
+                        v-if="b.logoUrl && !failedBrandLogos[b.id]"
+                        :src="b.logoUrl"
+                        :alt="b.name"
+                        class="max-h-full max-w-full object-contain"
+                        @error="markLogoFailed(b.id)"
+                      />
                       <span v-else class="text-[9px] font-bold text-zinc-600">{{ b.name.charAt(0) }}</span>
                     </div>
                     <span class="truncate text-[11px] font-medium">{{ b.name }}</span>
@@ -210,17 +216,18 @@
                     :key="brand.id"
                     :to="`/products?categoryId=${currentCat.id}&brandId=${brand.id}`"
                     @click="closeMenu"
-                    class="h-8 min-w-[72px] px-2.5 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-300 shadow-2xs hover:shadow-xs flex items-center justify-center py-1 transition-colors cursor-pointer shrink-0"
+                    class="h-8 px-3 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-300 shadow-2xs hover:shadow-xs flex items-center justify-center gap-1.5 py-1 transition-colors cursor-pointer shrink-0"
                     :title="brand.name"
                   >
                     <img 
-                      v-if="brand.logoUrl"
+                      v-if="brand.logoUrl && !failedBrandLogos[brand.id]"
                       :src="brand.logoUrl" 
                       :alt="brand.name" 
-                      class="max-h-[14px] max-w-[52px] w-auto h-auto object-contain"
+                      class="w-4 h-4 object-contain shrink-0"
                       loading="lazy"
+                      @error="markLogoFailed(brand.id)"
                     />
-                    <span v-else class="text-[11px] font-semibold text-zinc-700">{{ brand.name }}</span>
+                    <span class="text-[11px] font-semibold text-zinc-700 whitespace-nowrap">{{ brand.name }}</span>
                   </router-link>
                 </div>
               </div>
@@ -644,6 +651,11 @@ const highlightIcons: Record<string, string> = {
 }
 
 const getHighlightIcon = (iconKey?: string) => highlightIcons[iconKey || 'sparkles'] || highlightIcons.sparkles
+
+const failedBrandLogos = ref<Record<number, boolean>>({})
+const markLogoFailed = (brandId: number) => {
+  failedBrandLogos.value[brandId] = true
+}
 </script>
 
 <style scoped>
