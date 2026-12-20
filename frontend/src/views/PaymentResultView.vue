@@ -5,8 +5,7 @@
       <div class="flex items-center justify-between pb-4 border-b border-zinc-100">
         <div class="flex items-center gap-2.5">
           <span
-            class="px-2.5 py-1 rounded-lg text-xs font-bold text-white"
-            :class="gateway === 'MOMO' ? 'bg-[#a50064]' : 'bg-[#005baa]'"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-[#005baa]"
           >
             {{ gatewayLabel }}
           </span>
@@ -68,7 +67,7 @@
           <template v-if="orderCode"> · Mã đơn: <span class="font-mono">{{ orderCode }}</span></template>
         </p>
         <p v-if="!isSuccess" class="text-[11px] text-zinc-400 pt-1">
-          Bạn có thể vào mục Đơn hàng để thử thanh toán lại hoặc đổi sang phương thức khác (VietQR, MoMo, COD).
+          Bạn có thể vào mục Đơn hàng để thử thanh toán lại hoặc đổi sang phương thức khác (VietQR, COD).
         </p>
       </div>
 
@@ -101,7 +100,7 @@ const processing = ref(false)
 const completedStatus = ref<'SUCCESS' | 'FAILED' | null>(null)
 
 const gateway = computed(() => String(route.query.gateway || 'VNPAY').toUpperCase())
-const gatewayLabel = computed(() => (gateway.value === 'MOMO' ? 'Ví MoMo' : 'VNPay'))
+const gatewayLabel = computed(() => 'VNPay')
 const orderCode = computed(() => String(route.query.orderCode || route.query.orderId || ''))
 const amount = computed(() => Number(route.query.amount || 0))
 const isSimulated = computed(() => route.query.simulated === 'true')

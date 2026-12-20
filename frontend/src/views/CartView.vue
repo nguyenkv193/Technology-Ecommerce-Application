@@ -284,14 +284,6 @@
                 <PaymentMethodLogo method="VNPAY" />
                 <span class="text-zinc-800 leading-tight">VNPay (ATM / QR)</span>
               </label>
-              <label
-                class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition"
-                :class="checkoutForm.paymentMethod === 'MOMO' ? 'border-zinc-900 bg-white shadow-2xs' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-400'"
-              >
-                <input type="radio" value="MOMO" v-model="checkoutForm.paymentMethod" class="accent-zinc-900 shrink-0" />
-                <PaymentMethodLogo method="MOMO" />
-                <span class="text-zinc-800 leading-tight">Ví MoMo</span>
-              </label>
             </div>
           </div>
 
@@ -685,7 +677,7 @@ const handleCheckout = async () => {
       await Promise.all([cartStore.fetchCart(), authStore.fetchProfile()])
       checkoutForm.pointsToUse = 0
 
-      if (res.data.paymentMethod === 'VNPAY' || res.data.paymentMethod === 'MOMO') {
+      if (res.data.paymentMethod === 'VNPAY') {
         try {
           const payRes = await orderApi.createPaymentUrl(res.data.id)
           if (payRes.success && payRes.data?.paymentUrl) {

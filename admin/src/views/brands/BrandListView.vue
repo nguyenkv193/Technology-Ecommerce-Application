@@ -146,11 +146,12 @@
     </div>
 
     <!-- Brand Form Modal -->
-    <div
-      v-if="isModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm"
-      @click.self="isModalOpen = false"
-    >
+    <Teleport to="body">
+      <div
+        v-if="isModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm"
+        @click.self="isModalOpen = false"
+      >
       <div class="w-full max-w-md bg-white border border-zinc-200 rounded-xl p-5 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
           <h3 class="text-sm font-semibold text-zinc-900">
@@ -229,7 +230,8 @@
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </Teleport>
 
     <!-- Confirm Delete Modal -->
     <ConfirmModal

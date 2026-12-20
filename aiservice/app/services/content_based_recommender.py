@@ -1,4 +1,4 @@
-import re
+from app.services.product_preprocessor import product_document
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -14,21 +14,13 @@ class ContentBasedRecommender:
         self.products: list[ProductFeatureItem] = []
         self.product_id_to_idx: dict[int, int] = {}
 
-    def _extract_content_text(self, product: ProductFeatureItem) -> str:
-        description = re.sub(r"<[^>]+>", " ", product.description)
-        tokens = [product.name, product.brand, product.category, description]
-        for attribute in product.attributes:
-            name, value = attribute.get("name", ""), attribute.get("value", "")
-            tokens.append(f"{name} {value} {name}_{value}")
-        return " ".join(tokens)
-
     def fit(self, products: list[ProductFeatureItem]):
         self.products = list(products)
         self.product_id_to_idx = {p.id: idx for idx, p in enumerate(products)}
         self.tfidf_matrix = None
         if products:
             self.tfidf_matrix = self.vectorizer.fit_transform(
-                [self._extract_content_text(p) for p in products]
+                [product_document(p) for p in products]
             )
 
     def _rank(self, scores, excluded: set[int], limit: int, category=None):

@@ -214,6 +214,7 @@ export interface Product {
   minPrice?: number
   maxPrice?: number
   totalStock?: number
+  soldCount?: number
   status?: string
   attributes?: ProductAttribute[]
   variants?: ProductVariant[]
@@ -285,7 +286,7 @@ export interface Order {
   pointsUsed?: number
   pointsEarned?: number
   orderStatus: 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED'
-  paymentMethod: 'COD' | 'VNPAY' | 'MOMO' | 'BANK_TRANSFER'
+  paymentMethod: 'COD' | 'VNPAY' | 'BANK_TRANSFER'
   paymentStatus: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED'
   paymentExpiresAt?: string | null
   paidAt?: string | null

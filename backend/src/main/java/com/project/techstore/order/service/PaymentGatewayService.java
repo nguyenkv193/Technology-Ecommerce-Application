@@ -1,6 +1,5 @@
 package com.project.techstore.order.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
@@ -16,11 +15,9 @@ import com.project.techstore.order.repository.PaymentTransactionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.RestClient;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -64,24 +61,6 @@ public class PaymentGatewayService {
     @Value("${payment.vnpay.return-url:http://localhost:8080/api/v1/payments/vnpay/return}")
     private String vnpReturnUrl;
 
-    @Value("${payment.momo.partner-code:}")
-    private String momoPartnerCode;
-
-    @Value("${payment.momo.access-key:}")
-    private String momoAccessKey;
-
-    @Value("${payment.momo.secret-key:}")
-    private String momoSecretKey;
-
-    @Value("${payment.momo.endpoint:https://test-payment.momo.vn/v2/gateway/api/create}")
-    private String momoEndpoint;
-
-    @Value("${payment.momo.return-url:http://localhost:3000/payment/result}")
-    private String momoReturnUrl;
-
-    @Value("${payment.momo.ipn-url:http://localhost:8080/api/v1/payments/momo/ipn}")
-    private String momoIpnUrl;
-
     @Transactional(readOnly = true)
     public PaymentUrlResponse createPaymentUrl(Long userId, Long orderId, boolean isAdmin, String clientIp) {
         Order order = orderRepository.findWithDetailsById(orderId)
@@ -99,9 +78,6 @@ public class PaymentGatewayService {
 
         if (order.getPaymentMethod() == PaymentMethod.VNPAY) {
             return createVnPayUrl(order, clientIp);
-        }
-        if (order.getPaymentMethod() == PaymentMethod.MOMO) {
-            return createMoMoUrl(order);
         }
         throw new AppException(ErrorCode.INVALID_REQUEST, "Phương thức thanh toán này không hỗ trợ tạo liên kết cổng thanh toán");
     }
@@ -145,84 +121,6 @@ public class PaymentGatewayService {
                 .gateway("VNPAY")
                 .simulated(false)
                 .build();
-    }
-
-    private PaymentUrlResponse createMoMoUrl(Order order) {
-        if (!isMoMoConfigured()) {
-            String simUrl = frontendReturnUrl
-                    + "?gateway=MOMO&simulated=true&orderCode=" + encode(order.getOrderCode())
-                    + "&amount=" + order.getFinalAmount().longValue();
-            return PaymentUrlResponse.builder()
-                    .paymentUrl(simUrl)
-                    .gateway("MOMO")
-                    .simulated(true)
-                    .build();
-        }
-
-        String requestId = UUID.randomUUID().toString();
-        String orderId = order.getOrderCode();
-        String amount = String.valueOf(order.getFinalAmount().longValue());
-        String orderInfo = "Thanh toan don hang " + order.getOrderCode();
-        String redirectUrl = momoReturnUrl + (momoReturnUrl.contains("?") ? "&" : "?") + "gateway=MOMO";
-        String extraData = "";
-        String requestType = "captureWallet";
-
-        String rawSignature = "accessKey=" + momoAccessKey.trim()
-                + "&amount=" + amount
-                + "&extraData=" + extraData
-                + "&ipnUrl=" + momoIpnUrl
-                + "&orderId=" + orderId
-                + "&orderInfo=" + orderInfo
-                + "&partnerCode=" + momoPartnerCode.trim()
-                + "&redirectUrl=" + redirectUrl
-                + "&requestId=" + requestId
-                + "&requestType=" + requestType;
-
-        String signature = hmacHex("HmacSHA256", momoSecretKey.trim(), rawSignature);
-
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("partnerCode", momoPartnerCode.trim());
-        body.put("partnerName", "TechStore");
-        body.put("storeId", "TechStore");
-        body.put("requestId", requestId);
-        body.put("amount", Long.parseLong(amount));
-        body.put("orderId", orderId);
-        body.put("orderInfo", orderInfo);
-        body.put("redirectUrl", redirectUrl);
-        body.put("ipnUrl", momoIpnUrl);
-        body.put("lang", "vi");
-        body.put("extraData", extraData);
-        body.put("requestType", requestType);
-        body.put("signature", signature);
-
-        try {
-            String responseText = RestClient.create()
-                    .post()
-                    .uri(momoEndpoint)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .body(String.class);
-
-            JsonNode json = objectMapper.readTree(responseText);
-            int resultCode = json.path("resultCode").asInt(-1);
-            String payUrl = json.path("payUrl").asText("");
-            if (resultCode != 0 || !StringUtils.hasText(payUrl)) {
-                String message = json.path("message").asText("Không thể tạo giao dịch MoMo");
-                throw new AppException(ErrorCode.INVALID_REQUEST, "MoMo từ chối tạo giao dịch: " + message);
-            }
-
-            return PaymentUrlResponse.builder()
-                    .paymentUrl(payUrl)
-                    .gateway("MOMO")
-                    .simulated(false)
-                    .build();
-        } catch (AppException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error("Lỗi gọi MoMo API cho đơn hàng {}: {}", order.getOrderCode(), e.getMessage());
-            throw new AppException(ErrorCode.INTERNAL_SERVER_ERROR, "Không thể kết nối cổng thanh toán MoMo");
-        }
     }
 
     @Transactional
@@ -289,62 +187,6 @@ public class PaymentGatewayService {
     }
 
     @Transactional
-    public void processMoMoIpn(Map<String, Object> payload) {
-        if (!isMoMoConfigured()) {
-            throw new AppException(ErrorCode.INVALID_REQUEST, "MoMo chưa được cấu hình");
-        }
-
-        String partnerCode = String.valueOf(payload.getOrDefault("partnerCode", ""));
-        String orderId = String.valueOf(payload.getOrDefault("orderId", ""));
-        String requestId = String.valueOf(payload.getOrDefault("requestId", ""));
-        String amount = String.valueOf(payload.getOrDefault("amount", ""));
-        String orderInfo = String.valueOf(payload.getOrDefault("orderInfo", ""));
-        String orderType = String.valueOf(payload.getOrDefault("orderType", ""));
-        String transId = String.valueOf(payload.getOrDefault("transId", ""));
-        String resultCode = String.valueOf(payload.getOrDefault("resultCode", ""));
-        String message = String.valueOf(payload.getOrDefault("message", ""));
-        String payType = String.valueOf(payload.getOrDefault("payType", ""));
-        String responseTime = String.valueOf(payload.getOrDefault("responseTime", ""));
-        String extraData = String.valueOf(payload.getOrDefault("extraData", ""));
-        String signature = String.valueOf(payload.getOrDefault("signature", ""));
-
-        String rawSignature = "accessKey=" + momoAccessKey.trim()
-                + "&amount=" + amount
-                + "&extraData=" + extraData
-                + "&message=" + message
-                + "&orderId=" + orderId
-                + "&orderInfo=" + orderInfo
-                + "&orderType=" + orderType
-                + "&partnerCode=" + partnerCode
-                + "&payType=" + payType
-                + "&requestId=" + requestId
-                + "&responseTime=" + responseTime
-                + "&resultCode=" + resultCode
-                + "&transId=" + transId;
-
-        String expectedSignature = hmacHex("HmacSHA256", momoSecretKey.trim(), rawSignature);
-        if (!constantTimeEquals(expectedSignature, signature)) {
-            throw new AppException(ErrorCode.UNAUTHORIZED, "Chữ ký MoMo IPN không hợp lệ");
-        }
-
-        Order order = orderRepository.findWithDetailsByNormalizedOrderCode(orderId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND, "Không tìm thấy đơn hàng: " + orderId));
-
-        if (order.getPaymentStatus() == PaymentStatus.PAID) {
-            return;
-        }
-
-        String gatewayTxId = "MOMO-" + (StringUtils.hasText(transId) ? transId : requestId);
-        if ("0".equals(resultCode)) {
-            markOrderPaid(order, "MOMO", gatewayTxId, order.getFinalAmount(), "MoMo IPN", toJsonSafe(payload));
-        } else {
-            order.setPaymentStatus(PaymentStatus.FAILED);
-            orderRepository.save(order);
-            saveTransaction(order, "MOMO", gatewayTxId, order.getFinalAmount(), "FAILED", "MoMo failed: " + message, toJsonSafe(payload));
-        }
-    }
-
-    @Transactional
     public OrderResponse confirmSimulatedPayment(Long userId, boolean isAdmin, String orderCode, String status) {
         Order order = orderRepository.findWithDetailsByNormalizedOrderCode(orderCode)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND, "Không tìm thấy đơn hàng: " + orderCode));
@@ -355,11 +197,8 @@ public class PaymentGatewayService {
         if (order.getPaymentMethod() == PaymentMethod.VNPAY && isVnPayConfigured()) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "VNPay Sandbox đã cấu hình key thật, không cho phép mô phỏng");
         }
-        if (order.getPaymentMethod() == PaymentMethod.MOMO && isMoMoConfigured()) {
-            throw new AppException(ErrorCode.INVALID_REQUEST, "MoMo Sandbox đã cấu hình key thật, không cho phép mô phỏng");
-        }
-        if (order.getPaymentMethod() != PaymentMethod.VNPAY && order.getPaymentMethod() != PaymentMethod.MOMO) {
-            throw new AppException(ErrorCode.INVALID_REQUEST, "Chỉ hỗ trợ mô phỏng cho đơn VNPay hoặc MoMo");
+        if (order.getPaymentMethod() != PaymentMethod.VNPAY) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Chỉ hỗ trợ mô phỏng cho đơn VNPay");
         }
         if (order.getOrderStatus() == OrderStatus.CANCELLED) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng đã bị hủy");
@@ -414,10 +253,6 @@ public class PaymentGatewayService {
 
     public boolean isVnPayConfigured() {
         return StringUtils.hasText(vnpTmnCode) && StringUtils.hasText(vnpHashSecret);
-    }
-
-    public boolean isMoMoConfigured() {
-        return StringUtils.hasText(momoPartnerCode) && StringUtils.hasText(momoAccessKey) && StringUtils.hasText(momoSecretKey);
     }
 
     public boolean verifyVnPaySignature(Map<String, String> queryParams) {

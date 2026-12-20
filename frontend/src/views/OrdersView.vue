@@ -438,7 +438,7 @@
               Mở mã VietQR
             </button>
             <button
-              v-else-if="(draftPaymentMethod === 'VNPAY' || draftPaymentMethod === 'MOMO') && canChangePaymentMethod(selectedOrder)"
+              v-else-if="draftPaymentMethod === 'VNPAY' && canChangePaymentMethod(selectedOrder)"
               type="button"
               :disabled="changingMethodOrderId === selectedOrder.id"
               @click="payModalWithGateway"
@@ -482,19 +482,18 @@ const orders = ref<Order[]>([])
 const loading = ref<boolean>(true)
 const qrOrder = ref<Order | null>(null)
 const selectedOrder = ref<Order | null>(null)
-const draftPaymentMethod = ref<'COD' | 'BANK_TRANSFER' | 'VNPAY' | 'MOMO'>('COD')
+const draftPaymentMethod = ref<'COD' | 'BANK_TRANSFER' | 'VNPAY'>('COD')
 const defaultImage = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60'
 
-const paymentMethodOptions: { value: 'COD' | 'BANK_TRANSFER' | 'VNPAY' | 'MOMO'; label: string; desc: string }[] = [
+const paymentMethodOptions: { value: 'COD' | 'BANK_TRANSFER' | 'VNPAY'; label: string; desc: string }[] = [
   { value: 'COD', label: 'COD', desc: 'Tiền mặt' },
   { value: 'BANK_TRANSFER', label: 'VietQR', desc: 'Chuyển khoản' },
-  { value: 'VNPAY', label: 'VNPay', desc: 'ATM / QR' },
-  { value: 'MOMO', label: 'MoMo', desc: 'Ví điện tử' }
+  { value: 'VNPAY', label: 'VNPay', desc: 'ATM / QR' }
 ]
 
 const openOrderDetail = (order: Order) => {
   selectedOrder.value = order
-  draftPaymentMethod.value = (order.paymentMethod as 'COD' | 'BANK_TRANSFER' | 'VNPAY' | 'MOMO') || 'COD'
+  draftPaymentMethod.value = (order.paymentMethod as 'COD' | 'BANK_TRANSFER' | 'VNPAY') || 'COD'
 }
 
 const pageSize = 5
@@ -557,7 +556,7 @@ const getStatusBadgeClass = (status: string): string => {
 const changingMethodOrderId = ref<number | null>(null)
 
 const isQrPaymentMethod = (method?: string) => method === 'BANK_TRANSFER'
-const isGatewayPaymentMethod = (method?: string) => method === 'VNPAY' || method === 'MOMO'
+const isGatewayPaymentMethod = (method?: string) => method === 'VNPAY'
 
 const canPayWithVietQr = (order: Order): boolean =>
   isQrPaymentMethod(order.paymentMethod) &&
@@ -628,9 +627,7 @@ const getPaymentLabel = (order: Order): string => {
       ? 'VietQR'
       : order.paymentMethod === 'VNPAY'
         ? 'VNPay'
-        : order.paymentMethod === 'MOMO'
-          ? 'MoMo'
-          : order.paymentMethod || 'COD'
+        : order.paymentMethod || 'COD'
   if (order.paymentStatus === 'PAID') return `${methodLabel} • Đã thanh toán`
   if (order.paymentStatus === 'REFUNDED') return `${methodLabel} • Đã hoàn tiền`
   if (order.paymentStatus === 'FAILED') return `${methodLabel} • Thất bại`

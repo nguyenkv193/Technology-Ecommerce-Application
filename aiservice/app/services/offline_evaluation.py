@@ -7,7 +7,6 @@ from app.models.schemas import (
     UserInteractionItem,
 )
 from app.services.content_based_recommender import ContentBasedRecommender
-from app.services.hybrid_recommender import HybridRecommender
 from app.services.item_based_collaborative_recommender import ItemBasedCollaborativeRecommender
 
 
@@ -64,30 +63,18 @@ def evaluate_recommenders(
     content_model.fit(products)
     collaborative_model = ItemBasedCollaborativeRecommender()
     collaborative_model.fit(products, training)
-    hybrid_model = HybridRecommender(content_model, collaborative_model)
-
-    popularity: dict[int, float] = defaultdict(float)
-    for interaction in training:
-        popularity[interaction.product_id] += interaction.score
-    popular_ids = sorted(popularity, key=lambda product_id: (-popularity[product_id], product_id))
 
     sums: dict[str, list[float]] = {
-        "popularity": [0.0, 0.0, 0.0],
         "content_based": [0.0, 0.0, 0.0],
         "collaborative": [0.0, 0.0, 0.0],
-        "hybrid": [0.0, 0.0, 0.0],
     }
     for _, train_items, test_items in evaluation_users:
         history = [UserInteractionItem(product_id=item.product_id, score=item.score) for item in train_items]
-        seen = {item.product_id for item in train_items}
         relevant = {item.product_id for item in test_items}
-        candidate_popular = [product_id for product_id in popular_ids if product_id not in seen][:k]
 
         recommendations = {
-            "popularity": candidate_popular,
             "content_based": [item.product_id for item in content_model.recommend_for_user(history, k)],
             "collaborative": [item.product_id for item in collaborative_model.recommend_for_user(history, k)],
-            "hybrid": [item.product_id for item in hybrid_model.recommend_for_user(history, k, "hybrid")[1]],
         }
         for method, product_list in recommendations.items():
             values = _metrics(product_list, relevant, k)

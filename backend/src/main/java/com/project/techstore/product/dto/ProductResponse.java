@@ -59,6 +59,9 @@ public class ProductResponse {
     @Schema(description = "Tổng tồn kho các biến thể", example = "100")
     private Integer totalStock;
 
+    @Schema(description = "Tổng số lượng đã bán (đơn đã giao & đã thanh toán)", example = "25")
+    private Long soldCount;
+
     @Schema(description = "Trạng thái", example = "ACTIVE")
     private String status;
 
@@ -122,6 +125,7 @@ public class ProductResponse {
                 .minPrice(min)
                 .maxPrice(max)
                 .totalStock(stockSum)
+                .soldCount(0L)
                 .status(product.getStatus() != null ? product.getStatus().name() : null)
                 .variants(variantDtos)
                 .createdAt(product.getCreatedAt())

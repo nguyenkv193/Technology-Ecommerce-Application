@@ -206,7 +206,7 @@ def test_background_refresh_recovers_after_backend_startup_failure(state, monkey
     asyncio.run(run())
 
 
-def test_offline_evaluation_includes_all_four_models(products):
+def test_offline_evaluation_includes_content_and_collaborative(products):
     t1 = datetime(2026, 1, 1, tzinfo=timezone.utc)
     t2 = datetime(2026, 1, 2, tzinfo=timezone.utc)
     train_interactions = [
@@ -221,7 +221,7 @@ def test_offline_evaluation_includes_all_four_models(products):
     ]
     report = evaluate_recommenders(products, train_interactions, test_interactions, k=2)
     metrics = report["metrics"]
-    expected_models = {"popularity", "content_based", "collaborative", "hybrid"}
+    expected_models = {"content_based", "collaborative"}
     assert set(metrics.keys()) == expected_models
     for m in expected_models:
         assert f"precision@2" in metrics[m]

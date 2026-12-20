@@ -35,17 +35,6 @@
   >
     <img src="/payments/vnpay.png" alt="VNPay" class="w-full h-full object-contain" />
   </span>
-
-  <!-- MoMo -->
-  <span
-    v-else-if="method === 'MOMO'"
-    class="inline-flex items-center justify-center bg-white border border-zinc-200/80 shrink-0 overflow-hidden"
-    :class="size === 'sm' ? 'w-5 h-5 rounded-md p-0.5' : 'w-7 h-7 rounded-lg p-0.5'"
-    title="Ví MoMo"
-    aria-hidden="true"
-  >
-    <img src="/payments/momo.png" alt="MoMo" class="w-full h-full object-contain rounded-xs" />
-  </span>
 </template>
 
 <script setup lang="ts">
