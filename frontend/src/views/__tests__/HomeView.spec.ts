@@ -75,8 +75,8 @@ describe('HomeView.vue', () => {
     })
     await flushPromises()
 
-    expect(catalogApi.getBestSellers).toHaveBeenCalledWith(4)
-    expect(recommendationApi.getPersonalized).toHaveBeenCalledWith(4)
+    expect(catalogApi.getBestSellers).toHaveBeenCalledWith(10)
+    expect(recommendationApi.getPersonalized).toHaveBeenCalledWith(10)
   })
 
   it('renders enterprise brand promises and service guarantees', () => {
@@ -91,9 +91,9 @@ describe('HomeView.vue', () => {
       }
     })
 
-    expect(wrapper.text()).toContain('100% Chính hãng')
-    expect(wrapper.text()).toContain('Giao hỏa tốc 2H')
-    expect(wrapper.text()).toContain('Bảo hành 12 tháng')
-    expect(wrapper.text()).toContain('Đổi mới 30 ngày')
+    expect(wrapper.text()).toContain('100% Chính Hãng')
+    expect(wrapper.text()).toContain('Giao Hỏa Tốc 2H')
+    expect(wrapper.text()).toContain('Bảo Hành 12 Tháng')
+    expect(wrapper.text()).toContain('Đổi Mới 30 Ngày')
   })
 })

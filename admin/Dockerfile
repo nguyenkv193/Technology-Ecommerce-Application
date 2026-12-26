@@ -12,6 +12,7 @@ COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
+ARG VITE_STOREFRONT_URL
 RUN npm run build
 
 # Stage 2: Serve bằng Nginx Alpine siêu nhẹ

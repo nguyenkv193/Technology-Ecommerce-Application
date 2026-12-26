@@ -208,10 +208,11 @@ const emit = defineEmits<{
   (e: 'confirmed', order: Order): void
 }>()
 
-const bankId = import.meta.env.VITE_VIETQR_BANK_ID || 'VCB'
-const bankName = import.meta.env.VITE_VIETQR_BANK_NAME || 'Vietcombank'
-const accountNo = import.meta.env.VITE_VIETQR_ACCOUNT_NO || '0000000001'
-const accountName = import.meta.env.VITE_VIETQR_ACCOUNT_NAME || 'Techstore Ecommerce'
+import { storeConfig } from '@/storeConfig'
+const bankId = storeConfig.bankId || 'VCB'
+const bankName = storeConfig.bankName || 'Vietcombank'
+const accountNo = storeConfig.accountNo || '0000000001'
+const accountName = storeConfig.accountName || 'Techstore Ecommerce'
 
 const DEFAULT_EXPIRE_SECONDS = 15 * 60
 const POLL_INTERVAL_MS = 4000

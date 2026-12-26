@@ -13,6 +13,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
@@ -77,6 +78,20 @@ class AiRecommendationClientTest {
         });
         var client = new AiRecommendationClient(RestClient.builder(), baseUrl, 3000);
         assertThrows(IllegalStateException.class, () -> client.similar(1L, 4));
+    }
+
+    @Test
+    void wrapsRequestCancellationForBothRecommendationEndpoints() {
+        var cancellation = new CancellationException("request cancelled");
+        var builder = RestClient.builder().requestInterceptor((request, body, execution) -> {
+            throw cancellation;
+        });
+        var client = new AiRecommendationClient(builder, baseUrl, 300);
+
+        assertSame(cancellation, assertThrows(RestClientException.class,
+                () -> client.similar(1L, 4)).getCause());
+        assertSame(cancellation, assertThrows(RestClientException.class,
+                () -> client.forUser(List.of(), 4)).getCause());
     }
 
     @Test

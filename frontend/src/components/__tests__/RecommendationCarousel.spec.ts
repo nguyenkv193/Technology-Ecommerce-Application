@@ -36,8 +36,8 @@ describe('RecommendationCarousel.vue', () => {
       }
     })
 
-    const skeletons = wrapper.findAll('.animate-pulse')
-    expect(skeletons.length).toBe(4)
+    const skeletons = wrapper.findAll('.aspect-square.bg-zinc-100')
+    expect(skeletons.length).toBe(5)
   })
 
   it('renders error message and emits retry on button click', async () => {

@@ -7,6 +7,19 @@ import { useAuthStore } from '@/stores/auth'
 import { orderApi } from '@/api/orderApi'
 import { behaviorApi } from '@/api/behaviorApi'
 
+vi.mock('@/api/vietnamAddressApi', () => ({
+  vietnamAddressApi: { getProvinces: vi.fn().mockResolvedValue([]) }
+}))
+vi.mock('@/api/authApi', () => ({
+  authApi: {
+    getAddresses: vi.fn().mockResolvedValue({
+      success: true,
+      data: [{ id: 1, isDefault: true, recipientName: 'Nguyen Van A',
+        phone: '0901234567', fullAddress: '123 Cong Quynh, Quan 1, TP HCM' }]
+    })
+  }
+}))
+
 vi.mock('@/api/orderApi', () => ({
   orderApi: {
     checkout: vi.fn()
@@ -139,6 +152,7 @@ describe('CartView.vue', () => {
       data: mockOrder as any
     })
     const fetchCartSpy = vi.spyOn(cartStore, 'fetchCart').mockResolvedValue()
+    vi.spyOn(authStore, 'fetchProfile').mockResolvedValue()
 
     const wrapper = mount(CartView, {
       global: {
@@ -148,14 +162,16 @@ describe('CartView.vue', () => {
       }
     })
 
-    const addressInput = wrapper.find('textarea')
-    await addressInput.setValue('123 Cong Quynh, Quan 1, TP HCM')
+    await flushPromises()
+    fetchCartSpy.mockClear()
 
     const form = wrapper.find('form')
     await form.trigger('submit')
     await flushPromises()
 
-    expect(orderApi.checkout).toHaveBeenCalled()
+    expect(orderApi.checkout).toHaveBeenCalledWith(expect.objectContaining({
+      shippingAddress: '123 Cong Quynh, Quan 1, TP HCM'
+    }))
     expect(behaviorApi.track).toHaveBeenCalledWith('PURCHASE', 100, 'order=ORD-2026-999')
     expect(fetchCartSpy).toHaveBeenCalled()
     expect(wrapper.text()).toContain('Đặt Hàng Thành Công')

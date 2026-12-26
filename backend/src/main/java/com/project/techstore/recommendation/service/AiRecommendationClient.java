@@ -7,9 +7,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 
 @Component
 public class AiRecommendationClient {
@@ -29,12 +31,20 @@ public class AiRecommendationClient {
     public List<AiItem> forUser(List<UserInteractionExportDto> interactions, int limit) {
         var body = new UserRequest(interactions.stream()
                 .map(i -> new Interaction(i.getProductId(), i.getScore())).toList(), limit);
-        return requireItems(client.post().uri("/recommend/user?strategy=content_based").body(body).retrieve().body(AiResult.class));
+        return fetch(client.post().uri("/recommend/user?strategy=content_based").body(body));
     }
 
     public List<AiItem> similar(Long productId, int limit) {
-        return requireItems(client.get().uri("/recommend/similar/{id}?limit={limit}", productId, limit)
-                .retrieve().body(AiResult.class));
+        return fetch(client.get().uri("/recommend/similar/{id}?limit={limit}", productId, limit));
+    }
+
+    private List<AiItem> fetch(RestClient.RequestHeadersSpec<?> request) {
+        try {
+            return requireItems(request.retrieve().body(AiResult.class));
+        } catch (CancellationException ex) {
+            // The JDK request future can be cancelled before Spring wraps a read timeout.
+            throw new RestClientException("AI recommendation request was cancelled", ex);
+        }
     }
 
     private List<AiItem> requireItems(AiResult result) {

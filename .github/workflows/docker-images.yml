@@ -21,6 +21,8 @@ jobs:
             context: backend
           - service: frontend
             context: frontend
+          - service: admin
+            context: admin
           - service: ai-service
             context: aiservice
     # Inherit the caller's token permissions: write access exists only for publish.
@@ -32,11 +34,21 @@ jobs:
         id: image
         env:
           SERVICE: ${{ matrix.service }}
+          CONTEXT: ${{ matrix.context }}
         run: |
-          name="ghcr.io/${GITHUB_REPOSITORY,,}-$SERVICE"
+          # Both UIs use the existing public frontend package, with distinct tags.
+          package="$SERVICE"
+          if [[ "$SERVICE" == admin ]]; then package=frontend; fi
+          name="ghcr.io/${GITHUB_REPOSITORY,,}-$package"
+          tag="v1-$SERVICE-$(git rev-parse "HEAD:$CONTEXT")"
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "sha_tag=sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if docker manifest inspect "$name:$tag" >/dev/null 2>&1; then
+            echo "cached=true" >> "$GITHUB_OUTPUT"
+            echo "Reusing $name:$tag" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: inputs.publish || steps.image.outputs.cached != 'true'
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: inputs.publish
         with:
@@ -45,24 +57,31 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: build
+        if: steps.image.outputs.cached != 'true'
         with:
           context: ./${{ matrix.context }}
           file: ./${{ matrix.context }}/Dockerfile
           platforms: linux/amd64
           push: ${{ inputs.publish }}
-          tags: |
-            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.sha_tag }}
-            ${{ steps.image.outputs.name }}:latest
+          build-args: |
+            ${{ matrix.service == 'admin' && 'VITE_STOREFRONT_URL=https://techstorevn.duckdns.org' || '' }}
+          tags: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
-      - name: Published image summary
+      - name: Publish aliases and image summary
         if: inputs.publish
         env:
+          SERVICE: ${{ matrix.service }}
           IMAGE: ${{ steps.image.outputs.name }}
-          TAG: ${{ steps.image.outputs.sha_tag }}
+          TAG: ${{ steps.image.outputs.tag }}
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
+          prefix=""
+          if [[ "$SERVICE" == admin ]]; then prefix="admin-"; fi
+          docker buildx imagetools create --prefer-index=false \
+            -t "$IMAGE:${prefix}sha-$GITHUB_SHA" -t "$IMAGE:${prefix}latest" "$IMAGE:$TAG"
+          DIGEST=${DIGEST:-reused}
           printf '### %s\n\nImage: %s:%s\n\nDigest: %s\n' "$IMAGE" "$IMAGE" "$TAG" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"

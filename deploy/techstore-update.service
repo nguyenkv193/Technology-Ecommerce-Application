@@ -1,0 +1,11 @@
+[Unit]
+Description=Pull tested TechStore application images
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+StateDirectory=techstore
+TimeoutStartSec=25min
+ExecStart=/usr/bin/flock -n /var/lib/techstore/update.lock /usr/bin/python3 /opt/techstore/update.py
