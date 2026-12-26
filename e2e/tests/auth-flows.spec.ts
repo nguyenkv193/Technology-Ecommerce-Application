@@ -59,6 +59,20 @@ test('LOG-01 fresh login has no preset account', async ({ page }) => {
   // Never display the preset password in assertion messages.
   expect(await page.locator('form input[type=password]').inputValue().then(v => v.length)).toBe(0)
   await expect(page.locator('form input[type=email]')).toHaveValue('')
+
+  const field = page.getByLabel('Mật khẩu', { exact: true })
+  await page.locator('form input[type=email]').fill(customer.email)
+  await field.fill(password)
+  await field.locator('..').locator('button').click()
+  await expect(field).toHaveAttribute('type', 'text')
+  await terms(page).check()
+  await page.getByTitle('Đóng (Esc)').click()
+  await expect(field).toBeHidden()
+  await guest(page).click()
+  await expect(field).toHaveAttribute('type', 'password')
+  await expect(field).toHaveValue('')
+  await expect(page.locator('form input[type=email]')).toHaveValue('')
+  await expect(terms(page)).not.toBeChecked()
 })
 
 for (const register of [true, false]) {

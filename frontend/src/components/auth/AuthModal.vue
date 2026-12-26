@@ -366,8 +366,8 @@ const {
 } = useForm({
   validationSchema: loginSchema,
   initialValues: {
-    email: 'nguyenvana@gmail.com',
-    password: 'Admin@123'
+    email: '',
+    password: ''
   }
 })
 
@@ -441,13 +441,12 @@ watch(
 
 const switchTab = (toLogin: boolean) => {
   authStore.authModalMode = toLogin ? 'login' : 'register'
+  showPassword.value = false
   authError.value = ''
 }
 
 const handleClose = () => {
   authStore.closeAuthModal()
-  authError.value = ''
-  agreeTerms.value = false
 }
 
 const alertForgotPassword = () => {
@@ -544,6 +543,13 @@ const onRegisterSubmit = handleRegisterSubmit(async (values) => {
 
 // Lock scroll when modal is active
 watch(() => authStore.isAuthModalOpen, (isOpen) => {
+  if (!isOpen) {
+    resetLoginForm()
+    resetRegisterForm()
+    showPassword.value = false
+    agreeTerms.value = false
+    authError.value = ''
+  }
   if (typeof document !== 'undefined') {
     if (isOpen) {
       document.body.style.overflow = 'hidden'
