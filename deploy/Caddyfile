@@ -1,14 +1,19 @@
 (api) {
+    @googleStart {
+        not host techstorevn.lemxnjuice.xyz
+        path /oauth2/authorization/google
+    }
+    redir @googleStart https://techstorevn.lemxnjuice.xyz/oauth2/authorization/google 302
     @api path /api/v1/* /oauth2/authorization/* /login/oauth2/*
     reverse_proxy @api backend:8080
 }
 
-techstorevn.duckdns.org {
+techstorevn.duckdns.org, techstorevn.lemxnjuice.xyz {
     import api
     reverse_proxy frontend:80
 }
 
-techstorevn-admin.duckdns.org {
+techstorevn-admin.duckdns.org, admin-techstorevn.lemxnjuice.xyz {
     import api
     reverse_proxy admin:80
 }
