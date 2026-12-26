@@ -523,7 +523,7 @@ const onRegisterSubmit = handleRegisterSubmit(async (values) => {
       fullName: values.fullName,
       email: values.email,
       password: values.password,
-      phoneNumber: values.phoneNumber || undefined
+      phone: values.phoneNumber?.replace(/\s+/g, '') || undefined
     })
     if (res.success) {
       await handleAuthSuccess()

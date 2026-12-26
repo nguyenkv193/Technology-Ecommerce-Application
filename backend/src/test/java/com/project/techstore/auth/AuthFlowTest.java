@@ -216,12 +216,13 @@ class AuthFlowTest {
         me(restored);
     }
 
-    @Test void storefrontPhoneRoundTrip() throws Exception {
+    @ParameterizedTest @ValueSource(strings = {"phone", "phoneNumber"})
+    void storefrontPhoneRoundTrip(String field) throws Exception {
         var input = form();
-        input.put("phoneNumber", "0312345678");
+        input.put(field, "0312345678");
         var session = send("register", input, 201);
         mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + session.get("accessToken").asText()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.phone").value(input.get("phoneNumber")));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.phone").value(input.get(field)));
     }
 
     @Test void adminOnly() throws Exception {

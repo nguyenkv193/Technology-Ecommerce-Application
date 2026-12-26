@@ -1,5 +1,6 @@
 package com.project.techstore.auth.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -34,5 +35,6 @@ public class RegisterRequest {
 
     @Pattern(regexp = "^(0|\\+84)[3|5|7|8|9][0-9]{8}$", message = "Số điện thoại không đúng định dạng")
     @Schema(description = "Số điện thoại liên hệ", example = "0987654321")
+    @JsonAlias("phoneNumber")
     private String phone;
 }

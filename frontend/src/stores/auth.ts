@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api/authApi'
-import type { User } from '@/types'
+import type { RegisterRequest, User } from '@/types'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(localStorage.getItem('techstore_access_token') || null)
@@ -63,7 +63,7 @@ export const useAuthStore = defineStore('auth', () => {
     return res
   }
 
-  const register = async (userData: { email: string; password: string; fullName: string; phoneNumber?: string }) => {
+  const register = async (userData: RegisterRequest) => {
     const res = await authApi.register(userData)
     if (res.success && res.data) {
       persistSession(res.data)
