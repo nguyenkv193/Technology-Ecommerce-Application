@@ -183,6 +183,23 @@ class AuthFlowTest {
         send("register", input, 400);
     }
 
+    @Test void trimBeforeValidatingRegistrationAndProfile() throws Exception {
+        var input = form();
+        var name = "A".repeat(100);
+        input.put("fullName", "\u00a0 " + name + "\t");
+        var session = send("register", input, 201);
+        assertEquals(name, session.at("/user/fullName").asText());
+        var bearer = "Bearer " + session.get("accessToken").asText();
+        for (String invalid : List.of(" A ", "\u00a0A\u00a0", "A".repeat(101))) {
+            mvc.perform(put("/api/v1/users/profile").header("Authorization", bearer)
+                            .contentType("application/json").content(json.writeValueAsBytes(Map.of("fullName", invalid))))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(put("/api/v1/users/profile").header("Authorization", bearer)
+                        .contentType("application/json").content(json.writeValueAsBytes(Map.of("fullName", "  An  Nguyen  "))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.fullName").value("An  Nguyen"));
+    }
+
     @Test void credentialsAndBlock() throws Exception {
         var input = Map.of("email", EMAIL, "password", PASSWORD);
         send("login", input, 401);

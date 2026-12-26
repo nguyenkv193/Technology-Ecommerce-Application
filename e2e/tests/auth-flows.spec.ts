@@ -273,14 +273,35 @@ test('SES-07 switching users after logout', async ({ page }) => {
   await expect(account(page)).toHaveCount(0)
 })
 
-test('REG-05 names up to 100 characters match API', async ({ page }) => {
-  await api(page)
+test('REG-05 REG-06 reject invalid trimmed name lengths', async ({ page }) => {
+  const calls = await api(page)
   await open(page, true)
-  await page.getByLabel('Họ và tên').fill('A'.repeat(100))
   await terms(page).check()
-  await submit(page).click()
-  await expect(account(page)).toBeVisible()
+  for (const [value, error] of [
+    ['   ', 'Vui lòng nhập họ và tên'],
+    [' A ', 'Họ và tên tối thiểu 2 ký tự'],
+    ['A'.repeat(101), 'Họ và tên tối đa 100 ký tự'],
+  ]) {
+    await page.getByLabel('Họ và tên').fill(value)
+    await submit(page).click()
+    await expect(page.locator('.modal-card form')).toContainText(error)
+  }
+  expect(calls).not.toContain('/auth/register')
 })
+
+for (const length of [2, 51, 100]) {
+  test('REG-05 submits trimmed name of length ' + length, async ({ page }) => {
+    await api(page)
+    await open(page, true)
+    const name = length === 2 ? 'An' : 'An  ' + 'A'.repeat(length - 4)
+    await page.getByLabel('Họ và tên').fill('  ' + name + '\u00a0')
+    await terms(page).check()
+    const request = page.waitForRequest('**/auth/register', { timeout: 7000 })
+    await submit(page).click()
+    expect((await request).postDataJSON().fullName).toBe(name)
+    await expect(account(page)).toBeVisible()
+  })
+}
 
 test('REG-07 password above 32 characters blocked before submission', async ({ page }) => {
   const calls = await api(page)

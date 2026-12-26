@@ -381,9 +381,10 @@ const registerSchema = toTypedSchema(
   z.object({
     fullName: z
       .string({ required_error: 'Vui lòng nhập họ và tên' })
+      .trim()
       .min(1, 'Vui lòng nhập họ và tên')
       .min(2, 'Họ và tên tối thiểu 2 ký tự')
-      .max(50, 'Họ và tên tối đa 50 ký tự'),
+      .max(100, 'Họ và tên tối đa 100 ký tự'),
     email: z
       .string({ required_error: 'Vui lòng nhập địa chỉ email' })
       .min(1, 'Vui lòng nhập địa chỉ email')
