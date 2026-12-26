@@ -19,10 +19,10 @@ services:
       SPRINGDOC_SWAGGER_UI_ENABLED: "false"
       JWT_SECRET: ${JWT_SECRET:?Generate a new JWT key}
       AI_INTERNAL_API_KEY: ${AI_INTERNAL_API_KEY:?Set the AI key}
-      OAUTH2_GOOGLE_REDIRECT_URI: https://techstorevn.duckdns.org/login/oauth2/code/google
-      OAUTH2_FRONTEND_SUCCESS_URL: https://techstorevn.duckdns.org/oauth2/callback
-      PAYMENT_FRONTEND_RETURN_URL: https://techstorevn.duckdns.org/payment/result
-      VNPAY_RETURN_URL: https://techstorevn.duckdns.org/api/v1/payments/vnpay/return
+      OAUTH2_GOOGLE_REDIRECT_URI: https://techstorevn.lemxnjuice.xyz/login/oauth2/code/google
+      OAUTH2_FRONTEND_SUCCESS_URL: https://techstorevn.lemxnjuice.xyz/oauth2/callback
+      PAYMENT_FRONTEND_RETURN_URL: https://techstorevn.lemxnjuice.xyz/payment/result
+      VNPAY_RETURN_URL: https://techstorevn.lemxnjuice.xyz/api/v1/payments/vnpay/return
   ai-service:
     ports: !reset []
   frontend:
