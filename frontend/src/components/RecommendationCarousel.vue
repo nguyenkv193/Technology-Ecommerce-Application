@@ -259,6 +259,7 @@
             class="h-full"
             :product="item"
             :reason="item.reason"
+            :show-best-seller-badge="showBestSellerBadge"
           />
         </div>
       </div>
@@ -283,6 +284,7 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   emptyMessage?: string
   errorMessage?: string
+  showBestSellerBadge?: boolean
 }>(), {
   subtitle: '',
   badge: '',
@@ -290,7 +292,8 @@ const props = withDefaults(defineProps<{
   items: () => [],
   loading: false,
   emptyMessage: 'Đang cập nhật các gợi ý sản phẩm công nghệ phù hợp...',
-  errorMessage: ''
+  errorMessage: '',
+  showBestSellerBadge: false
 })
 
 const badgeTheme = computed(() => {
