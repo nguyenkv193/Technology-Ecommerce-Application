@@ -90,7 +90,7 @@
       <Transition name="fade-slide">
         <div 
           v-if="showStickySubNav"
-          class="fixed top-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm py-2 px-4 transition-colors"
+          class="fixed top-[calc(6.25rem+1px)] md:top-[calc(4rem+1px)] left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm py-2 px-4 transition-colors"
         >
           <div class="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto scrollbar-none px-2 sm:px-4">
             <div class="flex items-center gap-1 sm:gap-2">
@@ -116,7 +116,7 @@
     </Teleport>
 
     <!-- Main Detail Section (Left: Gallery & Details, Right: Buy Box & Offers) -->
-    <div id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div id="overview" class="scroll-mt-44 md:scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
       
       <!-- ================= LEFT COLUMN (MEDIA & STORY) ================= -->
       <div class="lg:col-span-7 space-y-6">
@@ -292,7 +292,7 @@
         </div>
 
         <!-- Section: Mô tả - Thông tin hay (Rich Product Story) -->
-        <div id="description" class="bg-white rounded-xl border border-zinc-200/80 p-6 sm:p-8 space-y-5 shadow-xs relative scroll-mt-24">
+        <div id="description" class="bg-white rounded-xl border border-zinc-200/80 p-6 sm:p-8 space-y-5 shadow-xs relative scroll-mt-44 md:scroll-mt-32">
           <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
             <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
@@ -658,12 +658,12 @@
     </div>
 
     <!-- ================= HARDWARE SPECS SECTION ================= -->
-    <div id="specs" class="pt-4 scroll-mt-24">
+    <div id="specs" class="pt-4 scroll-mt-44 md:scroll-mt-32">
       <HardwareSpecsTable :attributes="product.attributes" />
     </div>
 
     <!-- ================= CUSTOMER REVIEWS & FEEDBACK SECTION ================= -->
-    <section id="reviews" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-24">
+    <section id="reviews" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-44 md:scroll-mt-32">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-100 gap-4">
         <div>
           <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
@@ -808,7 +808,7 @@
     </section>
 
     <!-- ================= SIMILAR PRODUCTS SECTION ================= -->
-    <div id="similar" class="pt-4 scroll-mt-24">
+    <div id="similar" class="pt-4 scroll-mt-44 md:scroll-mt-32">
       <RecommendationCarousel
         title="Sản Phẩm Tương Tự & Phù Hợp"
         subtitle="Gợi ý sản phẩm từ hệ thống"
@@ -818,7 +818,7 @@
     </div>
 
     <!-- ================= FREQUENTLY ASKED QUESTIONS (FAQ) ================= -->
-    <section id="faq" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-4 shadow-xs scroll-mt-24">
+    <section id="faq" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-4 shadow-xs scroll-mt-44 md:scroll-mt-32">
       <div class="pb-3 border-b border-zinc-100">
         <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
@@ -1667,12 +1667,13 @@ const handleScroll = () => {
     return
   }
 
+  const sectionThreshold = window.matchMedia('(min-width: 768px)').matches ? 160 : 196
   const sections = ['faq', 'similar', 'reviews', 'specs', 'description', 'overview']
   for (const s of sections) {
     const el = document.getElementById(s)
     if (el) {
       const top = el.getBoundingClientRect().top
-      if (top <= 160) {
+      if (top <= sectionThreshold) {
         activeSection.value = s
         break
       }
