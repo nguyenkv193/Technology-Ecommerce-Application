@@ -1,0 +1,9 @@
+# Specs
+
+This is a directory for test plans.
+
+[Master Test Plan](master-test-plan.md) | [API](api-inventory.md) | [Authentication smoke](authentication.md)
+
+[AUTH test cases](authentication-test-cases.md)
+
+[AUTH results](auth-results.md)
