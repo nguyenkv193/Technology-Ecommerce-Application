@@ -148,27 +148,27 @@
     </div>
 
     <!-- Pricing, Payment Logos & Action Buttons -->
-    <div class="mt-3.5 pt-3 border-t border-amber-200/60 space-y-2.5">
+    <div class="product-pricing mt-3.5 pt-3 border-t border-amber-200/60 space-y-2.5">
       <div>
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-sm sm:text-base font-bold text-[#b91c1c] leading-tight">
+        <div class="price-row flex items-center gap-1.5 flex-wrap">
+          <span class="sale-price text-sm sm:text-base font-bold text-[#b91c1c] leading-tight">
             {{ formatPrice(displayPrice) }}
           </span>
           <span
             v-if="displayOriginalPrice && displayOriginalPrice > displayPrice"
-            class="text-[11px] text-zinc-400 line-through leading-tight"
+            class="original-price text-[11px] text-zinc-500 line-through leading-tight"
           >
             {{ formatPrice(displayOriginalPrice) }}
           </span>
           <span
             v-if="discountPercent > 0"
-            class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-[#991b1b] border border-red-200/80 leading-none"
+            class="discount px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-[#991b1b] border border-red-200/80 leading-none"
           >
             -{{ discountPercent }}%
           </span>
         </div>
 
-        <div class="mt-1.5 flex items-center justify-between gap-2">
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <div class="flex items-center gap-1.5">
             <PaymentMethodLogo method="COD" size="sm" />
             <PaymentMethodLogo method="BANK_TRANSFER" size="sm" />
@@ -504,6 +504,25 @@ const formatPrice = (value?: number | null): string => {
 </script>
 
 <style scoped>
+.product-pricing {
+  container-type: inline-size;
+}
+
+.sale-price, .original-price {
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 12rem) {
+  .sale-price { flex-basis: 100%; }
+}
+
+@container (max-width: 7.5rem) {
+  .price-row { gap: 4px; }
+  .sale-price { font-size: clamp(12px, 12cqi, 14px); }
+  .original-price { font-size: 10px; }
+  .discount { padding-inline: 3px; }
+}
+
 .product-magnifier {
   box-shadow: 0 0 0 3px rgb(255 255 255 / 95%), 0 5px 18px rgb(24 24 27 / 18%);
 }
