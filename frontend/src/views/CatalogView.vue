@@ -109,9 +109,9 @@
       </component>
 
       <!-- Products Grid & Pagination -->
-      <main class="lg:col-span-3 space-y-8">
-        <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-4  motion-reduce:animate-none space-y-3">
+      <main class="min-w-0 lg:col-span-3 space-y-8">
+        <div v-if="loading" class="catalog-grid">
+          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-2.5 sm:p-4 motion-reduce:animate-none space-y-3">
             <div class="bg-zinc-100 rounded-xl aspect-square"></div>
             <div class="h-3.5 bg-zinc-100 rounded w-3/4"></div>
             <div class="h-3 bg-zinc-100 rounded w-1/2"></div>
@@ -127,9 +127,10 @@
           </button>
         </div>
 
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+        <div v-else class="catalog-grid">
           <ProductCard 
             v-for="p in products" 
+            class="min-w-0 max-sm:p-2.5"
             :key="p.id" 
             :product="p" 
           />
@@ -353,6 +354,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.catalog-grid {
+  @apply grid grid-cols-2 gap-2 sm:gap-5 md:grid-cols-3;
+}
+
 dialog.filter-panel {
   margin: auto 0 0;
   width: 100%;
