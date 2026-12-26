@@ -60,3 +60,16 @@ docs/diagrams/
 aiservice/data/
 .codex/
 .unslop-anything/
+
+# Thesis documents and assets
+thesis_assets/
+
+# Generated dataset audit
+aiservice/dataset-audit.json
+
+# Database backups
+*.dump
+
+# Deployment credentials
+*.pem
+*.key
