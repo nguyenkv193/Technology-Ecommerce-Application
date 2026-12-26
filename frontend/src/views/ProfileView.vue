@@ -291,7 +291,7 @@ const handleUpdateProfile = async () => {
 
   savingProfile.value = true
   try {
-    await authStore.updateProfile({ fullName: name, phone: phone || undefined })
+    await authStore.updateProfile({ fullName: name, phone })
     toast.success('Cập nhật thông tin thành công')
   } catch (e: any) {
     toast.error(e?.message || 'Không thể cập nhật thông tin')
