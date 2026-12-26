@@ -23,7 +23,7 @@ public class UserProfileUpdateRequest {
     @JsonDeserialize(converter = FullNameConverter.class)
     private String fullName;
 
-    @Pattern(regexp = "^(0|\\+84)[35789][0-9]{8}$", message = "Số điện thoại không đúng định dạng Việt Nam")
+    @Pattern(regexp = "^$|^(0|\\+84)[35789][0-9]{8}$", message = "Số điện thoại không đúng định dạng Việt Nam")
     @Schema(description = "Số điện thoại", example = "0912345678")
     private String phone;
 

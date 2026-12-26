@@ -456,7 +456,7 @@ const loadingDivisions = reactive({
 
 const checkoutForm = reactive<CheckoutRequest>({
   recipientName: authStore.user?.fullName || '',
-  phoneNumber: authStore.user?.phoneNumber || '',
+  phoneNumber: authStore.user?.phone || authStore.user?.phoneNumber || '',
   shippingAddress: '',
   note: '',
   paymentMethod: 'COD',
@@ -519,7 +519,7 @@ const switchToNewAddress = () => {
   selectedAddressId.value = 'new'
   if (authStore.user) {
     checkoutForm.recipientName = authStore.user.fullName || ''
-    checkoutForm.phoneNumber = authStore.user.phoneNumber || ''
+    checkoutForm.phoneNumber = authStore.user.phone || authStore.user.phoneNumber || ''
   }
   updateComputedShippingAddress()
 }
@@ -596,7 +596,7 @@ const updateComputedShippingAddress = () => {
 watch(() => authStore.user, (u) => {
   if (u && selectedAddressId.value === 'new') {
     if (!checkoutForm.recipientName) checkoutForm.recipientName = u.fullName || ''
-    if (!checkoutForm.phoneNumber) checkoutForm.phoneNumber = u.phoneNumber || ''
+    if (!checkoutForm.phoneNumber) checkoutForm.phoneNumber = u.phone || u.phoneNumber || ''
   }
 })
 
