@@ -35,7 +35,7 @@
         <button
           type="button"
           @click="saveProduct"
-          :disabled="isSaving"
+          :disabled="isSaving || isLoadingData"
           class="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-2 transition-colors disabled:opacity-50"
         >
           <Loader2 v-if="isSaving" class="w-3.5 h-3.5  motion-reduce:animate-none" />
@@ -51,7 +51,7 @@
     </div>
 
     <!-- Main Form Grid -->
-    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div v-else :inert="isSaving" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left 2 Cols: Core Information, Variants & Specs -->
       <div class="lg:col-span-2 space-y-5">
         <!-- Card 1: Basic Information -->
@@ -278,42 +278,7 @@
           </div>
         </div>
 
-        <!-- Images -->
-        <div class="bg-white border border-zinc-200 rounded-xl p-5 shadow-sm space-y-4">
-          <h2 class="text-xs font-semibold uppercase text-zinc-900 pb-3 border-b border-zinc-100">
-            Hình ảnh đại diện
-          </h2>
-
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1.5">URL ảnh đại diện</label>
-            <div class="flex items-center gap-2 mb-3">
-              <input
-                v-model="thumbnailUrl"
-                type="url"
-                aria-label="URL ảnh đại diện"
-                placeholder="https://example.com/image.png"
-                class="w-full bg-white border border-zinc-200 rounded-lg px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900/10 transition-colors"
-              />
-              <ImageUploadButton folder="products" @uploaded="(url) => (thumbnailUrl = url)" />
-            </div>
-            <div
-              v-if="thumbnailUrl"
-              class="w-full h-44 rounded-lg bg-zinc-50 border border-zinc-200 overflow-hidden flex items-center justify-center p-2"
-            >
-              <img
-                :src="thumbnailUrl"
-                alt="Preview"
-                class="max-w-full max-h-full object-contain rounded"
-              />
-            </div>
-            <div
-              v-else
-              class="w-full h-32 rounded-lg bg-zinc-50 border border-dashed border-zinc-200 flex items-center justify-center text-[11px] text-zinc-400"
-            >
-              Chưa có ảnh đại diện
-            </div>
-          </div>
-        </div>
+        <ProductImages ref="gallery" :initial-urls="initialUrls" :disabled="isSaving" />
       </div>
     </div>
   </div>
@@ -326,11 +291,11 @@ import { Loader2, ArrowLeft, Plus, Trash2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import ProductSpecsEditor from '@/components/products/ProductSpecsEditor.vue'
 import CustomSelect, { type CustomSelectOption } from '@/components/common/CustomSelect.vue'
-import ImageUploadButton from '@/components/common/ImageUploadButton.vue'
+import ProductImages from '@/components/products/ProductImages.vue'
 import { fetchProductById, createProduct, updateProduct, type ProductFormData } from '@/api/products'
 import { fetchCategories } from '@/api/categories'
 import { fetchBrands } from '@/api/brands'
-import type { Category, Brand, ProductAttribute, ProductImage, ProductStatus, ProductVariant } from '@/types'
+import type { Category, Brand, ProductAttribute, ProductStatus, ProductVariant } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -389,8 +354,8 @@ const form = reactive<{
   variants: [createDefaultVariant()]
 })
 
-const thumbnailUrl = ref('')
-const existingImages = ref<ProductImage[]>([])
+const initialUrls = ref<string[]>([])
+const gallery = ref<InstanceType<typeof ProductImages>>()
 const formAttributes = ref<ProductAttribute[]>([])
 
 function autoGenerateSlug() {
@@ -453,9 +418,8 @@ async function loadProductDetail() {
       form.variants = [createDefaultVariant()]
     }
 
-    existingImages.value = product.images ? [...product.images] : []
     const thumb = product.images?.find((img) => img.isThumbnail)?.url || product.thumbnailUrl || product.images?.[0]?.url || ''
-    thumbnailUrl.value = thumb
+    initialUrls.value = [...new Set([thumb, ...(product.images ?? []).map(img => img.url)].filter(Boolean))]
 
     if (product.attributes) {
       formAttributes.value = product.attributes.map((a) => ({
@@ -473,6 +437,7 @@ async function loadProductDetail() {
 }
 
 async function saveProduct() {
+  if (isSaving.value || !gallery.value) return
   if (!form.name.trim() || !form.categoryId || !form.brandId) {
     toast.warning('Vui lòng nhập tên, danh mục và thương hiệu sản phẩm.')
     return
@@ -506,27 +471,10 @@ async function saveProduct() {
       value: a.value.trim()
     }))
 
-  const cleanImages: ProductImage[] = []
-  const trimmedThumb = thumbnailUrl.value.trim()
-  if (trimmedThumb) {
-    cleanImages.push({
-      url: trimmedThumb,
-      isThumbnail: true,
-      sortOrder: 0
-    })
-  }
-  existingImages.value
-    .filter((img) => img.url && img.url.trim() !== trimmedThumb)
-    .forEach((img, idx) => {
-      cleanImages.push({
-        url: img.url.trim(),
-        isThumbnail: false,
-        sortOrder: idx + 1
-      })
-    })
-
   isSaving.value = true
   try {
+    const images = await gallery.value.resolveImages()
+    if (!images) return
     const payload: ProductFormData = {
       name: form.name.trim(),
       slug: form.slug.trim(),
@@ -536,7 +484,7 @@ async function saveProduct() {
       status: form.status,
       variants: validVariants,
       attributes: cleanAttributes,
-      images: cleanImages
+      images
     }
 
     if (isEditMode.value) {
@@ -548,7 +496,7 @@ async function saveProduct() {
     }
     router.push('/products')
   } catch (err: any) {
-    toast.error(err.response?.data?.message || 'Có lỗi xảy ra khi lưu sản phẩm.')
+    toast.error(err.response?.data?.message || err.message || 'Có lỗi xảy ra khi lưu sản phẩm.')
   } finally {
     isSaving.value = false
   }

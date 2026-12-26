@@ -13,6 +13,12 @@ import java.util.List;
 @Repository
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
+    @Query("SELECT COUNT(i) > 0 FROM OrderItem i JOIN i.order o " +
+            "WHERE o.user.id = :userId AND i.variant.product.id = :productId " +
+            "AND o.orderStatus = com.project.techstore.order.entity.OrderStatus.DELIVERED " +
+            "AND o.paymentStatus = com.project.techstore.order.entity.PaymentStatus.PAID")
+    boolean hasCompletedPurchase(@Param("userId") Long userId, @Param("productId") Long productId);
+
     @Query("SELECT p.id FROM OrderItem i JOIN i.variant v JOIN v.product p JOIN i.order o " +
             "WHERE o.orderStatus = com.project.techstore.order.entity.OrderStatus.DELIVERED " +
             "AND o.paymentStatus = com.project.techstore.order.entity.PaymentStatus.PAID " +

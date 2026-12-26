@@ -38,6 +38,9 @@ export const catalogApi = {
   getReviewSummary: (productId: number): Promise<ApiResponse<ProductReviewSummary>> => 
     apiClient.get(`/reviews/product/${productId}/summary`),
     
-  submitReview: (reviewData: { productId: number; rating: number; comment: string }): Promise<ApiResponse<ProductReview>> => 
+  getReviewEligibility: (productId: number): Promise<ApiResponse<{ eligible: boolean; review?: ProductReview | null }>> =>
+    apiClient.get(`/reviews/product/${productId}/eligibility`),
+
+  submitReview: (reviewData: { productId: number; rating: number; comment: string }): Promise<ApiResponse<ProductReview>> =>
     apiClient.post('/reviews', reviewData)
 }

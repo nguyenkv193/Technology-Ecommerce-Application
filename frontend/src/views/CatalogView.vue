@@ -1,42 +1,36 @@
 <template>
   <div class="space-y-8">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-200/80 gap-4">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 border-b border-zinc-200/80 gap-4">
       <div>
         <h1 class="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight">Danh Mục Sản Phẩm Công Nghệ</h1>
         <p class="text-xs text-zinc-500 mt-1">Lọc sản phẩm theo cấu hình phần cứng, thương hiệu và mức giá đầu tư</p>
       </div>
 
       <!-- Sort Selection -->
-      <div class="flex items-center gap-2.5">
-        <span class="text-xs text-zinc-400">Sắp xếp:</span>
-        <select 
-          v-model="filters.sortBy" 
-          @change="fetchProducts"
-          class="bg-white border border-zinc-200 text-zinc-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-zinc-800 shadow-2xs"
-        >
-          <option v-if="filters.keyword.trim()" value="relevance">Phù hợp nhất</option>
-          <option value="createdAt">Mới nhất</option>
-          <option value="name">Tên A-Z</option>
-        </select>
-        <select 
-          v-model="filters.sortDirection" 
-          @change="fetchProducts"
-          class="bg-white border border-zinc-200 text-zinc-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-zinc-800 shadow-2xs"
-        >
-          <option value="DESC">Giảm dần</option>
-          <option value="ASC">Tăng dần</option>
-        </select>
+      <div class="flex items-center gap-2">
+        <button type="button" class="flex h-9 items-center gap-1.5 rounded-xl bg-zinc-900 px-2 sm:px-3 text-xs font-semibold text-white lg:hidden"
+          aria-haspopup="dialog" @click="openFilters">
+          <SlidersHorizontal v-if="!filterCount" class="size-4" aria-hidden="true" />
+          Bộ lọc
+          <span v-if="filterCount" class="rounded-full bg-white px-1.5 text-zinc-900">{{ filterCount }}</span>
+        </button>
+        <span class="hidden lg:inline text-xs text-zinc-400">Sắp xếp:</span>
+        <CatalogSortMenu v-model="filters.sortBy" label="Sắp xếp theo" :options="sortOptions" @change="applyFilters" />
+        <CatalogSortMenu v-model="filters.sortDirection" label="Thứ tự" :options="directionOptions" @change="applyFilters" />
       </div>
     </div>
 
     <!-- Main Content Layout (Sidebar + Grid) -->
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
       <!-- Filter Sidebar -->
-      <aside class="bg-white border border-zinc-200/80 rounded-2xl p-5 space-y-5 lg:sticky lg:top-24 shadow-xs">
-        <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
-          <h3 class="font-semibold text-zinc-900 text-xs uppercase">Bộ Lọc Tìm Kiếm</h3>
-          <button @click="resetFilters" class="text-xs text-zinc-500 hover:text-zinc-900 transition">Đặt lại</button>
+      <component :is="desktop ? 'aside' : 'dialog'" ref="panel" aria-labelledby="filter-title"
+        class="filter-panel bg-white lg:border lg:border-zinc-200/80 lg:rounded-2xl lg:p-5 space-y-5 lg:sticky lg:top-24 shadow-xs"
+        @cancel.prevent="cancelFilters" @click.self="onPanelClick">
+        <div class="flex items-center gap-3 border-b border-zinc-100 pb-3 max-lg:sticky max-lg:top-0 max-lg:bg-white max-lg:pt-3">
+          <h3 id="filter-title" class="flex-1 font-semibold text-zinc-900 text-sm lg:text-xs lg:uppercase">Bộ lọc tìm kiếm</h3>
+          <button @click="resetFilters" class="text-xs font-medium text-red-700">Đặt lại</button>
+          <button v-if="!desktop" aria-label="Đóng bộ lọc" class="p-2" @click="cancelFilters"><X class="size-5" /></button>
         </div>
 
         <!-- Keyword Filter -->
@@ -45,7 +39,7 @@
           <input 
             v-model="filters.keyword"
             @input="handleKeywordInput"
-            @keyup.enter="fetchProducts"
+            @keyup.enter="applyFilters"
             type="text" 
             aria-label="Từ khóa tìm kiếm"
             placeholder="Ví dụ: M3, OLED, 16GB..." 
@@ -58,7 +52,7 @@
           <label class="block text-xs font-medium text-zinc-700 mb-2">Danh mục thiết bị</label>
           <div class="space-y-1 max-h-48 overflow-y-auto pr-1">
             <label class="flex items-center gap-2 text-xs text-zinc-600 hover:text-zinc-900 cursor-pointer py-1">
-              <input type="radio" :value="null" v-model="filters.categoryId" @change="fetchProducts" class="accent-zinc-900" />
+              <input type="radio" :value="null" v-model="filters.categoryId" @change="onFilterChange" class="accent-zinc-900" />
               <span>Tất cả danh mục</span>
             </label>
             <label 
@@ -66,7 +60,7 @@
               :key="cat.id" 
               class="flex items-center gap-2 text-xs text-zinc-600 hover:text-zinc-900 cursor-pointer py-1"
             >
-              <input type="radio" :value="cat.id" v-model="filters.categoryId" @change="fetchProducts" class="accent-zinc-900" />
+              <input type="radio" :value="cat.id" v-model="filters.categoryId" @change="onFilterChange" class="accent-zinc-900" />
               <span>{{ cat.name }}</span>
             </label>
           </div>
@@ -77,7 +71,7 @@
           <label class="block text-xs font-medium text-zinc-700 mb-2">Thương hiệu</label>
           <div class="space-y-1 max-h-48 overflow-y-auto pr-1">
             <label class="flex items-center gap-2 text-xs text-zinc-600 hover:text-zinc-900 cursor-pointer py-1">
-              <input type="radio" :value="null" v-model="filters.brandId" @change="fetchProducts" class="accent-zinc-900" />
+              <input type="radio" :value="null" v-model="filters.brandId" @change="onFilterChange" class="accent-zinc-900" />
               <span>Tất cả thương hiệu</span>
             </label>
             <label 
@@ -85,7 +79,7 @@
               :key="brand.id" 
               class="flex items-center gap-2 text-xs text-zinc-600 hover:text-zinc-900 cursor-pointer py-1"
             >
-              <input type="radio" :value="brand.id" v-model="filters.brandId" @change="fetchProducts" class="accent-zinc-900" />
+              <input type="radio" :value="brand.id" v-model="filters.brandId" @change="onFilterChange" class="accent-zinc-900" />
               <span>{{ brand.name }}</span>
             </label>
           </div>
@@ -107,18 +101,17 @@
           </div>
         </div>
 
-        <button 
-          @click="fetchProducts"
-          class="w-full py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-xl shadow-xs transition"
-        >
-          Áp dụng bộ lọc
-        </button>
-      </aside>
+        <div class="max-lg:sticky max-lg:bottom-0 max-lg:bg-white max-lg:py-3">
+          <button @click="applyFilters" class="w-full py-3 lg:py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-xl shadow-xs transition">
+            Áp dụng bộ lọc
+          </button>
+        </div>
+      </component>
 
       <!-- Products Grid & Pagination -->
-      <main class="lg:col-span-3 space-y-8">
-        <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-4  motion-reduce:animate-none space-y-3">
+      <main class="min-w-0 lg:col-span-3 space-y-8">
+        <div v-if="loading" class="catalog-grid">
+          <div v-for="i in 6" :key="i" class="bg-white border border-zinc-200/80 rounded-2xl p-2.5 sm:p-4 motion-reduce:animate-none space-y-3">
             <div class="bg-zinc-100 rounded-xl aspect-square"></div>
             <div class="h-3.5 bg-zinc-100 rounded w-3/4"></div>
             <div class="h-3 bg-zinc-100 rounded w-1/2"></div>
@@ -134,9 +127,10 @@
           </button>
         </div>
 
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+        <div v-else class="catalog-grid">
           <ProductCard 
             v-for="p in products" 
+            class="min-w-0 max-sm:p-2.5"
             :key="p.id" 
             :product="p" 
           />
@@ -170,8 +164,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { SlidersHorizontal, X } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
+import CatalogSortMenu from '@/components/CatalogSortMenu.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import { catalogApi } from '@/api/catalogApi'
 import type { Product, Category, Brand } from '@/types'
@@ -208,6 +204,59 @@ const filters = reactive<FilterState>({
   sortDirection: 'DESC'
 })
 
+const sortOptions = computed(() => [
+  ...(filters.keyword.trim() ? [{ value: 'relevance', label: 'Phù hợp nhất' }] : []),
+  { value: 'createdAt', label: 'Mới nhất' },
+  { value: 'name', label: 'Tên A-Z' }
+])
+const directionOptions = [
+  { value: 'DESC', label: 'Giảm dần' },
+  { value: 'ASC', label: 'Tăng dần' }
+]
+
+const desktopQuery = window.matchMedia('(min-width: 1024px)')
+const desktop = ref(desktopQuery.matches)
+const panel = ref<HTMLElement | null>(null)
+let snapshot: FilterState | null = null
+const filterCount = computed(() => [
+  filters.keyword.trim(), filters.categoryId, filters.brandId,
+  filters.minPrice != null || filters.maxPrice != null
+].filter(Boolean).length)
+
+function openFilters() {
+  if (!(panel.value instanceof HTMLDialogElement)) return
+  snapshot = { ...filters }
+  panel.value.showModal()
+}
+
+function cancelFilters() {
+  if (snapshot) Object.assign(filters, snapshot)
+  snapshot = null
+  if (panel.value instanceof HTMLDialogElement) panel.value.close()
+}
+
+function onPanelClick(event: MouseEvent) {
+  if (panel.value instanceof HTMLDialogElement && event.clientY < panel.value.getBoundingClientRect().top) {
+    cancelFilters()
+  }
+}
+
+function applyFilters() {
+  snapshot = null
+  if (panel.value instanceof HTMLDialogElement) panel.value.close()
+  filters.page = 0
+  void fetchProducts()
+}
+
+function onFilterChange() {
+  if (!snapshot) applyFilters()
+}
+
+function syncLayout() {
+  cancelFilters()
+  desktop.value = desktopQuery.matches
+}
+
 const priceOptions = [
   { label: 'Tất cả mức giá', min: null, max: null },
   { label: 'Dưới 15 triệu', min: null, max: 15000000 },
@@ -219,7 +268,7 @@ const priceOptions = [
 const selectPriceRange = (min: number | null, max: number | null) => {
   filters.minPrice = min
   filters.maxPrice = max
-  fetchProducts()
+  onFilterChange()
 }
 
 const handleKeywordInput = () => {
@@ -236,8 +285,8 @@ const resetFilters = () => {
   filters.brandId = null
   filters.minPrice = null
   filters.maxPrice = null
-  filters.page = 0
-  fetchProducts()
+  handleKeywordInput()
+  onFilterChange()
 }
 
 const changePage = (newPage: number) => {
@@ -286,6 +335,7 @@ const fetchFilterOptions = async () => {
 }
 
 watch(() => route.query, (newQuery) => {
+  cancelFilters()
   filters.keyword = (newQuery.keyword as string) || ''
   filters.categoryId = newQuery.categoryId ? Number(newQuery.categoryId) : null
   filters.brandId = newQuery.brandId ? Number(newQuery.brandId) : null
@@ -294,8 +344,45 @@ watch(() => route.query, (newQuery) => {
   fetchProducts()
 })
 
+onBeforeUnmount(() => desktopQuery.removeEventListener('change', syncLayout))
+
 onMounted(() => {
+  desktopQuery.addEventListener('change', syncLayout)
   fetchFilterOptions()
   fetchProducts()
 })
 </script>
+
+<style scoped>
+.catalog-grid {
+  @apply grid grid-cols-2 gap-2 sm:gap-5 md:grid-cols-3;
+}
+
+dialog.filter-panel {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  padding: 0 1.25rem env(safe-area-inset-bottom);
+  border-radius: 1.5rem 1.5rem 0 0;
+  overscroll-behavior: contain;
+}
+dialog.filter-panel::backdrop { background: rgb(24 24 27 / 45%); }
+dialog.filter-panel label:has(input) { min-height: 2.5rem; }
+:global(body:has(dialog.filter-panel[open])) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.filter-panel,
+  dialog.filter-panel::backdrop {
+    transition: transform 180ms ease-in, opacity 180ms ease-in,
+      display 180ms allow-discrete, overlay 180ms allow-discrete;
+  }
+  dialog.filter-panel:not([open]) { transform: translateY(100%); }
+  dialog.filter-panel:not([open])::backdrop { opacity: 0; }
+  dialog.filter-panel[open],
+  dialog.filter-panel[open]::backdrop { transition-timing-function: ease-out; }
+  @starting-style {
+    dialog.filter-panel[open] { transform: translateY(100%); }
+    dialog.filter-panel[open]::backdrop { opacity: 0; }
+  }
+}
+</style>

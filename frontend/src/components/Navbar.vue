@@ -97,9 +97,9 @@
       </svg>
     </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-3 sm:gap-4">
+      <div class="flex flex-wrap items-center md:flex-nowrap md:h-16 md:justify-between md:gap-3 lg:gap-4">
         <!-- Logo Chính Thức -->
-        <router-link to="/" class="flex items-center gap-2 shrink-0 group py-1" title="TechStore - Trang chủ">
+        <router-link to="/" class="flex w-fit items-center gap-2 shrink-0 group py-2 md:py-1" title="TechStore - Trang chủ">
           <img 
             src="/logo.png" 
             alt="TechStore Logo" 
@@ -108,32 +108,35 @@
         </router-link>
 
         <!-- Category Mega Menu Dropdown -->
-        <CategoryMegaMenu />
+        <CategoryMegaMenu class="max-md:ml-2 max-md:flex-1" />
 
         <!-- Search Bar -->
         <div class="flex-1 max-w-xl mx-2 hidden md:block">
           <SearchBox />
         </div>
 
+        <router-link to="/products" class="nav-section" active-class="section-active">
+          <ShoppingBag class="size-4 md:hidden" aria-hidden="true" />
+          Sản phẩm
+        </router-link>
+        <router-link to="/news" class="nav-section" active-class="section-active">
+          <Newspaper class="size-4 md:hidden" aria-hidden="true" />
+          <span class="md:hidden">Tin tức</span>
+          <span class="hidden md:inline">Tin công nghệ</span>
+        </router-link>
+
         <!-- Navigation Links & Actions -->
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-0.5 sm:gap-3 shrink-0">
           <!-- Mobile Search Trigger -->
           <button 
             type="button"
             data-testid="mobile-search-trigger"
             @click="mobileSearchOpen = true"
-            class="p-2 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition md:hidden cursor-pointer" 
+            class="p-2.5 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition md:hidden cursor-pointer"
             title="Tìm kiếm trên di động"
           >
-            <Search class="w-4 h-4" />
+            <Search class="size-5" />
           </button>
-
-          <router-link to="/products" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 px-3 py-2 rounded-lg hover:bg-zinc-100 transition hidden sm:inline-block">
-            Sản phẩm
-          </router-link>
-          <router-link to="/news" class="text-xs font-medium text-zinc-600 hover:text-[#991b1b] px-3 py-2 rounded-lg hover:bg-amber-50/80 transition hidden sm:inline-block">
-            Tin công nghệ
-          </router-link>
 
           <!-- Notification Bell -->
           <div v-if="authStore.isAuthenticated" ref="notifContainer" class="relative">
@@ -154,7 +157,7 @@
 
             <div
               v-if="notifOpen"
-              class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-zinc-200/90 shadow-xl z-50 overflow-hidden"
+              class="absolute right-0 mt-2 w-96 max-md:fixed max-md:inset-x-3 max-md:top-14 max-md:w-auto bg-white rounded-2xl border border-zinc-200/90 shadow-xl z-50 overflow-hidden"
             >
               <div class="px-4 py-3 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/70">
                 <div class="text-xs font-bold text-zinc-900">Thông báo đơn hàng</div>
@@ -229,7 +232,7 @@
               <div v-else class="w-6 h-6 rounded-md bg-zinc-900 text-white font-bold text-[11px] flex items-center justify-center">
                 {{ authStore.user?.fullName?.charAt(0) || 'U' }}
               </div>
-              <span class="text-xs font-medium text-zinc-800 hidden md:inline-block max-w-[90px] truncate">
+              <span class="text-xs font-medium text-zinc-800 hidden lg:inline-block max-w-[90px] truncate">
                 {{ authStore.user?.fullName || 'Tài khoản' }}
               </span>
             </button>
@@ -302,7 +305,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { Bell, Search } from 'lucide-vue-next'
+import { Bell, Search, Newspaper, ShoppingBag } from 'lucide-vue-next'
 import CategoryMegaMenu from '@/components/CategoryMegaMenu.vue'
 import SearchBox from '@/components/SearchBox.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -387,6 +390,13 @@ const handleLogout = () => {
 </script>
 
 <style scoped>
+.nav-section {
+  @apply max-md:order-last max-md:w-1/2 flex h-11 items-center justify-center gap-1.5 whitespace-nowrap text-xs font-semibold text-zinc-700 transition-colors hover:text-red-700 md:h-9 md:rounded-lg md:px-2 md:font-medium md:hover:bg-zinc-100;
+}
+.section-active {
+  @apply text-red-700 max-md:shadow-[inset_0_-2px_currentColor];
+}
+
 @keyframes lanternSway {
   0%, 100% {
     transform: rotate(-2.5deg);

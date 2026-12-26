@@ -13,7 +13,7 @@
     <AuthModal />
 
     <!-- Global AI Chatbot Widget -->
-    <ChatWidget />
+    <ChatWidget class="support-widget" />
 
     <!-- Minimalist Bottom-Right Toast Notifications -->
     <Toaster position="bottom-right" :duration="2500" :closeButton="false" :richColors="false" theme="light" />
@@ -60,3 +60,10 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+/* Leave room for the fixed purchase bar and a gap above it. */
+main:has([data-purchase-bar]) ~ .support-widget {
+  bottom: 5rem;
+}
+</style>
