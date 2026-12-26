@@ -1,9 +1,5 @@
 <template>
-  <!-- Loading Skeleton -->
-  <div v-if="loading" class="py-24 text-center space-y-4">
-    <div class="inline-block w-10 h-10 border-3 border-red-600 border-t-transparent rounded-full  motion-reduce:animate-none"></div>
-    <div class="text-xs text-zinc-500 font-medium">Đang tải thông tin sản phẩm...</div>
-  </div>
+  <PageLoading v-if="loading" />
 
   <!-- Product Not Found -->
   <div v-else-if="!product" class="py-24 text-center space-y-3">
@@ -1108,6 +1104,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import PageLoading from '@/components/PageLoading.vue'
+import { useProductCache } from '@/stores/productCache'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import RecommendationCarousel from '@/components/RecommendationCarousel.vue'
@@ -1135,7 +1133,8 @@ const selectedVariant = ref<ProductVariant | null>(null)
 const activeImage = ref<string>('')
 const activeImageIndex = ref<number>(0)
 const quantity = ref<number>(1)
-const loading = ref<boolean>(true)
+const cache = useProductCache()
+const loading = ref(false)
 const addingToCart = ref<boolean>(false)
 const toastMessage = ref<string>('')
 
@@ -1685,8 +1684,9 @@ const loadProductData = async (id: number | string) => {
   const requestId = ++productRequestId
   const productId = Number(id)
   currentTime.value = Date.now()
-  loading.value = true
-  product.value = null
+  const cached = cache.get(productId)
+  loading.value = !cached
+  product.value = cached
   storefront.value = emptyStorefrontContent()
   selectedVariant.value = null
   activeImage.value = ''
@@ -1702,20 +1702,22 @@ const loadProductData = async (id: number | string) => {
   startCountdown()
 
   try {
-    const res = await catalogApi.getProductById(productId)
-    if (requestId !== productRequestId) return
-    if (res.success && res.data) {
+    if (!cached) {
+      const res = await catalogApi.getProductById(productId)
+      if (requestId !== productRequestId) return
+      if (!res.success || !res.data) return
       product.value = res.data
+      cache.save(res.data)
+    }
+    if (product.value) {
       selectedVariant.value = availableVariants.value[0] || null
       quantity.value = 1
       activeImage.value = galleryImages.value[0] || ''
 
       behaviorApi.track('VIEW', product.value.id)
-      await Promise.all([
-        loadStorefrontContent(product.value.id, requestId),
-        loadSimilarProducts(product.value.id),
-        loadReviews(product.value.id, requestId)
-      ])
+      void loadStorefrontContent(productId, requestId)
+      void loadSimilarProducts(productId)
+      void loadReviews(productId, requestId)
     }
   } catch (err) {
     if (requestId === productRequestId) console.error('Không thể tải chi tiết sản phẩm:', err)
@@ -1800,14 +1802,11 @@ const handleSubmitReview = async () => {
 
 watch(() => route.params.id, (newId) => {
   if (newId) loadProductData(newId as string)
-})
+}, { immediate: true })
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
   timeRefreshInterval = setInterval(() => { currentTime.value = Date.now() }, 30000)
-  if (route.params.id) {
-    loadProductData(route.params.id as string)
-  }
 })
 
 onBeforeUnmount(() => {
