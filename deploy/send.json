@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": [
+        "arn:aws:ssm:ap-south-1:363208301124:document/TechStoreDeploy",
+        "arn:aws:ec2:ap-south-1:363208301124:instance/i-0732140566a3e4faa"
+      ]
+    }
+  ]
+}

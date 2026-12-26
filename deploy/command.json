@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Run the installed TechStore release check",
+  "mainSteps": [
+    {
+      "action": "aws:runShellScript",
+      "name": "deployTechStore",
+      "inputs": {
+        "timeoutSeconds": "1560",
+        "runCommand": [
+          "systemctl start techstore-update.service"
+        ]
+      }
+    }
+  ]
+}
