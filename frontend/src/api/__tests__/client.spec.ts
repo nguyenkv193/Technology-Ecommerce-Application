@@ -102,4 +102,21 @@ describe('apiClient', () => {
 
     await expect(responseInterceptor.rejected(mockNetworkError)).rejects.toThrow('Có lỗi xảy ra, vui lòng thử lại sau.')
   })
+
+  it('preserves localStorage and flags network errors when no response is received', async () => {
+    localStorage.setItem('techstore_access_token', 'active_token')
+    localStorage.setItem('techstore_refresh_token', 'active_refresh')
+    localStorage.setItem('techstore_user', JSON.stringify({ id: 1 }))
+
+    const responseInterceptor = (apiClient.interceptors.response as any).handlers[0]
+    const networkFailure = new Error('Network Error')
+
+    await expect(responseInterceptor.rejected(networkFailure)).rejects.toMatchObject({
+      message: 'Không thể kết nối đến máy chủ, vui lòng kiểm tra mạng và thử lại.',
+      isNetworkError: true
+    })
+    expect(localStorage.getItem('techstore_access_token')).toBe('active_token')
+    expect(localStorage.getItem('techstore_refresh_token')).toBe('active_refresh')
+    expect(localStorage.getItem('techstore_user')).toBe(JSON.stringify({ id: 1 }))
+  })
 })

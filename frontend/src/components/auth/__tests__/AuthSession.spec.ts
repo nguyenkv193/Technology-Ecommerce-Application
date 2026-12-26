@@ -63,3 +63,35 @@ it('SES-05 clears active Pinia and local session on private API 401', async () =
   expect.soft(auth.isAuthenticated).toBe(false)
   expect.soft(auth.user).toBeNull()
 })
+
+it('SES-06 preserves tokens and allows retry on transient network outage', async () => {
+  localStorage.setItem('techstore_access_token', 'fixture')
+  localStorage.setItem('techstore_refresh_token', 'fixture-refresh')
+  localStorage.setItem('techstore_user', JSON.stringify({ id: 1, fullName: 'Fixture', email: 'qa@example.com', role: 'USER', status: 'ACTIVE' }))
+  const auth = useAuthStore()
+
+  const origAdapter = apiClient.defaults.adapter
+  apiClient.defaults.adapter = async () => Promise.reject(new Error('Network Error'))
+  try {
+    await auth.fetchProfile()
+    expect(localStorage.getItem('techstore_access_token')).toBe('fixture')
+    expect(localStorage.getItem('techstore_refresh_token')).toBe('fixture-refresh')
+    expect(auth.token).toBe('fixture')
+    expect(auth.user).toBeNull()
+    expect(auth.sessionError).toBeTruthy()
+
+    const user = { id: 1, fullName: 'Fixture', email: 'qa@example.com', role: 'USER', status: 'ACTIVE' }
+    apiClient.defaults.adapter = async (config) => ({
+      data: { success: true, message: 'ok', data: user },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config
+    })
+    await auth.fetchProfile()
+    expect(auth.user).toEqual(user)
+    expect(auth.sessionError).toBeNull()
+  } finally {
+    apiClient.defaults.adapter = origAdapter
+  }
+})
