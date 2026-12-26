@@ -27,13 +27,13 @@
       <!-- 2. Main Hero Slider + Side Promo Banners Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         <div 
-          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-xs flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
+          class="lg:col-span-8 w-full relative overflow-hidden rounded-2xl border border-zinc-200 bg-amber-50 shadow-xs flex flex-col justify-between h-[280px] sm:h-[380px] lg:h-[420px] group select-none"
           @mouseenter="stopSlideTimer"
           @mouseleave="startSlideTimer"
         >
           <!-- Full-bleed Image Banner Slide with Smooth Cross-Fade Transition -->
           <div class="relative w-full h-full flex-1 overflow-hidden">
-            <Transition name="hero-slide-fade" mode="out-in">
+            <Transition name="hero-slide-fade">
               <router-link
                 :key="currentSlide.id"
                 :to="currentSlide.link"
@@ -49,7 +49,7 @@
                 />
                 
                 <template v-if="currentSlide.isTet">
-                  <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/65 to-transparent pointer-events-none"></div>
+                  <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 sm:via-white/65 to-transparent pointer-events-none"></div>
                   <div class="absolute inset-0 z-10 p-4 sm:p-7 lg:p-9 pointer-events-none">
                     <div class="flex h-full max-w-[58%] flex-col items-start justify-between sm:max-w-[54%]">
                       <div class="inline-flex items-center gap-1.5 drop-shadow-md">
@@ -58,18 +58,17 @@
                       </div>
                       <div class="space-y-2.5 sm:space-y-3">
                         <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#946200] sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
-                        <h2 class="max-w-[15ch] text-[21px] font-black leading-[1.05] tracking-tight text-[#12345b] sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
+                        <h2 class="max-w-[15ch] text-[clamp(18px,5.5vw,22px)] font-black leading-[1.1] tracking-tight text-[#12345b] sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
                         <p v-if="currentSlide.subtitle" class="max-w-[28ch] text-[10px] font-medium leading-relaxed text-[#334a63] sm:text-sm">{{ currentSlide.subtitle }}</p>
                         <span class="inline-flex items-center gap-2 rounded-full border border-[#0B52B2]/20 bg-[#0B52B2] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-md transition-transform group-hover/slide:translate-x-1 sm:px-4 sm:py-2 sm:text-xs">
-                          Khám phá công nghệ <span aria-hidden="true">→</span>
+                          Khám phá<span class="hidden sm:inline">công nghệ</span> <span aria-hidden="true">→</span>
                         </span>
                       </div>
                     </div>
                   </div>
                 </template>
                 <template v-else>
-                  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
-                  <div class="absolute bottom-5 left-5 sm:left-7 right-28 sm:right-36 z-10 pointer-events-none">
+                  <div class="absolute bottom-5 left-5 sm:left-7 right-5 sm:right-36 z-10 pointer-events-none">
                     <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
                       <span class="truncate font-sans">{{ currentSlide.title }}</span>
                     </div>
@@ -83,7 +82,7 @@
           <button 
             type="button"
             @click.stop="prevSlide"
-            class="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            class="max-lg:hidden absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Slide trước"
           >
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
@@ -91,14 +90,14 @@
           <button 
             type="button"
             @click.stop="nextSlide"
-            class="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            class="max-lg:hidden absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/75 backdrop-blur-md text-white border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-colors duration-200 active:scale-95 shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Slide tiếp theo"
           >
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
 
           <!-- Bottom Navigation Indicators (Dots & Active Pill) -->
-          <div class="absolute bottom-5 right-5 sm:right-7 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 shadow-md">
+          <div class="absolute max-sm:top-5 sm:bottom-5 right-4 sm:right-7 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 shadow-md">
             <button
               v-for="(slide, sIdx) in featuredSlides"
               :key="slide.id"
@@ -796,13 +795,13 @@ onUnmounted(() => {
 }
 
 /* Hero Image Slide Fade Transition */
-.hero-slide-fade-enter-active,
-.hero-slide-fade-leave-active {
-  transition: opacity 0.4s ease;
-}
-.hero-slide-fade-enter-from,
-.hero-slide-fade-leave-to {
-  opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slide-fade-enter-active,
+  .hero-slide-fade-leave-active {
+    transition: opacity 300ms ease;
+  }
+  .hero-slide-fade-enter-from { opacity: 0; }
+  .hero-slide-fade-leave-active { pointer-events: none; }
 }
 
 @keyframes promo-marquee {
