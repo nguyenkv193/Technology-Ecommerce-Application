@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="relative" 
+    class="relative category-menu"
     ref="menuContainerRef"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
@@ -9,11 +9,12 @@
     <button
       type="button"
       @click="toggleMenu"
-      class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer select-none"
+      class="flex items-center justify-center whitespace-nowrap gap-1.5 min-w-10 h-10 rounded-xl bg-zinc-100 md:h-auto md:gap-2 md:px-3 md:py-2 text-xs font-semibold transition-colors duration-200 cursor-pointer select-none"
       :class="isOpen 
-        ? 'bg-zinc-900 text-white shadow-sm' 
-        : 'bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/70'"
+        ? 'text-red-700 md:bg-zinc-900 md:text-white md:shadow-sm'
+        : 'md:bg-zinc-100 md:hover:bg-zinc-200/80 text-zinc-800 md:border border-zinc-200/70'"
       title="Danh mục thiết bị công nghệ"
+      :aria-expanded="isOpen"
       aria-label="Mở danh mục thiết bị"
     >
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -21,9 +22,9 @@
         <line x1="3" y1="12" x2="21" y2="12"/>
         <line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
-      <span class="hidden sm:inline">Danh mục</span>
+      <span class="category-label">Danh mục</span>
       <svg 
-        class="w-3.5 h-3.5 transition-transform duration-200" 
+        class="hidden md:block w-3.5 h-3.5 transition-transform duration-200"
         :class="isOpen ? 'rotate-180' : ''" 
         viewBox="0 0 24 24" 
         fill="none" 
@@ -49,10 +50,10 @@
     <Transition name="mega-dropdown">
       <div 
         v-if="isOpen"
-        class="fixed left-4 right-4 sm:left-6 sm:right-6 lg:left-auto lg:right-auto lg:absolute lg:top-full lg:mt-2.5 lg:left-0 w-auto lg:w-[980px] xl:w-[1120px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-amber-200/90 shadow-2xl z-50 overflow-hidden before:absolute before:-top-3 before:inset-x-0 before:h-4 before:content-['']"
+        class="fixed max-lg:top-full left-4 right-4 sm:left-6 sm:right-6 lg:left-auto lg:right-auto lg:absolute lg:top-full lg:mt-2.5 lg:left-0 w-auto lg:w-[980px] xl:w-[1120px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-amber-200/90 shadow-2xl z-50 overflow-hidden before:absolute before:-top-3 before:inset-x-0 before:h-4 before:content-['']"
       >
         <div class="h-1 w-full bg-gradient-to-r from-[#8e1717] via-amber-400 to-[#8e1717]"></div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[500px] max-h-[calc(100vh-6rem)] overflow-y-auto lg:overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 lg:min-h-[500px] max-h-[calc(100dvh-8rem)] overflow-y-auto lg:overflow-hidden">
           
           <!-- COLUMN 1: Categories Left Sidebar (3 cols = 25%) -->
           <div class="lg:col-span-3 lg:min-h-0 bg-[#fafafc] border-b lg:border-b-0 lg:border-r border-zinc-200/80 p-3 flex flex-col justify-between select-none">
@@ -422,6 +423,7 @@ const selectCategory = (catId: number) => {
 }
 
 const handleMouseEnter = () => {
+  if (!window.matchMedia('(hover: hover)').matches) return
   if (closeTimer) {
     clearTimeout(closeTimer)
     closeTimer = null
@@ -659,6 +661,21 @@ const markLogoFailed = (brandId: number) => {
 </script>
 
 <style scoped>
+@media (width < 768px) {
+  .category-menu {
+    container-type: inline-size;
+    min-width: 40px;
+  }
+}
+
+@container (width < 100px) {
+  .category-label { display: none; }
+}
+
+@container (width >= 100px) {
+  .category-menu > button { padding-inline: 8px; }
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s ease;

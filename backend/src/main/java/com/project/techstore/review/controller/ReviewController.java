@@ -7,6 +7,7 @@ import com.project.techstore.common.response.ApiResponse;
 import com.project.techstore.review.dto.CreateReviewRequest;
 import com.project.techstore.review.dto.ProductReviewSummaryResponse;
 import com.project.techstore.review.dto.ReviewResponse;
+import com.project.techstore.review.dto.ReviewEligibility;
 import com.project.techstore.review.service.ReviewService;
 import com.project.techstore.user.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,6 +48,15 @@ public class ReviewController {
     ) {
         ProductReviewSummaryResponse summary = reviewService.getProductReviewSummary(productId, page, size);
         return ResponseEntity.ok(ApiResponse.success(summary));
+    }
+
+    @GetMapping("/product/{productId}/eligibility")
+    @SecurityRequirement(name = "BearerAuth")
+    public ResponseEntity<ApiResponse<ReviewEligibility>> getEligibility(
+            @AuthenticationPrincipal User currentUser, @PathVariable Long productId) {
+        if (currentUser == null) throw new AppException(ErrorCode.UNAUTHORIZED);
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.success(reviewService.getEligibility(currentUser.getId(), productId)));
     }
 
     @PostMapping

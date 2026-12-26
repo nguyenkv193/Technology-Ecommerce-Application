@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end font-sans">
+  <div ref="widget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end font-sans">
     <!-- Chat Panel -->
     <transition
       enter-active-class="transition duration-200 ease-out"
@@ -11,7 +11,7 @@
     >
       <div
         v-if="isOpen"
-        class="mb-2.5 w-[350px] sm:w-[390px] h-[440px] max-h-[calc(100vh-200px)] bg-white border border-zinc-200/80 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden"
+        class="mb-2.5 w-[calc(100vw-2.5rem)] sm:w-[390px] h-[440px] max-h-[calc(100dvh-200px)] bg-white border border-zinc-200/80 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden"
       >
         <!-- Header -->
         <div class="px-4 py-3.5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-800 text-white flex items-center justify-between shrink-0">
@@ -199,15 +199,30 @@
     </transition>
 
     <!-- Floating Circular Action Stack -->
-    <div class="flex flex-col items-end gap-3">
+    <button
+      v-if="!isOpen"
+      ref="supportButton"
+      type="button"
+      class="order-last grid size-12 place-items-center rounded-full bg-red-700 text-white shadow-lg ring-2 ring-white active:scale-95 sm:hidden"
+      :aria-label="menuOpen ? 'Đóng menu hỗ trợ' : 'Mở menu hỗ trợ'"
+      :aria-expanded="menuOpen"
+      aria-controls="support-actions"
+      @click="menuOpen = !menuOpen"
+    >
+      <X class="support-icon size-5" :class="{ 'icon-hidden': !menuOpen }" aria-hidden="true" />
+      <MessageCircleMore class="support-icon size-6" :class="{ 'icon-hidden': menuOpen }" aria-hidden="true" />
+    </button>
+    <div id="support-actions" class="flex flex-col items-end gap-3 max-sm:absolute max-sm:bottom-full max-sm:mb-3 max-sm:w-max"
+      :class="{ 'menu-collapsed': !menuOpen, 'max-sm:hidden': isOpen }">
       <!-- Hotline -->
       <a
         href="tel:18008889"
+        @click="menuOpen = false"
         class="group relative flex items-center"
         aria-label="Gọi hotline 1800 8889"
       >
         <span
-          class="hidden sm:flex items-center mr-[-18px] pl-4 pr-6 py-2 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
+          class="flex items-center mr-[-18px] pl-4 pr-6 py-2 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
         >
           <span class="text-sm font-extrabold tracking-tight text-rose-600 leading-none">
             1800 8889
@@ -232,7 +247,7 @@
         @click="openLiveSupport"
       >
         <span
-          class="hidden sm:flex flex-col items-end mr-[-18px] pl-3.5 pr-6 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
+          class="flex flex-col items-end mr-[-18px] pl-3.5 pr-6 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
         >
           <span class="text-[9px] font-bold uppercase tracking-wide text-zinc-700 leading-none">
             Chat với
@@ -256,10 +271,10 @@
         type="button"
         class="group relative flex items-center"
         aria-label="Mở trợ lý tư vấn AI"
-        @click="isOpen = !isOpen"
+        @click="menuOpen = false; isOpen = !isOpen"
       >
         <span
-          class="hidden sm:flex flex-col items-end mr-[-18px] pl-3.5 pr-6 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
+          class="flex flex-col items-end mr-[-18px] pl-3.5 pr-6 py-1.5 rounded-full bg-white border border-zinc-200/80 shadow-md group-hover:shadow-lg transition-all"
         >
           <span class="text-[9px] font-bold uppercase tracking-wide text-zinc-500 leading-none">
             Hỏi đáp 24/7
@@ -283,8 +298,8 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
-import { ArrowUpRight, Bot, Headset, Package, Phone, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { ArrowUpRight, Bot, Headset, MessageCircleMore, Package, Phone, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
 import { chatApi, type ChatMessage, type ChatProductCard } from '@/api/chatApi'
 
 declare global {
@@ -325,6 +340,7 @@ function initCrisp() {
 }
 
 function openLiveSupport() {
+  menuOpen.value = false
   isOpen.value = false
   window.$crisp?.push(['do', 'chat:show'])
   window.$crisp?.push(['do', 'chat:open'])
@@ -338,8 +354,29 @@ function openLiveSupport() {
   }
 }
 
+const menuOpen = ref(false)
+const widget = ref<HTMLElement>()
+const supportButton = ref<HTMLButtonElement>()
+
+function dismissOutside(event: PointerEvent) {
+  if (menuOpen.value && !widget.value?.contains(event.target as Node)) menuOpen.value = false
+}
+
+function dismissMenu(event: KeyboardEvent) {
+  if (menuOpen.value && event.key === 'Escape') {
+    menuOpen.value = false
+    supportButton.value?.focus()
+  }
+}
+
 onMounted(() => {
   initCrisp()
+  document.addEventListener('pointerdown', dismissOutside)
+  document.addEventListener('keydown', dismissMenu)
+})
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', dismissOutside)
+  document.removeEventListener('keydown', dismissMenu)
 })
 
 interface UiMessage {
@@ -466,6 +503,37 @@ async function sendMessage(text: string) {
 </script>
 
 <style scoped>
+.support-icon {
+  grid-area: 1 / 1;
+}
+.icon-hidden {
+  opacity: 0;
+  transform: rotate(-60deg) scale(.65);
+}
+@media (width < 640px) {
+  #support-actions.menu-collapsed {
+    pointer-events: none;
+  }
+  #support-actions.menu-collapsed > * {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(.94);
+  }
+}
+@media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  .support-icon {
+    transition: transform 180ms ease-out, opacity 140ms ease-out;
+  }
+  #support-actions > * {
+    transform-origin: right bottom;
+    transition: transform 200ms cubic-bezier(.2,.8,.3,1), opacity 200ms, visibility 200ms;
+  }
+  #support-actions:not(.menu-collapsed) > :nth-last-child(2),
+  #support-actions.menu-collapsed > :nth-child(2) { transition-delay: 40ms; }
+  #support-actions:not(.menu-collapsed) > :nth-last-child(3),
+  #support-actions.menu-collapsed > :nth-child(3) { transition-delay: 80ms; }
+}
+
 .chat-markdown :deep(p:first-child) {
   margin-top: 0;
 }

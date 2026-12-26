@@ -90,7 +90,7 @@
       <Transition name="fade-slide">
         <div 
           v-if="showStickySubNav"
-          class="fixed top-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm py-2 px-4 transition-colors"
+          class="fixed top-[calc(6.25rem+1px)] md:top-[calc(4rem+1px)] left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm py-2 px-4 transition-colors"
         >
           <div class="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto scrollbar-none px-2 sm:px-4">
             <div class="flex items-center gap-1 sm:gap-2">
@@ -116,7 +116,7 @@
     </Teleport>
 
     <!-- Main Detail Section (Left: Gallery & Details, Right: Buy Box & Offers) -->
-    <div id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div id="overview" class="scroll-mt-44 md:scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
       
       <!-- ================= LEFT COLUMN (MEDIA & STORY) ================= -->
       <div class="lg:col-span-7 space-y-6">
@@ -292,7 +292,7 @@
         </div>
 
         <!-- Section: Mô tả - Thông tin hay (Rich Product Story) -->
-        <div id="description" class="bg-white rounded-xl border border-zinc-200/80 p-6 sm:p-8 space-y-5 shadow-xs relative scroll-mt-24">
+        <div id="description" class="bg-white rounded-xl border border-zinc-200/80 p-6 sm:p-8 space-y-5 shadow-xs relative scroll-mt-44 md:scroll-mt-32">
           <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
             <h2 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
@@ -658,12 +658,12 @@
     </div>
 
     <!-- ================= HARDWARE SPECS SECTION ================= -->
-    <div id="specs" class="pt-4 scroll-mt-24">
+    <div id="specs" class="pt-4 scroll-mt-44 md:scroll-mt-32">
       <HardwareSpecsTable :attributes="product.attributes" />
     </div>
 
     <!-- ================= CUSTOMER REVIEWS & FEEDBACK SECTION ================= -->
-    <section id="reviews" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-24">
+    <section id="reviews" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-44 md:scroll-mt-32">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-100 gap-4">
         <div>
           <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
@@ -673,11 +673,14 @@
           <p class="text-xs text-zinc-500 mt-0.5">Các đánh giá đã được gửi cho sản phẩm này</p>
         </div>
 
-        <button 
-          @click="showReviewForm = !showReviewForm"
+        <p v-if="reviewAccess === 'blocked'" class="text-xs text-zinc-600">
+          Bạn có thể đánh giá sau khi đã nhận hàng và thanh toán sản phẩm này.
+        </p>
+        <button v-else-if="reviewAccess !== 'checking'"
+          @click="toggleReview"
           class="px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition self-start sm:self-auto shadow-xs cursor-pointer"
         >
-          {{ showReviewForm ? 'Đóng form' : 'Viết đánh giá của bạn' }}
+          {{ reviewButtonLabel }}
         </button>
       </div>
 
@@ -718,7 +721,7 @@
 
       <!-- Add Review Form (Toggleable) -->
       <form 
-        v-if="showReviewForm" 
+        v-if="showReviewForm && reviewAccess === 'allowed'"
         @submit.prevent="handleSubmitReview" 
         class="p-5 sm:p-6 bg-red-50/40 rounded-xl border border-red-200 space-y-4  motion-reduce:animate-none"
       >
@@ -767,7 +770,7 @@
             :disabled="submittingReview"
             class="px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition disabled:opacity-40 shadow-xs cursor-pointer"
           >
-            {{ submittingReview ? 'Đang gửi...' : 'Gửi nhận xét ngay' }}
+            {{ submittingReview ? 'Đang gửi...' : myReview ? 'Lưu thay đổi' : 'Gửi nhận xét ngay' }}
           </button>
         </div>
       </form>
@@ -808,7 +811,7 @@
     </section>
 
     <!-- ================= SIMILAR PRODUCTS SECTION ================= -->
-    <div id="similar" class="pt-4 scroll-mt-24">
+    <div id="similar" class="pt-4 scroll-mt-44 md:scroll-mt-32">
       <RecommendationCarousel
         title="Sản Phẩm Tương Tự & Phù Hợp"
         subtitle="Gợi ý sản phẩm từ hệ thống"
@@ -818,7 +821,7 @@
     </div>
 
     <!-- ================= FREQUENTLY ASKED QUESTIONS (FAQ) ================= -->
-    <section id="faq" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-4 shadow-xs scroll-mt-24">
+    <section id="faq" class="bg-white border border-zinc-200/80 rounded-xl p-6 sm:p-8 space-y-4 shadow-xs scroll-mt-44 md:scroll-mt-32">
       <div class="pb-3 border-b border-zinc-100">
         <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
@@ -878,6 +881,7 @@
     <!-- ================= FPT STICKY BOTTOM PURCHASE BAR ================= -->
     <div 
       v-if="showStickyBottomBar"
+      data-purchase-bar
       class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200/90 shadow-2xl py-2.5 px-4 animate-slide-up"
     >
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -1238,6 +1242,48 @@ const reviewSummary = ref<ProductReviewSummary>({
 })
 const newReview = ref<{ rating: number; comment: string }>({ rating: 5, comment: '' })
 const submittingReview = ref<boolean>(false)
+const reviewAccess = ref<'guest' | 'checking' | 'blocked' | 'allowed' | 'error'>('guest')
+const myReview = ref<ProductReview | null>(null)
+const reviewButtonLabel = computed(() => {
+  if (reviewAccess.value === 'guest') return 'Đăng nhập để đánh giá'
+  if (reviewAccess.value === 'error') return 'Thử lại kiểm tra quyền đánh giá'
+  if (showReviewForm.value) return 'Đóng'
+  return myReview.value ? 'Sửa đánh giá của bạn' : 'Viết đánh giá của bạn'
+})
+let reviewSession = 0
+
+async function checkReviewAccess() {
+  const session = ++reviewSession
+  const id = product.value?.id
+  showReviewForm.value = false
+  submittingReview.value = false
+  myReview.value = null
+  newReview.value = { rating: 5, comment: '' }
+  if (!id || !authStore.isAuthenticated) {
+    reviewAccess.value = 'guest'
+    return
+  }
+  reviewAccess.value = 'checking'
+  try {
+    const { data } = await catalogApi.getReviewEligibility(id)
+    if (session !== reviewSession) return
+    reviewAccess.value = data.eligible ? 'allowed' : 'blocked'
+    myReview.value = data.review ?? null
+  } catch {
+    if (session === reviewSession) reviewAccess.value = 'error'
+  }
+}
+
+watch([() => product.value?.id, () => authStore.token], checkReviewAccess)
+
+function toggleReview() {
+  if (!authStore.isAuthenticated) return authStore.openLoginModal()
+  if (reviewAccess.value === 'error') return checkReviewAccess()
+  if (!showReviewForm.value) {
+    newReview.value = { rating: myReview.value?.rating ?? 5, comment: myReview.value?.comment ?? '' }
+  }
+  showReviewForm.value = !showReviewForm.value
+}
 const openFaqIndex = ref<number>(0)
 
 // Computed Properties
@@ -1666,12 +1712,13 @@ const handleScroll = () => {
     return
   }
 
+  const sectionThreshold = window.matchMedia('(min-width: 768px)').matches ? 160 : 196
   const sections = ['faq', 'similar', 'reviews', 'specs', 'description', 'overview']
   for (const s of sections) {
     const el = document.getElementById(s)
     if (el) {
       const top = el.getBoundingClientRect().top
-      if (top <= 160) {
+      if (top <= sectionThreshold) {
         activeSection.value = s
         break
       }
@@ -1779,24 +1826,27 @@ const handleSubmitReview = async () => {
     authStore.openLoginModal()
     return
   }
-  if (!product.value) return
-
+  if (!product.value || reviewAccess.value !== 'allowed' || submittingReview.value) return
+  const session = reviewSession
+  const productId = product.value.id
+  const rating = newReview.value.rating
   submittingReview.value = true
   try {
-    await catalogApi.submitReview({
-      productId: product.value.id,
-      rating: newReview.value.rating,
+    const { data } = await catalogApi.submitReview({
+      productId,
+      rating,
       comment: newReview.value.comment
     })
-    behaviorApi.track('RATING', product.value.id, `stars=${newReview.value.rating}`)
-    toast.success('Gửi đánh giá thành công! Cảm ơn nhận xét của bạn.')
-    newReview.value.comment = ''
+    if (session !== reviewSession) return
+    if (!myReview.value) behaviorApi.track('RATING', productId, `stars=${rating}`)
+    toast.success(myReview.value ? 'Đã cập nhật đánh giá.' : 'Cảm ơn bạn đã đánh giá sản phẩm!')
+    myReview.value = data
     showReviewForm.value = false
-    loadReviews(product.value.id)
+    void loadReviews(productId)
   } catch (err: any) {
-    toast.error(err?.message || 'Không thể gửi đánh giá')
+    if (session === reviewSession) toast.error(err?.message || 'Không thể gửi đánh giá')
   } finally {
-    submittingReview.value = false
+    if (session === reviewSession) submittingReview.value = false
   }
 }
 
