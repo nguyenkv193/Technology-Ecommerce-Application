@@ -392,7 +392,7 @@ const registerSchema = toTypedSchema(
       .string()
       .optional()
       .refine(
-        (val) => !val || /^(0|\+84)[3|5|7|8|9][0-9]{8}$/.test(val.replace(/\s+/g, '')),
+        (val) => !val || /^(0|\+84)[35789][0-9]{8}$/.test(val.replace(/\s+/g, '')),
         'Số điện thoại không hợp lệ (gồm 10 chữ số, đầu 03, 05, 07, 08, 09)'
       ),
     password: z

@@ -21,7 +21,7 @@ public class UserProfileUpdateRequest {
     @Schema(description = "Họ và tên người dùng", example = "Nguyễn Văn B")
     private String fullName;
 
-    @Pattern(regexp = "^(0|\\+84)[3|5|7|8|9][0-9]{8}$", message = "Số điện thoại không đúng định dạng Việt Nam")
+    @Pattern(regexp = "^(0|\\+84)[35789][0-9]{8}$", message = "Số điện thoại không đúng định dạng Việt Nam")
     @Schema(description = "Số điện thoại", example = "0912345678")
     private String phone;
 

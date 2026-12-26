@@ -33,7 +33,7 @@ public class RegisterRequest {
     @Schema(description = "Họ và tên người dùng", example = "Nguyễn Văn A")
     private String fullName;
 
-    @Pattern(regexp = "^(0|\\+84)[3|5|7|8|9][0-9]{8}$", message = "Số điện thoại không đúng định dạng")
+    @Pattern(regexp = "^(0|\\+84)[35789][0-9]{8}$", message = "Số điện thoại không đúng định dạng")
     @Schema(description = "Số điện thoại liên hệ", example = "0987654321")
     @JsonAlias("phoneNumber")
     private String phone;

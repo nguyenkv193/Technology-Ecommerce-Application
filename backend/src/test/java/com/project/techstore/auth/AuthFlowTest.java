@@ -3,6 +3,7 @@ package com.project.techstore.auth;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.techstore.auth.controller.AuthController;
+import com.project.techstore.auth.dto.RegisterRequest;
 import com.project.techstore.auth.oauth2.*;
 import com.project.techstore.auth.security.*;
 import com.project.techstore.auth.service.AuthService;
@@ -11,6 +12,8 @@ import com.project.techstore.common.config.SecurityConfig;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
 import com.project.techstore.user.controller.UserController;
+import com.project.techstore.user.dto.AddressRequest;
+import com.project.techstore.user.dto.UserProfileUpdateRequest;
 import com.project.techstore.user.entity.*;
 import com.project.techstore.user.repository.*;
 import com.project.techstore.user.service.*;
@@ -38,6 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         UserService.class, UserDetailsServiceImpl.class, JwtService.class, AuthService.class, OAuthLoginCodeService.class})
 class AuthFlowTest {
     @Autowired MockMvc mvc;
+    @Autowired jakarta.validation.Validator validator;
     @Autowired ObjectMapper json;
     @Autowired PasswordEncoder encoder;
     @Autowired AuthService service;
@@ -160,6 +164,17 @@ class AuthFlowTest {
         var input = form();
         input.put("phone", "0|12345678");
         send("register", input, 400);
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {RegisterRequest.class, UserProfileUpdateRequest.class, AddressRequest.class})
+    void phonePrefixesAreConsistent(Class<?> requestType) {
+        for (String prefix : List.of("0", "+84")) {
+            for (String digit : List.of("3", "5", "7", "8", "9")) {
+                assertTrue(validator.validateValue(requestType, "phone", prefix + digit + "12345678").isEmpty());
+            }
+            assertFalse(validator.validateValue(requestType, "phone", prefix + "|12345678").isEmpty());
+        }
     }
 
     @Test void rejectShortNameAfterTrim() throws Exception {

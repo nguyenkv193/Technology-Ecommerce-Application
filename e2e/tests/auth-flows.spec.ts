@@ -295,9 +295,11 @@ test('REG-07 password above 32 characters blocked before submission', async ({ p
 test('REG-09 invalid phone rejected by client', async ({ page }) => {
   const calls = await api(page)
   await open(page, true)
-  await page.getByLabel('Số điện thoại').fill('0|12345678')
   await terms(page).check()
-  await submit(page).click()
-  await expect(account(page).or(page.getByText(/Số điện thoại không hợp lệ/)).first()).toBeVisible()
+  for (const phone of ['0|12345678', '+84|12345678']) {
+    await page.getByLabel('Số điện thoại').fill(phone)
+    await submit(page).click()
+    await expect(page.locator('.modal-card form')).toContainText('Số điện thoại không hợp lệ')
+  }
   expect(calls).not.toContain('/auth/register')
 })
