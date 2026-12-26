@@ -91,6 +91,9 @@ router.beforeEach(async (to, from, next) => {
 
   // If visiting login while already authenticated as ADMIN, redirect to dashboard
   if (to.name === 'login') {
+    if (authStore.token && !authStore.user) {
+      await authStore.fetchProfile()
+    }
     if (authStore.isAuthenticated) {
       return next('/')
     }
