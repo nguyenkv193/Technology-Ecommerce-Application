@@ -143,6 +143,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse refreshToken(RefreshTokenRequest request) {
         String refreshToken = request.getRefreshToken();
+        final User user;
 
         try {
             String tokenType = jwtService.extractTokenType(refreshToken);
@@ -151,21 +152,19 @@ public class AuthService {
             }
 
             String email = jwtService.extractUsername(refreshToken);
-            User user = userRepository.findByEmail(email)
+            user = userRepository.findByEmail(email)
                     .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND, "Không tìm thấy người dùng của Token"));
 
             if (!jwtService.isTokenValid(refreshToken, user)) {
                 throw new AppException(ErrorCode.INVALID_REFRESH_TOKEN, "Refresh Token không hợp lệ hoặc đã hết hạn");
             }
-
-            // Sinh cặp Token mới (Refresh Token Rotation)
-            log.info("Làm mới Token thành công cho người dùng: {}", email);
-            return createAuthResponse(user);
-
         } catch (Exception e) {
             log.warn("Lỗi khi xử lý làm mới Refresh Token: {}", e.getMessage());
             throw new AppException(ErrorCode.INVALID_REFRESH_TOKEN, "Refresh Token không hợp lệ: " + e.getMessage());
         }
+
+        ensureUserCanLogin(user);
+        return createAuthResponse(user);
     }
 
     @Transactional(readOnly = true)

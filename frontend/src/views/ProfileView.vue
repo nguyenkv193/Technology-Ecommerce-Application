@@ -12,6 +12,13 @@
       </button>
     </div>
 
+    <div v-else-if="authStore.sessionError" data-testid="profile-session-error" class="text-center py-16 bg-white rounded-2xl border border-amber-200 p-8 space-y-4">
+      <p class="text-sm text-amber-800">{{ authStore.sessionError }}</p>
+      <button type="button" data-testid="profile-retry-session" @click="authStore.fetchProfile()" class="px-5 py-2.5 rounded-xl text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 transition cursor-pointer">
+        Thử lại
+      </button>
+    </div>
+
     <div v-else class="flex flex-col md:flex-row gap-6 items-start">
       <!-- LEFT: avatar + tabs -->
       <AccountSidebar

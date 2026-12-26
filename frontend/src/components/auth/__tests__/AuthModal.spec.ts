@@ -141,7 +141,7 @@ describe('AuthModal.vue', () => {
     expect(submitBtn.attributes('disabled')).toBeUndefined()
   })
 
-  it('pre-fills initial login values properly', () => {
+  it('starts with empty credentials and preserves browser autocomplete', () => {
     const authStore = useAuthStore()
     authStore.isAuthModalOpen = true
     authStore.authModalMode = 'login'
@@ -154,7 +154,7 @@ describe('AuthModal.vue', () => {
       }
     })
 
-    const emailInput = wrapper.find('input[autocomplete="email"]')
-    expect((emailInput.element as HTMLInputElement).value).toBe('nguyenvana@gmail.com')
+    expect(wrapper.get<HTMLInputElement>('input[autocomplete="email"]').element.value).toBe('')
+    expect(wrapper.get<HTMLInputElement>('input[type="password"][autocomplete="current-password"]').element.value).toBe('')
   })
 })
