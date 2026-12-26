@@ -33,49 +33,49 @@
         >
           <!-- Full-bleed Image Banner Slide with Smooth Cross-Fade Transition -->
           <div class="relative w-full h-full flex-1 overflow-hidden">
-            <Transition name="hero-slide-fade">
-              <router-link
-                :key="currentSlide.id"
-                :to="currentSlide.link"
-                @click="trackBannerClick(currentSlide)"
-                class="absolute inset-0 block w-full h-full cursor-pointer group/slide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
-              >
-                <img 
-                  :src="currentSlide.image" 
+            <router-link
+              :to="currentSlide.link"
+              @click="trackBannerClick(currentSlide)"
+              class="absolute inset-0 block w-full h-full cursor-pointer group/slide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+            >
+              <Transition name="hero-slide-fade">
+                <img
+                  :key="currentSlide.image"
+                  :src="currentSlide.image"
                   :alt="currentSlide.title"
                   :class="currentSlide.isTet ? 'object-[54%_center] sm:object-center' : 'object-center'"
-                  class="w-full h-full object-cover transition-transform duration-700 ease-out"
+                  class="absolute inset-0 w-full h-full object-cover"
                   loading="eager"
                 />
-                
-                <template v-if="currentSlide.isTet">
-                  <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 sm:via-white/65 to-transparent pointer-events-none"></div>
-                  <div class="absolute inset-0 z-10 p-4 sm:p-7 lg:p-9 pointer-events-none">
-                    <div class="flex h-full max-w-[58%] flex-col items-start justify-between sm:max-w-[54%]">
-                      <div class="inline-flex items-center gap-1.5 drop-shadow-md">
-                        <img src="/logo.png" alt="" class="h-9 w-9 object-contain sm:h-11 sm:w-11" />
-                        <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[11px] font-black tracking-wide text-transparent sm:text-xs">TECHSTORE</span>
-                      </div>
-                      <div class="space-y-2.5 sm:space-y-3">
-                        <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#946200] sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
-                        <h2 class="max-w-[15ch] text-[clamp(18px,5.5vw,22px)] font-black leading-[1.1] tracking-tight text-[#12345b] sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
-                        <p v-if="currentSlide.subtitle" class="max-w-[28ch] text-[10px] font-medium leading-relaxed text-[#334a63] sm:text-sm">{{ currentSlide.subtitle }}</p>
-                        <span class="inline-flex items-center gap-2 rounded-full border border-[#0B52B2]/20 bg-[#0B52B2] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-md transition-transform group-hover/slide:translate-x-1 sm:px-4 sm:py-2 sm:text-xs">
-                          Khám phá<span class="hidden sm:inline">công nghệ</span> <span aria-hidden="true">→</span>
-                        </span>
-                      </div>
+              </Transition>
+
+              <template v-if="currentSlide.isTet">
+                <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 sm:via-white/65 to-transparent pointer-events-none"></div>
+                <div class="absolute inset-0 z-10 p-4 sm:p-7 lg:p-9 pointer-events-none">
+                  <div class="flex h-full max-w-[58%] flex-col items-start justify-between sm:max-w-[54%]">
+                    <div class="inline-flex items-center gap-1.5 drop-shadow-md">
+                      <img src="/logo.png" alt="" class="h-9 w-9 object-contain sm:h-11 sm:w-11" />
+                      <span class="bg-gradient-to-r from-[#0B52B2] via-[#0877D5] to-[#168FDF] bg-clip-text text-[11px] font-black tracking-wide text-transparent sm:text-xs">TECHSTORE</span>
+                    </div>
+                    <div :key="currentSlide.title" class="hero-copy space-y-2.5 sm:space-y-3">
+                      <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#946200] sm:text-[11px]">Tết rộn ràng · Công nghệ sẵn sàng</div>
+                      <h2 class="min-h-[3.3em] max-w-[15ch] text-[clamp(18px,5.5vw,22px)] font-black leading-[1.1] tracking-tight text-[#12345b] sm:text-3xl lg:text-[42px]">{{ currentSlide.title }}</h2>
+                      <p v-if="currentSlide.subtitle" class="min-h-[3.25em] max-w-[28ch] text-[10px] font-medium leading-relaxed text-[#334a63] sm:text-sm">{{ currentSlide.subtitle }}</p>
+                      <span class="inline-flex items-center gap-2 rounded-full border border-[#0B52B2]/20 bg-[#0B52B2] px-3 py-1.5 text-[10px] font-extrabold text-white shadow-md transition-transform group-hover/slide:translate-x-1 sm:px-4 sm:py-2 sm:text-xs">
+                        Khám phá<span class="hidden sm:inline">công nghệ</span> <span aria-hidden="true">→</span>
+                      </span>
                     </div>
                   </div>
-                </template>
-                <template v-else>
-                  <div class="absolute bottom-5 left-5 sm:left-7 right-5 sm:right-36 z-10 pointer-events-none">
-                    <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
-                      <span class="truncate font-sans">{{ currentSlide.title }}</span>
-                    </div>
+                </div>
+              </template>
+              <template v-else>
+                <div class="absolute bottom-5 left-5 sm:left-7 right-5 sm:right-36 z-10 pointer-events-none">
+                  <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-xs font-semibold max-w-full shadow-md">
+                    <span class="truncate font-sans">{{ currentSlide.title }}</span>
                   </div>
-                </template>
-              </router-link>
-            </Transition>
+                </div>
+              </template>
+            </router-link>
           </div>
 
           <!-- Prev / Next Navigation Arrows (Smooth hover reveal) -->
@@ -796,6 +796,8 @@ onUnmounted(() => {
 
 /* Hero Image Slide Fade Transition */
 @media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: hero-copy-in 220ms ease-out; }
+  @keyframes hero-copy-in { from { opacity: 0; } to { opacity: 1; } }
   .hero-slide-fade-enter-active,
   .hero-slide-fade-leave-active {
     transition: opacity 300ms ease;
