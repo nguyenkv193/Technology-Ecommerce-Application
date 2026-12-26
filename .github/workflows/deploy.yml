@@ -1,0 +1,46 @@
+name: Request TechStore deployment
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: techstore-production
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    env:
+      AWS_REGION: ap-south-1
+      AWS_ROLE_ARN: arn:aws:iam::363208301124:role/TechStoreGithubDeploy
+      AWS_ROLE_SESSION_NAME: techstore-${{ github.run_id }}
+    steps:
+      - name: Request a release check through SSM
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          AWS_WEB_IDENTITY_TOKEN_FILE="$(mktemp)"
+          export AWS_WEB_IDENTITY_TOKEN_FILE
+          trap 'rm -f "$AWS_WEB_IDENTITY_TOKEN_FILE"' EXIT
+          curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
+            | jq -erj '.value' > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+          command_id=$(aws ssm send-command --document-name TechStoreDeploy \
+            --document-version 1 --instance-ids i-0732140566a3e4faa \
+            --timeout-seconds 120 --query Command.CommandId --output text)
+          echo "SSM request submitted: $command_id" >> "$GITHUB_STEP_SUMMARY"
+          echo "Check delivery and deployment status in [Run Command](https://ap-south-1.console.aws.amazon.com/systems-manager/run-command/commands/$command_id?region=ap-south-1)." >> "$GITHUB_STEP_SUMMARY"
