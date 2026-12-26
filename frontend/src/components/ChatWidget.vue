@@ -297,7 +297,8 @@ declare global {
   }
 }
 
-const crispWebsiteId = (import.meta.env.VITE_CRISP_WEBSITE_ID || '').trim()
+import { storeConfig } from '@/storeConfig'
+const crispWebsiteId = (storeConfig.crisp || '').trim()
 const crispEnabled = Boolean(crispWebsiteId)
 const crispGreeted = ref(false)
 
