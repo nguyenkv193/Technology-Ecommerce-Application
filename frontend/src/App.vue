@@ -45,6 +45,9 @@ watch(
       notificationStore.startPolling()
     } else {
       notificationStore.reset()
+      cartStore.resetCart()
+      wishlistStore.items = []
+      wishlistStore.wishlistedIds.clear()
     }
   },
   { immediate: true }
@@ -53,10 +56,12 @@ watch(
 onMounted(async () => {
   if (authStore.isAuthenticated) {
     await authStore.fetchProfile()
-    await Promise.all([
-      cartStore.fetchCart(),
-      wishlistStore.fetchWishlist()
-    ])
+    if (authStore.isAuthenticated) {
+      await Promise.all([
+        cartStore.fetchCart(),
+        wishlistStore.fetchWishlist()
+      ])
+    }
   }
 })
 </script>

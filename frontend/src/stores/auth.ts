@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api/authApi'
+import { setUnauthorizedHandler } from '@/api/client'
 import type { RegisterRequest, User } from '@/types'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -87,6 +88,8 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('techstore_refresh_token')
     localStorage.removeItem('techstore_user')
   }
+
+  setUnauthorizedHandler(logout)
 
   const fetchProfile = async () => {
     if (!token.value) return
