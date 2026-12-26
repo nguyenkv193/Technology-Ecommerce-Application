@@ -23,6 +23,7 @@ public enum ErrorCode {
 
     // 403 Forbidden
     ACCESS_DENIED(HttpStatus.FORBIDDEN, "Bạn không có quyền truy cập tài nguyên này"),
+    REVIEW_PURCHASE_REQUIRED(HttpStatus.FORBIDDEN, "Bạn chỉ có thể đánh giá sau khi đã nhận hàng và thanh toán sản phẩm này."),
 
     // 404 Not Found
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên yêu cầu"),

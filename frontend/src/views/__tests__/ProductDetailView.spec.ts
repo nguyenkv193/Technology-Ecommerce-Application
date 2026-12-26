@@ -6,6 +6,7 @@ import { catalogApi } from '@/api/catalogApi'
 import { recommendationApi } from '@/api/recommendationApi'
 import { behaviorApi } from '@/api/behaviorApi'
 import { useCartStore } from '@/stores/cart'
+import { useAuthStore } from '@/stores/auth'
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({
@@ -22,6 +23,7 @@ vi.mock('@/api/catalogApi', () => ({
     getProductStorefront: vi.fn(),
     getReviews: vi.fn(),
     getReviewSummary: vi.fn(),
+    getReviewEligibility: vi.fn(),
     submitReview: vi.fn()
   }
 }))
@@ -155,6 +157,36 @@ describe('ProductDetailView.vue', () => {
     expect(cached.find('[role=status]').exists()).toBe(false)
     expect(catalogApi.getProductById).toHaveBeenCalledTimes(1)
     cached.unmount()
+  })
+
+  it('hides the review form without a completed purchase', async () => {
+    useAuthStore().token = 'test'
+    vi.mocked(catalogApi.getReviewEligibility).mockResolvedValueOnce({
+      success: true, message: '', timestamp: '', data: { eligible: false }
+    })
+    const wrapper = mount(ProductDetailView, {
+      global: { stubs: { routerLink: true, HardwareSpecsTable: true, RecommendationCarousel: true } }
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('sau khi đã nhận hàng và thanh toán')
+    expect(wrapper.text()).not.toContain('Viết đánh giá của bạn')
+    wrapper.unmount()
+  })
+
+  it('prefills the buyer’s existing review for editing', async () => {
+    useAuthStore().token = 'test'
+    vi.mocked(catalogApi.getReviewEligibility).mockResolvedValueOnce({
+      success: true, message: '', timestamp: '', data: { eligible: true, review: {
+        id: 2, productId: 1, userId: 3, userFullName: 'Buyer', rating: 4, comment: 'Nice', createdAt: ''
+      } }
+    })
+    const wrapper = mount(ProductDetailView, {
+      global: { stubs: { routerLink: true, HardwareSpecsTable: true, RecommendationCarousel: true } }
+    })
+    await flushPromises()
+    await wrapper.findAll('button').find(b => b.text() === 'Sửa đánh giá của bạn')!.trigger('click')
+    expect(wrapper.get('textarea').element.value).toBe('Nice')
+    wrapper.unmount()
   })
 
   it('loads and renders product details and tracks view behavior', async () => {

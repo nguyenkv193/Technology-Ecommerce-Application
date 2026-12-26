@@ -673,11 +673,14 @@
           <p class="text-xs text-zinc-500 mt-0.5">Các đánh giá đã được gửi cho sản phẩm này</p>
         </div>
 
-        <button 
-          @click="showReviewForm = !showReviewForm"
+        <p v-if="reviewAccess === 'blocked'" class="text-xs text-zinc-600">
+          Bạn có thể đánh giá sau khi đã nhận hàng và thanh toán sản phẩm này.
+        </p>
+        <button v-else-if="reviewAccess !== 'checking'"
+          @click="toggleReview"
           class="px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition self-start sm:self-auto shadow-xs cursor-pointer"
         >
-          {{ showReviewForm ? 'Đóng form' : 'Viết đánh giá của bạn' }}
+          {{ reviewButtonLabel }}
         </button>
       </div>
 
@@ -718,7 +721,7 @@
 
       <!-- Add Review Form (Toggleable) -->
       <form 
-        v-if="showReviewForm" 
+        v-if="showReviewForm && reviewAccess === 'allowed'"
         @submit.prevent="handleSubmitReview" 
         class="p-5 sm:p-6 bg-red-50/40 rounded-xl border border-red-200 space-y-4  motion-reduce:animate-none"
       >
@@ -767,7 +770,7 @@
             :disabled="submittingReview"
             class="px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition disabled:opacity-40 shadow-xs cursor-pointer"
           >
-            {{ submittingReview ? 'Đang gửi...' : 'Gửi nhận xét ngay' }}
+            {{ submittingReview ? 'Đang gửi...' : myReview ? 'Lưu thay đổi' : 'Gửi nhận xét ngay' }}
           </button>
         </div>
       </form>
@@ -1239,6 +1242,48 @@ const reviewSummary = ref<ProductReviewSummary>({
 })
 const newReview = ref<{ rating: number; comment: string }>({ rating: 5, comment: '' })
 const submittingReview = ref<boolean>(false)
+const reviewAccess = ref<'guest' | 'checking' | 'blocked' | 'allowed' | 'error'>('guest')
+const myReview = ref<ProductReview | null>(null)
+const reviewButtonLabel = computed(() => {
+  if (reviewAccess.value === 'guest') return 'Đăng nhập để đánh giá'
+  if (reviewAccess.value === 'error') return 'Thử lại kiểm tra quyền đánh giá'
+  if (showReviewForm.value) return 'Đóng'
+  return myReview.value ? 'Sửa đánh giá của bạn' : 'Viết đánh giá của bạn'
+})
+let reviewSession = 0
+
+async function checkReviewAccess() {
+  const session = ++reviewSession
+  const id = product.value?.id
+  showReviewForm.value = false
+  submittingReview.value = false
+  myReview.value = null
+  newReview.value = { rating: 5, comment: '' }
+  if (!id || !authStore.isAuthenticated) {
+    reviewAccess.value = 'guest'
+    return
+  }
+  reviewAccess.value = 'checking'
+  try {
+    const { data } = await catalogApi.getReviewEligibility(id)
+    if (session !== reviewSession) return
+    reviewAccess.value = data.eligible ? 'allowed' : 'blocked'
+    myReview.value = data.review ?? null
+  } catch {
+    if (session === reviewSession) reviewAccess.value = 'error'
+  }
+}
+
+watch([() => product.value?.id, () => authStore.token], checkReviewAccess)
+
+function toggleReview() {
+  if (!authStore.isAuthenticated) return authStore.openLoginModal()
+  if (reviewAccess.value === 'error') return checkReviewAccess()
+  if (!showReviewForm.value) {
+    newReview.value = { rating: myReview.value?.rating ?? 5, comment: myReview.value?.comment ?? '' }
+  }
+  showReviewForm.value = !showReviewForm.value
+}
 const openFaqIndex = ref<number>(0)
 
 // Computed Properties
@@ -1781,24 +1826,27 @@ const handleSubmitReview = async () => {
     authStore.openLoginModal()
     return
   }
-  if (!product.value) return
-
+  if (!product.value || reviewAccess.value !== 'allowed' || submittingReview.value) return
+  const session = reviewSession
+  const productId = product.value.id
+  const rating = newReview.value.rating
   submittingReview.value = true
   try {
-    await catalogApi.submitReview({
-      productId: product.value.id,
-      rating: newReview.value.rating,
+    const { data } = await catalogApi.submitReview({
+      productId,
+      rating,
       comment: newReview.value.comment
     })
-    behaviorApi.track('RATING', product.value.id, `stars=${newReview.value.rating}`)
-    toast.success('Gửi đánh giá thành công! Cảm ơn nhận xét của bạn.')
-    newReview.value.comment = ''
+    if (session !== reviewSession) return
+    if (!myReview.value) behaviorApi.track('RATING', productId, `stars=${rating}`)
+    toast.success(myReview.value ? 'Đã cập nhật đánh giá.' : 'Cảm ơn bạn đã đánh giá sản phẩm!')
+    myReview.value = data
     showReviewForm.value = false
-    loadReviews(product.value.id)
+    void loadReviews(productId)
   } catch (err: any) {
-    toast.error(err?.message || 'Không thể gửi đánh giá')
+    if (session === reviewSession) toast.error(err?.message || 'Không thể gửi đánh giá')
   } finally {
-    submittingReview.value = false
+    if (session === reviewSession) submittingReview.value = false
   }
 }
 

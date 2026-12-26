@@ -1,5 +1,9 @@
 package com.project.techstore.review;
 
+import com.project.techstore.common.exception.AppException;
+import com.project.techstore.common.exception.ErrorCode;
+import com.project.techstore.order.repository.OrderItemRepository;
+
 import com.project.techstore.product.entity.Product;
 import com.project.techstore.product.service.ProductService;
 import com.project.techstore.review.dto.CreateReviewRequest;
@@ -29,6 +33,9 @@ class ReviewServiceTest {
     private ProductReviewRepository productReviewRepository;
 
     @Mock
+    private OrderItemRepository orderItemRepository;
+
+    @Mock
     private ProductService productService;
 
     @Mock
@@ -50,7 +57,33 @@ class ReviewServiceTest {
     }
 
     @Test
+    void rejectsReviewWithoutCompletedPurchaseBeforeWriting() {
+        var request = CreateReviewRequest.builder().productId(10L).rating(4).build();
+        var error = assertThrows(AppException.class, () -> reviewService.createOrUpdateReview(1L, request));
+        assertEquals(ErrorCode.REVIEW_PURCHASE_REQUIRED, error.getErrorCode());
+        verify(orderItemRepository).hasCompletedPurchase(1L, 10L);
+        verifyNoInteractions(productReviewRepository);
+    }
+
+    @Test
+    void repeatPurchaseUpdatesTheSameReview() {
+        when(orderItemRepository.hasCompletedPurchase(1L, 10L)).thenReturn(true);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(sampleUser));
+        when(productService.getProductEntity(10L)).thenReturn(sampleProduct);
+        var review = ProductReview.builder().user(sampleUser).product(sampleProduct).rating(3).build();
+        review.setId(100L);
+        when(productReviewRepository.findByUserIdAndProductId(1L, 10L)).thenReturn(Optional.of(review));
+        when(productReviewRepository.save(review)).thenReturn(review);
+        assertEquals(3, reviewService.getEligibility(1L, 10L).review().getRating());
+        var result = reviewService.createOrUpdateReview(1L, new CreateReviewRequest(10L, 5, "Tốt"));
+        assertEquals(100L, result.getId());
+        assertEquals(5, result.getRating());
+        verify(productReviewRepository).save(same(review));
+    }
+
+    @Test
     void testCreateReviewSuccess() {
+        when(orderItemRepository.hasCompletedPurchase(1L, 10L)).thenReturn(true);
         CreateReviewRequest request = CreateReviewRequest.builder()
                 .productId(10L)
                 .rating(5)

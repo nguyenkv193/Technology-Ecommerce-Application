@@ -3,12 +3,14 @@ package com.project.techstore.review.service;
 import com.project.techstore.common.dto.PageResponse;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
+import com.project.techstore.order.repository.OrderItemRepository;
 import com.project.techstore.product.entity.Product;
 import com.project.techstore.product.service.ProductService;
 import com.project.techstore.review.dto.CreateReviewRequest;
 import com.project.techstore.review.dto.ProductReviewSummaryResponse;
 import com.project.techstore.review.dto.RatingBreakdownItem;
 import com.project.techstore.review.dto.ReviewResponse;
+import com.project.techstore.review.dto.ReviewEligibility;
 import com.project.techstore.review.entity.ProductReview;
 import com.project.techstore.review.repository.ProductReviewRepository;
 import com.project.techstore.user.entity.User;
@@ -34,11 +36,24 @@ import java.util.Map;
 public class ReviewService {
 
     private final ProductReviewRepository productReviewRepository;
+    private final OrderItemRepository orderItemRepository;
     private final ProductService productService;
     private final UserRepository userRepository;
 
+    @Transactional(readOnly = true)
+    public ReviewEligibility getEligibility(Long userId, Long productId) {
+        if (!orderItemRepository.hasCompletedPurchase(userId, productId)) {
+            return new ReviewEligibility(false, null);
+        }
+        return new ReviewEligibility(true, productReviewRepository.findByUserIdAndProductId(userId, productId)
+                .map(ReviewResponse::from).orElse(null));
+    }
+
     @Transactional
     public ReviewResponse createOrUpdateReview(Long userId, CreateReviewRequest request) {
+        if (!orderItemRepository.hasCompletedPurchase(userId, request.getProductId())) {
+            throw new AppException(ErrorCode.REVIEW_PURCHASE_REQUIRED);
+        }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
