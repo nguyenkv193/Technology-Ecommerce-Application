@@ -1,10 +1,20 @@
 # TechStore EC2 delivery
 
 A successful push workflow on main publishes four linux/amd64 images to GHCR.
-EC2 checks the public GitHub Actions API two minutes after boot and every
-five minutes while running. A PR, a feature branch or a manual workflow run
+EC2 checks the public GitHub Actions API once two minutes after boot.
+There is no periodic release check. When CI completes successfully for a push
+to main, deploy.yml requests a release check via AWS Systems Manager.
+The job only confirms submission. Follow the Run Command link in its summary
+to confirm delivery and check the active SHA on EC2. If the host is offline,
+the boot check picks up the latest successful build. If delivery fails while
+online, start the service manually. A PR, a feature branch or a manual CI run
 cannot trigger a rollout. Protect main and review workflow and application
 changes before merging. The public GHCR packages must stay readable.
+
+The GitHub OIDC provider uses audience sts.amazonaws.com. The production role
+TechStoreGithubDeploy uses trust.json and send.json. It can send only the
+TechStoreDeploy document (command.json) to the specified Mumbai instance.
+The command accepts no parameters. The runner never checks out repository code.
 
 ## Release format
 
@@ -30,9 +40,10 @@ From a reviewed copy of this directory run
 python3 -B -m unittest discover -s . -v
 sudo install -d /opt/techstore
 sudo install -m 0644 update.py /opt/techstore/
+sudo systemctl stop techstore-update.timer 2>/dev/null || true
 sudo install -m 0644 techstore-update.{service,timer} /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now techstore-update.timer
+sudo systemctl enable techstore-update.timer
 sudo systemctl start techstore-update.service
 sudo journalctl -u techstore-update.service -n 40
 sudo cat /var/lib/techstore/current
@@ -43,19 +54,17 @@ changed images first, backs up Postgres before a backend update, waits for
 Docker health and requests both sites and the API through local HTTPS.
 The release can cause brief downtime. A failed rollout restores the previous
 images and blocks that SHA. An interrupted rollout is recovered on the next
-poll. Fix forward using a new main commit. To retry a transient failed rollout
+service invocation. Fix forward using a new main commit. To retry a transient failed rollout
 after diagnosis, remove only /var/lib/techstore/failed and start the service.
 
 ## Manual rollback
 
 ```sh
-sudo systemctl stop techstore-update.timer
 sudo flock -n /var/lib/techstore/update.lock python3 /opt/techstore/update.py rollback
-sudo systemctl start techstore-update.timer
 ```
 
 Rollback restores images only. Keep Flyway migrations backwards compatible.
-For incompatible changes stop the timer before merging and plan a maintenance
+For incompatible changes pause deployments before merging and plan a maintenance
 window. The latest pre-update dump at /var/lib/techstore/before-backend.dump
 is local to the same disk, is replaced on the next backend release, and is
 never automatically restored. Arrange separate off-host backups for durability.
