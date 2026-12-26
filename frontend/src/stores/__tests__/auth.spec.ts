@@ -161,15 +161,44 @@ describe('useAuthStore', () => {
     expect(JSON.parse(localStorage.getItem('techstore_user') || '{}')).toEqual(updatedUser)
   })
 
-  it('logs out if fetchProfile fails', async () => {
+  it('logs out if fetchProfile fails with 401', async () => {
     const store = useAuthStore()
     store.token = 'bad_token'
     store.user = { id: 1, email: 'test@techstore.vn', fullName: 'Test', role: 'USER' }
 
-    vi.mocked(authApi.getProfile).mockRejectedValueOnce(new Error('Unauthorized'))
+    vi.mocked(authApi.getProfile).mockRejectedValueOnce(Object.assign(new Error('Unauthorized'), { status: 401 }))
 
     await store.fetchProfile()
     expect(store.token).toBeNull()
     expect(store.user).toBeNull()
+    expect(store.sessionError).toBeNull()
+  })
+
+  it('keeps tokens and hides unverified user on transient fetchProfile error', async () => {
+    localStorage.setItem('techstore_access_token', 'active_token')
+    localStorage.setItem('techstore_refresh_token', 'active_refresh')
+    localStorage.setItem('techstore_user', JSON.stringify({ id: 1, email: 'test@techstore.vn', fullName: 'Test', role: 'USER' }))
+
+    const store = useAuthStore()
+    vi.mocked(authApi.getProfile).mockRejectedValueOnce(Object.assign(new Error('Không thể kết nối'), { isNetworkError: true }))
+
+    await store.fetchProfile()
+    expect(store.token).toBe('active_token')
+    expect(store.refreshToken).toBe('active_refresh')
+    expect(localStorage.getItem('techstore_access_token')).toBe('active_token')
+    expect(localStorage.getItem('techstore_refresh_token')).toBe('active_refresh')
+    expect(store.user).toBeNull()
+    expect(store.sessionError).toBe('Không thể kết nối')
+
+    const recoveredUser = { id: 1, email: 'test@techstore.vn', fullName: 'Test', role: 'USER' }
+    vi.mocked(authApi.getProfile).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      data: recoveredUser
+    })
+
+    await store.fetchProfile()
+    expect(store.user).toEqual(recoveredUser)
+    expect(store.sessionError).toBeNull()
   })
 })

@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api/authApi'
-import type { User } from '@/types'
+import { setUnauthorizedHandler } from '@/api/client'
+import type { RegisterRequest, User } from '@/types'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(localStorage.getItem('techstore_access_token') || null)
   const refreshToken = ref<string | null>(localStorage.getItem('techstore_refresh_token') || null)
   const user = ref<User | null>(JSON.parse(localStorage.getItem('techstore_user') || 'null'))
+  const sessionError = ref<string | null>(null)
 
   const isAuthenticated = computed(() => !!token.value)
   const isAdmin = computed(() => user.value?.role === 'ADMIN')
@@ -50,6 +52,7 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = session.accessToken
     refreshToken.value = session.refreshToken
     user.value = session.user
+    sessionError.value = null
     localStorage.setItem('techstore_access_token', session.accessToken)
     localStorage.setItem('techstore_refresh_token', session.refreshToken)
     localStorage.setItem('techstore_user', JSON.stringify(session.user))
@@ -63,7 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
     return res
   }
 
-  const register = async (userData: { email: string; password: string; fullName: string; phoneNumber?: string }) => {
+  const register = async (userData: RegisterRequest) => {
     const res = await authApi.register(userData)
     if (res.success && res.data) {
       persistSession(res.data)
@@ -83,10 +86,13 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = null
     refreshToken.value = null
     user.value = null
+    sessionError.value = null
     localStorage.removeItem('techstore_access_token')
     localStorage.removeItem('techstore_refresh_token')
     localStorage.removeItem('techstore_user')
   }
+
+  setUnauthorizedHandler(logout)
 
   const fetchProfile = async () => {
     if (!token.value) return
@@ -94,10 +100,17 @@ export const useAuthStore = defineStore('auth', () => {
       const res = await authApi.getProfile()
       if (res.success && res.data) {
         user.value = res.data
+        sessionError.value = null
         localStorage.setItem('techstore_user', JSON.stringify(res.data))
       }
-    } catch (e) {
-      logout()
+    } catch (e: any) {
+      const status = e?.status ?? e?.response?.status
+      if (status === 401 || status === 403) {
+        logout()
+        return
+      }
+      user.value = null
+      sessionError.value = e?.message || 'Không thể kết nối đến máy chủ, vui lòng thử lại.'
     }
   }
 
@@ -115,6 +128,7 @@ export const useAuthStore = defineStore('auth', () => {
     token,
     refreshToken,
     user,
+    sessionError,
     isAuthenticated,
     isAdmin,
     isAuthModalOpen,

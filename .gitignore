@@ -73,3 +73,5 @@ aiservice/dataset-audit.json
 # Deployment credentials
 *.pem
 *.key
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

@@ -238,7 +238,7 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-semibold text-zinc-700 mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
+              <label class="block text-[11px] font-semibold text-zinc-700 mb-1">Mật khẩu (6–32 ký tự)</label>
               <div class="relative">
                 <input
                   v-model="registerPassword"
@@ -366,8 +366,8 @@ const {
 } = useForm({
   validationSchema: loginSchema,
   initialValues: {
-    email: 'nguyenvana@gmail.com',
-    password: 'Admin@123'
+    email: '',
+    password: ''
   }
 })
 
@@ -381,9 +381,10 @@ const registerSchema = toTypedSchema(
   z.object({
     fullName: z
       .string({ required_error: 'Vui lòng nhập họ và tên' })
+      .trim()
       .min(1, 'Vui lòng nhập họ và tên')
       .min(2, 'Họ và tên tối thiểu 2 ký tự')
-      .max(50, 'Họ và tên tối đa 50 ký tự'),
+      .max(100, 'Họ và tên tối đa 100 ký tự'),
     email: z
       .string({ required_error: 'Vui lòng nhập địa chỉ email' })
       .min(1, 'Vui lòng nhập địa chỉ email')
@@ -392,13 +393,14 @@ const registerSchema = toTypedSchema(
       .string()
       .optional()
       .refine(
-        (val) => !val || /^(0|\+84)[3|5|7|8|9][0-9]{8}$/.test(val.replace(/\s+/g, '')),
+        (val) => !val || /^(0|\+84)[35789][0-9]{8}$/.test(val.replace(/\s+/g, '')),
         'Số điện thoại không hợp lệ (gồm 10 chữ số, đầu 03, 05, 07, 08, 09)'
       ),
     password: z
       .string({ required_error: 'Vui lòng nhập mật khẩu' })
       .min(1, 'Vui lòng nhập mật khẩu')
       .min(6, 'Mật khẩu phải chứa ít nhất 6 ký tự')
+      .max(32, 'Mật khẩu tối đa 32 ký tự')
   })
 )
 
@@ -439,13 +441,12 @@ watch(
 
 const switchTab = (toLogin: boolean) => {
   authStore.authModalMode = toLogin ? 'login' : 'register'
+  showPassword.value = false
   authError.value = ''
 }
 
 const handleClose = () => {
   authStore.closeAuthModal()
-  authError.value = ''
-  agreeTerms.value = false
 }
 
 const alertForgotPassword = () => {
@@ -523,7 +524,7 @@ const onRegisterSubmit = handleRegisterSubmit(async (values) => {
       fullName: values.fullName,
       email: values.email,
       password: values.password,
-      phoneNumber: values.phoneNumber || undefined
+      phone: values.phoneNumber?.replace(/\s+/g, '') || undefined
     })
     if (res.success) {
       await handleAuthSuccess()
@@ -542,6 +543,13 @@ const onRegisterSubmit = handleRegisterSubmit(async (values) => {
 
 // Lock scroll when modal is active
 watch(() => authStore.isAuthModalOpen, (isOpen) => {
+  if (!isOpen) {
+    resetLoginForm()
+    resetRegisterForm()
+    showPassword.value = false
+    agreeTerms.value = false
+    authError.value = ''
+  }
   if (typeof document !== 'undefined') {
     if (isOpen) {
       document.body.style.overflow = 'hidden'

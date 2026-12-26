@@ -9,6 +9,18 @@ const apiClient = axios.create({
   }
 })
 
+export interface ApiError extends Error {
+  status?: number
+  isNetworkError?: boolean
+}
+
+type UnauthorizedHandler = () => void
+let unauthorizedHandler: UnauthorizedHandler | null = null
+
+export const setUnauthorizedHandler = (handler: UnauthorizedHandler | null) => {
+  unauthorizedHandler = handler
+}
+
 // Request Interceptor: Tự động đính kèm Bearer Token nếu có
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = localStorage.getItem('techstore_access_token')
@@ -24,12 +36,30 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 apiClient.interceptors.response.use(
   (response: AxiosResponse<ApiResponse<any>>) => response.data as any,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('techstore_access_token')
-      localStorage.removeItem('techstore_user')
+    const status = error.response?.status as number | undefined
+    const isNetworkError = !error.response
+    if (status === 401) {
+      const requestUrl = String(error.config?.url || '')
+      if (!requestUrl.includes('/auth/login')) {
+        localStorage.removeItem('techstore_access_token')
+        localStorage.removeItem('techstore_refresh_token')
+        localStorage.removeItem('techstore_user')
+        unauthorizedHandler?.()
+      }
     }
-    const message = error.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại sau.'
-    return Promise.reject(new Error(message))
+    const message = error.response?.data?.message || (
+      isNetworkError
+        ? 'Không thể kết nối đến máy chủ, vui lòng kiểm tra mạng và thử lại.'
+        : 'Có lỗi xảy ra, vui lòng thử lại sau.'
+    )
+    const apiError: ApiError = new Error(message)
+    if (status !== undefined) {
+      apiError.status = status
+    }
+    if (isNetworkError) {
+      apiError.isNetworkError = true
+    }
+    return Promise.reject(apiError)
   }
 )
 

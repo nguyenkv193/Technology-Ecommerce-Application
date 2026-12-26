@@ -217,7 +217,7 @@
           </router-link>
 
           <!-- User Account -->
-          <div v-if="authStore.isAuthenticated" class="relative ml-1">
+          <div v-if="authStore.isAuthenticated && !authStore.sessionError" class="relative ml-1">
             <button 
               @click="userMenuOpen = !userMenuOpen"
               class="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 border border-zinc-200/60 transition cursor-pointer"
@@ -261,6 +261,16 @@
               </button>
             </div>
           </div>
+
+          <button
+            v-else-if="authStore.isAuthenticated && authStore.sessionError"
+            type="button"
+            data-testid="navbar-retry-session"
+            @click="authStore.fetchProfile()"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 transition ml-1 cursor-pointer"
+          >
+            Thử lại
+          </button>
 
           <button 
             v-else

@@ -4,6 +4,22 @@
     <Navbar />
     
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div
+        v-if="authStore.sessionError"
+        role="alert"
+        data-testid="session-error-banner"
+        class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900"
+      >
+        <span>{{ authStore.sessionError }}</span>
+        <button
+          type="button"
+          data-testid="retry-session-btn"
+          @click="retrySession"
+          class="shrink-0 rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800 transition cursor-pointer"
+        >
+          Thử lại
+        </button>
+      </div>
       <router-view />
     </main>
 
@@ -45,18 +61,27 @@ watch(
       notificationStore.startPolling()
     } else {
       notificationStore.reset()
+      cartStore.resetCart()
+      wishlistStore.items = []
+      wishlistStore.wishlistedIds.clear()
     }
   },
   { immediate: true }
 )
 
-onMounted(async () => {
-  if (authStore.isAuthenticated) {
-    await authStore.fetchProfile()
+const retrySession = async () => {
+  await authStore.fetchProfile()
+  if (authStore.isAuthenticated && !authStore.sessionError) {
     await Promise.all([
       cartStore.fetchCart(),
       wishlistStore.fetchWishlist()
     ])
+  }
+}
+
+onMounted(async () => {
+  if (authStore.isAuthenticated) {
+    await retrySession()
   }
 })
 </script>

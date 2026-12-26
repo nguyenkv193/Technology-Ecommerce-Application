@@ -20,7 +20,7 @@ public class AddressRequest {
     private String recipientName;
 
     @NotBlank(message = "Số điện thoại nhận hàng không được để trống")
-    @Pattern(regexp = "^(0|\\+84)[3|5|7|8|9][0-9]{8}$", message = "Số điện thoại không đúng định dạng")
+    @Pattern(regexp = "^(0|\\+84)[35789][0-9]{8}$", message = "Số điện thoại không đúng định dạng")
     @Schema(description = "Số điện thoại nhận hàng", example = "0987654321")
     private String phone;
 

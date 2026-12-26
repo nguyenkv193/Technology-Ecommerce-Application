@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { ApiResponse, User, UserAddress, CreateAddressRequest, PointTransaction } from '@/types'
+import type { ApiResponse, RegisterRequest, User, UserAddress, CreateAddressRequest, PointTransaction } from '@/types'
 
 export interface LoginResponseData {
   accessToken: string
@@ -13,7 +13,7 @@ export const authApi = {
   login: (credentials: { email: string; password: string }): Promise<ApiResponse<LoginResponseData>> => 
     apiClient.post('/auth/login', credentials),
     
-  register: (userData: { email: string; password: string; fullName: string; phoneNumber?: string }): Promise<ApiResponse<LoginResponseData>> => 
+  register: (userData: RegisterRequest): Promise<ApiResponse<LoginResponseData>> =>
     apiClient.post('/auth/register', userData),
     
   refreshToken: (token: string): Promise<ApiResponse<LoginResponseData>> => 

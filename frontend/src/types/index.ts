@@ -40,7 +40,7 @@ export interface LoginRequest {
 
 export interface RegisterRequest extends LoginRequest {
   fullName: string
-  phoneNumber?: string
+  phone?: string
 }
 
 export interface CategoryHighlightItem {
