@@ -4,7 +4,7 @@
     v-if="!dismissed"
     class="relative z-50 bg-gradient-to-r from-[#750d14] via-[#a11620] to-[#750d14] text-[#fff6e0] border-b border-amber-300/30"
   >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3 text-[11px] sm:text-xs">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-1 sm:py-1.5 flex items-center justify-between gap-1 sm:gap-3 text-[11px] leading-4 sm:text-xs">
       <div class="flex items-center justify-center gap-2 flex-1 min-w-0">
         <!-- Hoa Mai SVG -->
         <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -15,10 +15,12 @@
           <circle cx="5.8" cy="10" r="3.2" />
           <circle cx="12" cy="12" r="2.2" class="fill-red-700" />
         </svg>
-        <p class="truncate font-medium tracking-wide">
+        <p class="text-center text-balance font-medium sm:tracking-wide">
           <span class="font-bold text-amber-200">Xuân Đinh Mùi 2027</span>
-          <span class="mx-1.5 text-amber-300/60">·</span>
-          <span>Chúc Mừng Năm Mới — Lì xì công nghệ, giao hàng hỏa tốc xuyên Tết</span>
+          <span class="mx-1 text-amber-300/60">·</span>
+          <span>Chúc Mừng Năm Mới</span>
+          <span class="hidden lg:inline"> — </span>
+          <span class="block lg:inline">Lì xì công nghệ, giao hàng hỏa tốc xuyên Tết</span>
         </p>
         <router-link
           to="/products"
@@ -33,7 +35,7 @@
         type="button"
         @click="dismissBanner"
         aria-label="Đóng thông báo Tết 2027"
-        class="p-1 rounded-md text-amber-200/80 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer"
+        class="grid size-8 sm:size-auto sm:p-1 place-items-center rounded-md text-amber-200/80 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer"
       >
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M18 6 6 18M6 6l12 12" />
