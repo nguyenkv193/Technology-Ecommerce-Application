@@ -1,0 +1,45 @@
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a fresh database password}
+  backend:
+    ports: !reset []
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-techstore_db}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-techstore_user}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set a fresh database password}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_JPA_PROPERTIES_HIBERNATE_JDBC_TIME_ZONE: UTC
+      SPRING_FLYWAY_ENABLED: "true"
+      JAVA_OPTS: -Xms128m -Xmx1024m -Dfile.encoding=UTF-8
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+      JWT_SECRET: ${JWT_SECRET:?Generate a new JWT key}
+      AI_INTERNAL_API_KEY: ${AI_INTERNAL_API_KEY:?Set the AI key}
+      OAUTH2_GOOGLE_REDIRECT_URI: https://techstorevn.duckdns.org/login/oauth2/code/google
+      OAUTH2_FRONTEND_SUCCESS_URL: https://techstorevn.duckdns.org/oauth2/callback
+      PAYMENT_FRONTEND_RETURN_URL: https://techstorevn.duckdns.org/payment/result
+      VNPAY_RETURN_URL: https://techstorevn.duckdns.org/api/v1/payments/vnpay/return
+  ai-service:
+    ports: !reset []
+  frontend:
+    ports: !reset []
+  admin:
+    ports: !reset []
+    build:
+      args:
+        VITE_STOREFRONT_URL: https://techstorevn.duckdns.org
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    networks: [techstore-network]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [frontend, admin]
+volumes:
+  caddy_data:

@@ -233,6 +233,7 @@
       badge="Nổi bật"
       :items="bestSellerProducts"
       :loading="loadingBestSellers"
+      :show-best-seller-badge="true"
       empty-message="Chưa có dữ liệu bán chạy từ đơn hàng đã giao và thanh toán. Bạn có thể khám phá các sản phẩm bên dưới."
       :error-message="bestSellerError"
       @retry="loadBestSellers"

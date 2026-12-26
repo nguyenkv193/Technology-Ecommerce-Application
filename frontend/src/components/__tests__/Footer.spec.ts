@@ -16,10 +16,10 @@ describe('Footer.vue', () => {
     })
 
     expect(wrapper.text()).toContain('TechStore')
-    expect(wrapper.text()).toContain('Điện thoại thông minh')
-    expect(wrapper.text()).toContain('Laptop & Máy trạm')
+    expect(wrapper.get('a[href="/products"]').text()).toBe('Tất cả sản phẩm')
+    expect(wrapper.get('a[href="/cart"]').text()).toBe('Giỏ hàng & Thanh toán')
     expect(wrapper.text()).toContain('1900 8888')
     expect(wrapper.text()).toContain('support@techstore.vn')
-    expect(wrapper.text()).toContain('Graduation Thesis')
+    expect(wrapper.text()).toContain('TechStore System')
   })
 })

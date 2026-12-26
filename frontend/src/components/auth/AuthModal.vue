@@ -337,7 +337,8 @@ const showPassword = ref<boolean>(false)
 const authLoading = ref<boolean>(false)
 const authError = ref<string>('')
 const agreeTerms = ref<boolean>(false)
-const googleOAuthEnabled = import.meta.env.VITE_GOOGLE_OAUTH_ENABLED === 'true'
+import { storeConfig } from '@/storeConfig'
+const googleOAuthEnabled = storeConfig.google === 'true'
 
 const isLogin = computed(() => authStore.authModalMode === 'login')
 

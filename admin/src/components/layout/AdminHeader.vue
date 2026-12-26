@@ -11,7 +11,7 @@
     <div class="flex items-center gap-3">
       <!-- View Storefront Link -->
       <a
-        href="http://localhost:3000"
+        :href="storefrontUrl"
         target="_blank"
         rel="noopener noreferrer"
         class="flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-900 transition-colors py-1.5 px-2.5 rounded-md hover:bg-zinc-100 border border-transparent hover:border-zinc-200"
@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+const storefrontUrl = import.meta.env.VITE_STOREFRONT_URL || 'http://localhost:3000'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ExternalLink, ChevronRight } from 'lucide-vue-next'
