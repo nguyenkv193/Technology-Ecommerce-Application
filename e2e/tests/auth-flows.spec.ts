@@ -303,15 +303,23 @@ for (const length of [2, 51, 100]) {
   })
 }
 
-test('REG-07 password above 32 characters blocked before submission', async ({ page }) => {
-  const calls = await api(page)
-  await open(page, true)
-  await page.locator('form input[type=password]').fill('a'.repeat(33))
-  await terms(page).check()
-  await submit(page).click()
-  await expect(account(page).or(page.locator('.modal-card form').getByText(/32/)).first()).toBeVisible()
-  expect(calls).not.toContain('/auth/register')
-})
+for (const length of [5, 6, 32, 33]) {
+  test('REG-07 registration password length ' + length, async ({ page }) => {
+    const calls = await api(page)
+    await open(page, true)
+    await page.getByLabel('Mật khẩu đăng ký').fill('a'.repeat(length))
+    await terms(page).check()
+    await submit(page).click()
+    if (length === 5 || length === 33) {
+      const error = length === 5 ? 'Mật khẩu phải chứa ít nhất 6 ký tự' : 'Mật khẩu tối đa 32 ký tự'
+      await expect(page.locator('.modal-card form')).toContainText(error)
+      expect(calls).not.toContain('/auth/register')
+    } else {
+      await expect(account(page)).toBeVisible()
+      expect(calls.filter(path => path === '/auth/register')).toHaveLength(1)
+    }
+  })
+}
 
 test('REG-09 invalid phone rejected by client', async ({ page }) => {
   const calls = await api(page)

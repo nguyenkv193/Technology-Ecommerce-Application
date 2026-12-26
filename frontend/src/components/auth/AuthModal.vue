@@ -238,7 +238,7 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-semibold text-zinc-700 mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
+              <label class="block text-[11px] font-semibold text-zinc-700 mb-1">Mật khẩu (6–32 ký tự)</label>
               <div class="relative">
                 <input
                   v-model="registerPassword"
@@ -400,6 +400,7 @@ const registerSchema = toTypedSchema(
       .string({ required_error: 'Vui lòng nhập mật khẩu' })
       .min(1, 'Vui lòng nhập mật khẩu')
       .min(6, 'Mật khẩu phải chứa ít nhất 6 ký tự')
+      .max(32, 'Mật khẩu tối đa 32 ký tự')
   })
 )
 
