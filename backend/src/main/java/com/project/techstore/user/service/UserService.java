@@ -46,7 +46,8 @@ public class UserService {
         User user = getUserEntity(userId);
         user.setFullName(request.getFullName().trim());
         if (request.getPhone() != null) {
-            user.setPhone(request.getPhone().trim());
+            String normalizedPhone = request.getPhone().trim();
+            user.setPhone(normalizedPhone.isEmpty() ? null : normalizedPhone);
         }
         if (request.getAvatarUrl() != null) {
             String avatar = request.getAvatarUrl().trim();

@@ -81,7 +81,16 @@ public class AddressService {
     @Transactional
     public void deleteAddress(Long userId, Long addressId) {
         Address address = getAddressEntityOfUser(userId, addressId);
+        boolean wasDefault = Boolean.TRUE.equals(address.getIsDefault());
         addressRepository.delete(address);
+        if (wasDefault) {
+            List<Address> remaining = addressRepository.findByUserIdOrderByIsDefaultDescCreatedAtDesc(userId);
+            if (!remaining.isEmpty()) {
+                Address nextDefault = remaining.get(0);
+                nextDefault.setIsDefault(true);
+                addressRepository.save(nextDefault);
+            }
+        }
         log.info("Đã xóa địa chỉ id={} của user id={}", addressId, userId);
     }
 

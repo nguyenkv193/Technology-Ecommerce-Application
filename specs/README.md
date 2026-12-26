@@ -7,3 +7,7 @@ This is a directory for test plans.
 [AUTH test cases](authentication-test-cases.md)
 
 [AUTH results](auth-results.md)
+
+[USER test cases](user-test-cases.md)
+
+[USER results](user-results.md)
