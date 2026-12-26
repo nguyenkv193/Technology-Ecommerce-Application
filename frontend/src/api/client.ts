@@ -40,7 +40,7 @@ apiClient.interceptors.response.use(
     const isNetworkError = !error.response
     if (status === 401) {
       const requestUrl = String(error.config?.url || '')
-      if (!requestUrl.includes('/auth/login')) {
+      if (!requestUrl.includes('/auth/login') && !requestUrl.includes('/users/change-password')) {
         localStorage.removeItem('techstore_access_token')
         localStorage.removeItem('techstore_refresh_token')
         localStorage.removeItem('techstore_user')
