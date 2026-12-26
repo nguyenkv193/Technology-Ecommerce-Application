@@ -138,6 +138,25 @@ describe('ProductDetailView.vue', () => {
     })
   })
 
+  it('waits only for the product and skips loading on a cache hit', async () => {
+    vi.mocked(recommendationApi.getSimilar).mockReturnValue(new Promise(() => {}))
+    const open = () => mount(ProductDetailView, {
+      global: { stubs: { routerLink: true, HardwareSpecsTable: true, RecommendationCarousel: true } }
+    })
+    const first = open()
+    expect(first.find('.page-loading').exists()).toBe(true)
+    await flushPromises()
+    expect(first.find('[role=status]').exists()).toBe(false)
+    first.unmount()
+    const cached = open()
+    expect(cached.find('.page-loading').exists()).toBe(false)
+    await flushPromises()
+    expect(cached.text()).toContain('MacBook Pro 14 M3')
+    expect(cached.find('[role=status]').exists()).toBe(false)
+    expect(catalogApi.getProductById).toHaveBeenCalledTimes(1)
+    cached.unmount()
+  })
+
   it('loads and renders product details and tracks view behavior', async () => {
     const wrapper = mount(ProductDetailView, {
       global: {
