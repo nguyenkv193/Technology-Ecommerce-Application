@@ -878,6 +878,7 @@
     <!-- ================= FPT STICKY BOTTOM PURCHASE BAR ================= -->
     <div 
       v-if="showStickyBottomBar"
+      data-purchase-bar
       class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200/90 shadow-2xl py-2.5 px-4 animate-slide-up"
     >
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
