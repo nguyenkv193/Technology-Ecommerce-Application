@@ -183,7 +183,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5">
+      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))]">
         <button
           type="button"
           :disabled="addingCart"
