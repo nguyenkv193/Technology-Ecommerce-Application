@@ -136,7 +136,7 @@ test('LOG-08 connection failure and retry', async ({ page }) => {
   await open(page)
   await terms(page).check()
   await submit(page).click()
-  await expect(page.getByText(/Có lỗi xảy ra/).first()).toBeVisible()
+  await expect(page.getByText(/Không thể kết nối/).first()).toBeVisible()
   await page.locator('form input[type=password]').fill('retry-fixture')
   await submit(page).click()
   await expect(account(page)).toBeVisible()
