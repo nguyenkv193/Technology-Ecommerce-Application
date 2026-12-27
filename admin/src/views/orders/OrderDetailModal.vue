@@ -58,8 +58,8 @@
             <h4 class="text-xs font-semibold uppercase text-zinc-900">Danh mục sản phẩm</h4>
             <span class="text-[10px] text-zinc-500">{{ (order.items || []).length }} mặt hàng</span>
           </div>
-          <div class="border border-zinc-200 rounded-xl overflow-hidden shadow-xs">
-            <table class="w-full text-left text-xs">
+          <div class="border border-zinc-200 rounded-xl overflow-x-auto shadow-xs">
+            <table class="w-full min-w-[460px] text-left text-xs">
               <thead class="bg-zinc-50/80 text-zinc-500 border-b border-zinc-200 uppercase text-[10px] tracking-wider">
                 <tr>
                   <th class="py-2.5 px-3.5 font-medium">Sản phẩm</th>
