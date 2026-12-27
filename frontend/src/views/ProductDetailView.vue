@@ -1631,8 +1631,15 @@ const handleToggleWishlist = async () => {
   }
 }
 
-const handleAddToCart = async () => {
-  if (!product.value) return
+const addCurrentVariantToCart = async (redirectToCart: boolean): Promise<boolean> => {
+  if (!product.value) return false
+  if (!authStore.isAuthenticated) {
+    toast.info('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng')
+    authStore.openLoginModal(() => {
+      void addCurrentVariantToCart(redirectToCart)
+    })
+    return false
+  }
   const variantId = selectedVariant.value?.id
   if (!variantId) {
     toast.error('Sản phẩm chưa có phiên bản để thêm vào giỏ hàng')
@@ -1648,6 +1655,9 @@ const handleAddToCart = async () => {
     toastMessage.value = `Đã thêm ${quantity.value} sản phẩm vào giỏ hàng thành công!`
     toast.success(`Đã thêm ${quantity.value} sản phẩm vào giỏ hàng!`)
     setTimeout(() => { toastMessage.value = '' }, 3000)
+    if (redirectToCart) {
+      router.push('/cart')
+    }
     return true
   } catch (err: any) {
     toastMessage.value = err.message
@@ -1658,9 +1668,8 @@ const handleAddToCart = async () => {
   }
 }
 
-const handleBuyNow = async () => {
-  if (await handleAddToCart()) router.push('/cart')
-}
+const handleAddToCart = () => addCurrentVariantToCart(false)
+const handleBuyNow = () => addCurrentVariantToCart(true)
 
 const openVideoModal = () => {
   showVideoModal.value = true
