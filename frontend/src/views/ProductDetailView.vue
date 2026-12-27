@@ -357,9 +357,9 @@
         <div class="rounded-xl border p-5 sm:p-6 shadow-sm space-y-4" :class="primaryPromotion ? 'border-red-200/90 bg-gradient-to-br from-red-50/50 via-white to-red-50/30' : 'border-zinc-200/90 bg-white'">
           
           <!-- Flash Sale Header with Animated Fire & Live Countdown -->
-          <div class="flex items-center justify-between pb-3 border-b border-red-100">
-            <div class="flex items-center gap-2">
-              <span class="flex h-6 px-2.5 rounded-lg text-white font-extrabold text-[11px] uppercase items-center gap-1 shadow-xs" :class="primaryPromotion ? 'bg-red-600' : 'bg-zinc-700'">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-red-100">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="inline-flex min-h-6 px-2.5 py-1 rounded-lg text-white font-extrabold text-[11px] uppercase items-center gap-1.5 leading-snug shadow-xs" :class="primaryPromotion ? 'bg-red-600' : 'bg-zinc-700'">
                 <svg v-if="primaryPromotion" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                 <span>{{ primaryPromotion?.title || 'Giá bán' }}</span>
               </span>
