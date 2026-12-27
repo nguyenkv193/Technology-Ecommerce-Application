@@ -40,6 +40,13 @@
             </router-link>
             <div class="text-[11px] text-zinc-500">Cấu hình: {{ item.variantName }}</div>
             <div class="text-[10px] font-mono text-zinc-400">SKU: {{ item.sku }}</div>
+            <div
+              v-if="item.stock !== undefined && item.stock < item.quantity"
+              data-testid="cart-stock-warning"
+              class="text-[11px] font-medium text-amber-700 mt-1"
+            >
+              {{ item.stock <= 0 ? 'Sản phẩm đã hết hàng' : `Chỉ còn ${item.stock} sản phẩm trong kho` }}
+            </div>
             <div class="text-xs font-bold text-zinc-900 sm:hidden mt-1">{{ formatPrice(item.price) }}</div>
           </div>
 
@@ -51,15 +58,16 @@
           <!-- Quantity Controls -->
           <div class="flex items-center bg-zinc-50 border border-zinc-200 rounded-lg p-0.5 shrink-0">
             <button 
-              @click="cartStore.updateQuantity(item.id, item.quantity - 1)"
+              @click="handleUpdateQuantity(item.id, item.quantity - 1)"
               class="w-6 h-6 text-xs font-bold text-zinc-600 hover:text-zinc-900 rounded hover:bg-white"
             >
               -
             </button>
             <span class="w-7 text-center text-xs font-bold text-zinc-900">{{ item.quantity }}</span>
             <button 
-              @click="cartStore.updateQuantity(item.id, item.quantity + 1)"
-              class="w-6 h-6 text-xs font-bold text-zinc-600 hover:text-zinc-900 rounded hover:bg-white"
+              :disabled="item.stock !== undefined && item.quantity >= item.stock"
+              @click="handleUpdateQuantity(item.id, item.quantity + 1)"
+              class="w-6 h-6 text-xs font-bold text-zinc-600 hover:text-zinc-900 rounded hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed"
             >
               +
             </button>
@@ -69,7 +77,7 @@
           <div class="text-right flex flex-col items-end gap-1.5 shrink-0">
             <div class="text-xs sm:text-sm font-bold text-zinc-900">{{ formatPrice(item.subTotal) }}</div>
             <button 
-              @click="cartStore.removeItem(item.id)"
+              @click="handleRemoveItem(item.id)"
               class="text-xs text-zinc-400 hover:text-red-500 transition p-1"
               title="Xóa khỏi giỏ"
             >
@@ -426,6 +434,26 @@ import type { CheckoutRequest } from '@/api/orderApi'
 
 const cartStore = useCartStore()
 const authStore = useAuthStore()
+
+const handleUpdateQuantity = async (itemId: number, quantity: number) => {
+  try {
+    if (quantity <= 0) {
+      await cartStore.removeItem(itemId)
+    } else {
+      await cartStore.updateQuantity(itemId, quantity)
+    }
+  } catch (err: any) {
+    toast.error(err?.message || 'Không thể cập nhật số lượng')
+  }
+}
+
+const handleRemoveItem = async (itemId: number) => {
+  try {
+    await cartStore.removeItem(itemId)
+  } catch (err: any) {
+    toast.error(err?.message || 'Không thể xóa sản phẩm khỏi giỏ hàng')
+  }
+}
 
 const submitting = ref<boolean>(false)
 const checkoutError = ref<string>('')
