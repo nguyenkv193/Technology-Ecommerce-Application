@@ -31,3 +31,7 @@ This is a directory for test plans.
 [POINT test cases](point-test-cases.md)
 
 [POINT results](point-results.md)
+
+[ADM-USER test cases](admin-user-test-cases.md)
+
+[ADM-USER results](admin-user-results.md)

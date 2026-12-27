@@ -541,7 +541,7 @@ import BadgeStatus from '@/components/common/BadgeStatus.vue'
 import CustomSelect, { type CustomSelectOption } from '@/components/common/CustomSelect.vue'
 import RevenueChart, { type RevenuePoint } from '@/components/dashboard/RevenueChart.vue'
 import InteractionChart from '@/components/dashboard/InteractionChart.vue'
-import { fetchDashboardOverview, fetchBehaviorAnalytics } from '@/api/dashboard'
+import { fetchDashboardOverview, fetchBehaviorAnalytics, isRevenueOrder } from '@/api/dashboard'
 import type { BehaviorAnalytics, DashboardMetrics, Order } from '@/types'
 
 const authStore = useAdminAuthStore()
@@ -704,7 +704,7 @@ const revenuePoints = computed<RevenuePoint[]>(() => {
       })
 
       const amount = dayOrders.reduce((sum, o) => {
-        if (o.orderStatus === 'DELIVERED' || o.paymentStatus === 'PAID') {
+        if (isRevenueOrder(o)) {
           return sum + (o.finalAmount ?? o.totalAmount ?? 0)
         }
         return sum
@@ -728,7 +728,7 @@ const revenuePoints = computed<RevenuePoint[]>(() => {
       })
 
       const amount = bucketOrders.reduce((sum, o) => {
-        if (o.orderStatus === 'DELIVERED' || o.paymentStatus === 'PAID') {
+        if (isRevenueOrder(o)) {
           return sum + (o.finalAmount ?? o.totalAmount ?? 0)
         }
         return sum
@@ -753,7 +753,7 @@ const revenuePoints = computed<RevenuePoint[]>(() => {
 
         const dayOrders = allOrders.value.filter((o) => o.createdAt && o.createdAt.startsWith(dayStr))
         const amount = dayOrders.reduce((sum, o) => {
-          if (o.orderStatus === 'DELIVERED' || o.paymentStatus === 'PAID') {
+          if (isRevenueOrder(o)) {
             return sum + (o.finalAmount ?? o.totalAmount ?? 0)
           }
           return sum
@@ -774,7 +774,7 @@ const revenuePoints = computed<RevenuePoint[]>(() => {
           return dayStr >= revenueFrom.value && dayStr <= revenueTo.value
         })
         const amount = monthOrders.reduce((sum, o) => {
-          if (o.orderStatus === 'DELIVERED' || o.paymentStatus === 'PAID') {
+          if (isRevenueOrder(o)) {
             return sum + (o.finalAmount ?? o.totalAmount ?? 0)
           }
           return sum
@@ -796,7 +796,7 @@ const revenuePoints = computed<RevenuePoint[]>(() => {
       })
 
       const amount = monthOrders.reduce((sum, o) => {
-        if (o.orderStatus === 'DELIVERED' || o.paymentStatus === 'PAID') {
+        if (isRevenueOrder(o)) {
           return sum + (o.finalAmount ?? o.totalAmount ?? 0)
         }
         return sum

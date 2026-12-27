@@ -72,7 +72,13 @@ describe('UserListView', () => {
       createdAt: '2026-11-10T10:00:00Z'
     })
 
-    const wrapper = mount(UserListView)
+    const wrapper = mount(UserListView, {
+      global: {
+        stubs: {
+          Teleport: true
+        }
+      }
+    })
     await flushPromises()
 
     expect(wrapper.text()).toContain('Quản lý Người dùng')

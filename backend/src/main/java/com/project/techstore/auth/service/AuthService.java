@@ -63,9 +63,7 @@ public class AuthService {
             throw new AppException(ErrorCode.INVALID_CREDENTIALS, "Email hoặc mật khẩu không chính xác");
         }
 
-        if (user.getStatus() == UserStatus.BLOCKED) {
-            throw new AppException(ErrorCode.ACCESS_DENIED, "Tài khoản của bạn đã bị khóa, vui lòng liên hệ quản trị viên");
-        }
+        ensureUserCanLogin(user);
 
         log.info("Người dùng đăng nhập thành công: {}", email);
 
@@ -188,6 +186,12 @@ public class AuthService {
             throw new AppException(
                     ErrorCode.ACCESS_DENIED,
                     "Tài khoản của bạn đã bị khóa, vui lòng liên hệ quản trị viên"
+            );
+        }
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            throw new AppException(
+                    ErrorCode.ACCESS_DENIED,
+                    "Tài khoản của bạn chưa được kích hoạt hoặc đã bị vô hiệu hóa"
             );
         }
     }
