@@ -213,6 +213,9 @@ public class PaymentGatewayService {
         if (order.getOrderStatus() == OrderStatus.CANCELLED) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng đã bị hủy");
         }
+        if (order.getPaymentStatus() == PaymentStatus.PAID) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng này đã được thanh toán");
+        }
 
         String gateway = order.getPaymentMethod().name();
         String gatewayTxId = gateway + "-SIM-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
