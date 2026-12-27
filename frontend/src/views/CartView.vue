@@ -633,6 +633,8 @@ const formatPrice = (value?: number | null): string => {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value)
 }
 
+const PHONE_REGEX = /^(0|\+84)[35789][0-9]{8}$/
+
 const handleCheckout = async () => {
   if (submitting.value) return
   if (!authStore.isAuthenticated) {
@@ -649,6 +651,12 @@ const handleCheckout = async () => {
     toast.error('Vui lòng nhập số điện thoại nhận hàng')
     return
   }
+  const normalizedPhone = checkoutForm.phoneNumber.replace(/\s+/g, '')
+  if (!PHONE_REGEX.test(normalizedPhone)) {
+    toast.error('Số điện thoại nhận hàng không đúng định dạng Việt Nam')
+    return
+  }
+  checkoutForm.phoneNumber = normalizedPhone
 
   // Kiểm tra địa chỉ
   if (selectedAddressId.value === 'new') {

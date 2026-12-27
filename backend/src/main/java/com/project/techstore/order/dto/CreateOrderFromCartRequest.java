@@ -4,6 +4,7 @@ import com.project.techstore.order.entity.PaymentMethod;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,6 +22,7 @@ public class CreateOrderFromCartRequest {
     private String recipientName;
 
     @NotBlank(message = "Số điện thoại nhận hàng không được để trống")
+    @Pattern(regexp = "^(0|\\+84)[35789][0-9]{8}$", message = "Số điện thoại nhận hàng không đúng định dạng Việt Nam")
     @Schema(description = "Số điện thoại nhận hàng", example = "0912345678")
     private String phoneNumber;
 
