@@ -1,6 +1,6 @@
 <template>
   <div
-    class="group relative bg-gradient-to-b from-white via-white to-amber-50/35 border border-amber-200/80 hover:border-red-300 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between"
+    class="group relative bg-gradient-to-b from-white via-white to-amber-50/35 border border-amber-200/80 hover:border-red-300 rounded-xl transition-[border-color,box-shadow,transform] duration-200 hover:shadow-lg hover:-translate-y-0.5 flex flex-col justify-between"
     :class="compact ? 'p-3' : 'p-4'"
   >
     <div>
@@ -33,7 +33,7 @@
             v-if="imageZoomed"
             data-testid="product-zoom-preview"
             aria-hidden="true"
-            class="product-magnifier absolute z-10 pointer-events-none overflow-hidden rounded-full bg-[#f6f6f8]"
+            class="product-magnifier absolute left-0 top-0 z-10 pointer-events-none overflow-hidden rounded-full bg-[#f6f6f8]"
             :style="zoomPreviewStyle"
           >
             <img :src="productThumbnail" alt="" :draggable="false" class="absolute left-0 top-0 max-w-none object-contain select-none" :style="zoomPreviewImageStyle" />
@@ -217,7 +217,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, getCurrentInstance } from 'vue'
+import { ref, computed, watch, onUnmounted, getCurrentInstance } from 'vue'
 import { toast } from 'vue-sonner'
 import { Flame } from 'lucide-vue-next'
 import { useWishlistStore } from '@/stores/wishlist'
@@ -245,30 +245,59 @@ const zoomRegion = computed(() => {
     top: Math.max(0, Math.min(height - lensHeight, imageZoomOrigin.value.y / 100 * height - lensHeight / 2))
   }
 })
+let cachedFrameRect: DOMRect | null = null
+let zoomRafId: number | null = null
+let pendingZoomCoords: { x: number; y: number } | null = null
+
 const zoomPreviewStyle = computed(() => {
   const size = zoomPreview.value.size
   const { width, height } = zoomFrameSize.value
   const left = Math.max(6, Math.min(width - size - 6, imageZoomOrigin.value.x / 100 * width - size / 2))
   const top = Math.max(6, Math.min(height - size - 6, imageZoomOrigin.value.y / 100 * height - size / 2))
-  return { left: `${left}px`, top: `${top}px`, width: `${size}px`, height: `${size}px` }
+  return {
+    width: `${size}px`,
+    height: `${size}px`,
+    transform: `translate3d(${left}px, ${top}px, 0)`
+  }
 })
 const zoomPreviewImageStyle = computed(() => ({
-  width: `${zoomFrameSize.value.width * 2}px`, height: `${zoomFrameSize.value.height * 2}px`,
-  transform: `translate(${-zoomRegion.value.left * 2}px, ${-zoomRegion.value.top * 2}px)`
+  width: `${zoomFrameSize.value.width * 2}px`,
+  height: `${zoomFrameSize.value.height * 2}px`,
+  transform: `translate3d(${-zoomRegion.value.left * 2}px, ${-zoomRegion.value.top * 2}px, 0)`
 }))
 
 const clampZoomPosition = (value: number) => Math.max(0, Math.min(100, value))
 
-const resetImageZoom = () => { imageZoomed.value = false }
+const resetImageZoom = () => {
+  if (zoomRafId !== null) {
+    cancelAnimationFrame(zoomRafId)
+    zoomRafId = null
+  }
+  pendingZoomCoords = null
+  cachedFrameRect = null
+  imageZoomed.value = false
+}
 
 const positionZoomPreview = () => {
   const frame = imageFrame.value?.getBoundingClientRect()
   if (!frame || frame.width <= 0 || frame.height <= 0) return null
-  zoomFrameSize.value = { width: frame.width, height: frame.height }
+  if (zoomFrameSize.value.width !== frame.width || zoomFrameSize.value.height !== frame.height) {
+    zoomFrameSize.value = { width: frame.width, height: frame.height }
+  }
   // Keep the magnifier and its white rim inside the image frame.
-  zoomPreview.value = { size: Math.max(1, Math.min(132, frame.width - 12, frame.height - 12)) }
+  const nextSize = Math.max(1, Math.min(132, frame.width - 12, frame.height - 12))
+  if (zoomPreview.value.size !== nextSize) {
+    zoomPreview.value = { size: nextSize }
+  }
   return frame
 }
+
+onUnmounted(() => {
+  if (zoomRafId !== null) {
+    cancelAnimationFrame(zoomRafId)
+    zoomRafId = null
+  }
+})
 
 // Only an open preview needs listeners; Vue cleans them up on unmount too.
 watch(imageZoomed, (visible, _previous, onCleanup) => {
@@ -281,19 +310,36 @@ watch(imageZoomed, (visible, _previous, onCleanup) => {
   })
 })
 
+const flushZoomCoords = () => {
+  zoomRafId = null
+  if (!pendingZoomCoords) return
+  imageZoomOrigin.value = pendingZoomCoords
+  pendingZoomCoords = null
+}
+
 const updateImageZoom = (event: PointerEvent) => {
-  if (event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  if (event.pointerType !== 'mouse') return
+  if (!imageZoomed.value && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
   if ((event.target as HTMLElement).closest('button')) {
     resetImageZoom()
     return
   }
-  const frame = positionZoomPreview()
+  const frame = cachedFrameRect ?? positionZoomPreview()
   if (!frame) return
-  imageZoomOrigin.value = {
+  cachedFrameRect = frame
+  const nextCoords = {
     x: clampZoomPosition((event.clientX - frame.left) / frame.width * 100),
     y: clampZoomPosition((event.clientY - frame.top) / frame.height * 100)
   }
-  imageZoomed.value = true
+  if (!imageZoomed.value) {
+    imageZoomOrigin.value = nextCoords
+    imageZoomed.value = true
+    return
+  }
+  pendingZoomCoords = nextCoords
+  if (zoomRafId === null) {
+    zoomRafId = requestAnimationFrame(flushZoomCoords)
+  }
 }
 
 const focusImageZoom = (event: FocusEvent) => {
@@ -529,6 +575,12 @@ const formatPrice = (value?: number | null): string => {
 
 .product-magnifier {
   box-shadow: 0 0 0 3px rgb(255 255 255 / 95%), 0 5px 18px rgb(24 24 27 / 18%);
+  will-change: transform;
+  contain: layout paint;
+}
+
+.product-magnifier > img {
+  will-change: transform;
 }
 
 .magnifier-enter-active,
