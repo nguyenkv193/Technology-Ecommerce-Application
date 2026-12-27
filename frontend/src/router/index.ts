@@ -10,6 +10,7 @@ import OAuthCallbackView from '@/views/OAuthCallbackView.vue'
 import PaymentResultView from '@/views/PaymentResultView.vue'
 import NewsListView from '@/views/NewsListView.vue'
 import NewsDetailView from '@/views/NewsDetailView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const routes: Array<RouteRecordRaw> = [
@@ -77,6 +78,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/register',
     name: 'register',
     redirect: () => '/'
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: NotFoundView
   }
 ]
 
