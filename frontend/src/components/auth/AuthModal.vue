@@ -320,7 +320,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
@@ -541,7 +541,13 @@ const onRegisterSubmit = handleRegisterSubmit(async (values) => {
   }
 })
 
-// Lock scroll when modal is active
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && authStore.isAuthModalOpen) {
+    handleClose()
+  }
+}
+
+// Lock scroll and bind Escape key when modal is active
 watch(() => authStore.isAuthModalOpen, (isOpen) => {
   if (!isOpen) {
     resetLoginForm()
@@ -550,12 +556,25 @@ watch(() => authStore.isAuthModalOpen, (isOpen) => {
     agreeTerms.value = false
     authError.value = ''
   }
+  if (typeof window !== 'undefined') {
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeydown)
+    } else {
+      window.removeEventListener('keydown', handleKeydown)
+    }
+  }
   if (typeof document !== 'undefined') {
     if (isOpen) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
     }
+  }
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', handleKeydown)
   }
 })
 </script>
