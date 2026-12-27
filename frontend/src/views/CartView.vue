@@ -40,6 +40,13 @@
             </router-link>
             <div class="text-[11px] text-zinc-500">Cấu hình: {{ item.variantName }}</div>
             <div class="text-[10px] font-mono text-zinc-400">SKU: {{ item.sku }}</div>
+            <div
+              v-if="item.stock !== undefined && item.stock < item.quantity"
+              data-testid="cart-stock-warning"
+              class="text-[11px] font-medium text-amber-700 mt-1"
+            >
+              {{ item.stock <= 0 ? 'Sản phẩm đã hết hàng' : `Chỉ còn ${item.stock} sản phẩm trong kho` }}
+            </div>
             <div class="text-xs font-bold text-zinc-900 sm:hidden mt-1">{{ formatPrice(item.price) }}</div>
           </div>
 
