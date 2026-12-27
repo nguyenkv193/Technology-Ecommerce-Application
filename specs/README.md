@@ -27,3 +27,7 @@ This is a directory for test plans.
 [ORDER test cases](order-test-cases.md)
 
 [ORDER results](order-results.md)
+
+[POINT test cases](point-test-cases.md)
+
+[POINT results](point-results.md)
