@@ -1,18 +1,29 @@
 <template>
-  <aside class="w-64 bg-white border-r border-zinc-200 flex flex-col shrink-0 select-none relative z-20">
+  <aside
+    class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-zinc-200 flex flex-col shrink-0 select-none transform transition-transform duration-200 ease-out lg:static lg:z-20 lg:translate-x-0 lg:shadow-none"
+    :class="props.open ? 'translate-x-0 shadow-xl' : '-translate-x-full'"
+  >
     <!-- Brand / Workspace Header -->
     <div class="h-16 flex items-center px-5 gap-3 border-b border-zinc-200">
-      <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white shadow-xs">
+      <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white shadow-xs shrink-0">
         <Cpu class="w-4 h-4 text-zinc-100" />
       </div>
       <div class="flex-1 min-w-0">
         <span class="font-semibold text-zinc-900 text-sm tracking-tight truncate block">TechStore Admin</span>
         <span class="block text-[11px] text-zinc-500 truncate">Hệ thống quản trị bán hàng</span>
       </div>
+      <button
+        type="button"
+        aria-label="Đóng menu"
+        class="lg:hidden p-1.5 -mr-1 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0"
+        @click="emit('close')"
+      >
+        <X class="w-4 h-4" />
+      </button>
     </div>
 
     <!-- Navigation Menu with Groups -->
-    <nav class="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+    <nav class="flex-1 px-3 py-4 space-y-5 overflow-y-auto" @click="handleNavClick">
       <!-- Section: Tổng quan -->
       <div>
         <div class="px-3 pb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
@@ -187,14 +198,31 @@ import {
   ShoppingCart,
   Users,
   Cpu,
-  LogOut
+  LogOut,
+  X
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { useAdminAuthStore } from '@/stores/auth'
 
+const props = withDefaults(defineProps<{
+  open?: boolean
+}>(), {
+  open: false
+})
+
+const emit = defineEmits<{
+  (e: 'close'): void
+}>()
+
 const route = useRoute()
 const router = useRouter()
 const authStore = useAdminAuthStore()
+
+function handleNavClick(event: MouseEvent) {
+  if ((event.target as HTMLElement).closest('a')) {
+    emit('close')
+  }
+}
 
 function isActive(path: string) {
   if (path === '/') {

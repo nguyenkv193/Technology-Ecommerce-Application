@@ -3,7 +3,7 @@
     <!-- ================= MODERN E-COMMERCE HERO GRID (PHONG VŨ / CELLPHONES STYLE) ================= -->
     <section class="space-y-3.5">
       <!-- 1. Top Trending Keyword Tags Bar -->
-      <div class="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 px-1">
+      <div class="flex items-center gap-2 py-1 px-1">
         <span class="text-[11px] font-bold text-red-600 uppercase flex items-center gap-1.5 shrink-0">
           <svg class="w-3.5 h-3.5 text-red-600 fill-red-500" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
@@ -11,12 +11,21 @@
           </svg>
           <span>Xu hướng:</span>
         </span>
-        <div class="flex items-center gap-1.5 flex-nowrap shrink-0">
+        <div
+          ref="trendingScrollRef"
+          class="flex items-center gap-1.5 flex-nowrap overflow-x-auto scrollbar-none flex-1 min-w-0 select-none"
+          :class="isTrendingDragging ? 'cursor-grabbing' : 'cursor-grab'"
+          @mousedown="onTrendingMouseDown"
+          @wheel="onTrendingWheel"
+          @click.capture="onTrendingClickCapture"
+        >
           <router-link
             v-for="tag in trendingTags"
             :key="tag.label"
             :to="tag.link"
-            class="px-2.5 py-1 rounded-full text-xs font-medium text-zinc-600 bg-zinc-100 hover:bg-red-50 hover:text-red-600 border border-zinc-200/60 transition-colors whitespace-nowrap cursor-pointer"
+            draggable="false"
+            class="px-2.5 py-1 rounded-full text-xs font-medium text-zinc-600 bg-zinc-100 hover:bg-red-50 hover:text-red-600 border border-zinc-200/60 transition-colors whitespace-nowrap shrink-0"
+            :class="isTrendingDragging ? 'cursor-grabbing' : 'cursor-pointer'"
           >
             {{ tag.label }}
           </router-link>
@@ -450,6 +459,61 @@ const loadTrendingKeywords = async () => {
   }
 }
 
+const trendingScrollRef = ref<HTMLElement | null>(null)
+const isTrendingDragging = ref(false)
+let trendingDragStartX = 0
+let trendingDragStartScrollLeft = 0
+let trendingDidDrag = false
+
+const onTrendingMouseMove = (e: MouseEvent) => {
+  const el = trendingScrollRef.value
+  if (!el) return
+  const dx = e.pageX - trendingDragStartX
+  if (Math.abs(dx) > 4) {
+    isTrendingDragging.value = true
+    trendingDidDrag = true
+  }
+  if (isTrendingDragging.value) {
+    el.scrollLeft = trendingDragStartScrollLeft - dx
+  }
+}
+
+const stopTrendingDrag = () => {
+  window.removeEventListener('mousemove', onTrendingMouseMove)
+  window.removeEventListener('mouseup', stopTrendingDrag)
+  isTrendingDragging.value = false
+  if (trendingDidDrag) {
+    setTimeout(() => {
+      trendingDidDrag = false
+    }, 0)
+  }
+}
+
+const onTrendingMouseDown = (e: MouseEvent) => {
+  if (e.button !== 0 || !trendingScrollRef.value) return
+  trendingDragStartX = e.pageX
+  trendingDragStartScrollLeft = trendingScrollRef.value.scrollLeft
+  trendingDidDrag = false
+  window.addEventListener('mousemove', onTrendingMouseMove)
+  window.addEventListener('mouseup', stopTrendingDrag)
+}
+
+const onTrendingClickCapture = (e: MouseEvent) => {
+  if (trendingDidDrag) {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+}
+
+const onTrendingWheel = (e: WheelEvent) => {
+  const el = trendingScrollRef.value
+  if (!el || el.scrollWidth <= el.clientWidth) return
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault()
+    el.scrollLeft += e.deltaY
+  }
+}
+
 // Flagship Showcase & Promo Banners
 interface FeaturedSlide {
   id: number
@@ -696,6 +760,7 @@ onMounted(() => {
 onUnmounted(() => {
   personalizedRequestId++
   stopSlideTimer()
+  stopTrendingDrag()
 })
 </script>
 

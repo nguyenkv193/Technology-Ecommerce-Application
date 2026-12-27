@@ -254,7 +254,7 @@
             Vị trí Ưu đãi nổi bật hiển thị tối đa 3 slide chạy chuyển động tự động trên trang chủ và không bấm vào được.
           </p>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-zinc-700 mb-1">Vị trí hiển thị</label>
               <CustomSelect
@@ -275,7 +275,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-zinc-700 mb-1">Trạng thái</label>
               <CustomSelect
