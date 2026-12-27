@@ -83,7 +83,7 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public PageResponse<ReviewResponse> getProductReviews(Long productId, int page, int size) {
-        Pageable pageable = PageRequest.of(Math.max(0, page), Math.max(1, size));
+        Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)));
         Page<ProductReview> reviewPage = productReviewRepository.findByProductIdOrderByCreatedAtDesc(productId, pageable);
         return PageResponse.of(reviewPage.map(ReviewResponse::from));
     }
