@@ -56,6 +56,10 @@ export async function fetchBehaviorAnalytics(
   }
 }
 
+export function isRevenueOrder(order: Pick<Order, 'orderStatus' | 'paymentStatus'>): boolean {
+  return order.orderStatus !== 'CANCELLED' && (order.orderStatus === 'DELIVERED' || order.paymentStatus === 'PAID')
+}
+
 export async function fetchDashboardOverview(): Promise<DashboardOverview> {
   try {
     const [productsRes, firstOrdersRes] = await Promise.all([
@@ -89,8 +93,8 @@ export async function fetchDashboardOverview(): Promise<DashboardOverview> {
     const lowStockCount = products.filter((p) => (p.totalStock ?? 0) <= 5).length
 
     orders.forEach((ord) => {
-      // Calculate revenue from completed or paid orders
-      if (ord.orderStatus === 'DELIVERED' || ord.paymentStatus === 'PAID') {
+      // Calculate revenue from completed or paid non-cancelled orders
+      if (isRevenueOrder(ord)) {
         totalRevenue += ord.finalAmount ?? ord.totalAmount ?? 0
       }
       if (ord.orderStatus === 'PENDING') {
