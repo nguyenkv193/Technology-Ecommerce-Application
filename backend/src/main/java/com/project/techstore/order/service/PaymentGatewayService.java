@@ -75,6 +75,9 @@ public class PaymentGatewayService {
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng này đã được thanh toán");
         }
+        if (order.getPaymentExpiresAt() != null && order.getPaymentExpiresAt().isBefore(Instant.now())) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng đã quá hạn thanh toán");
+        }
 
         if (order.getPaymentMethod() == PaymentMethod.VNPAY) {
             return createVnPayUrl(order, clientIp);
@@ -215,6 +218,9 @@ public class PaymentGatewayService {
         }
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng này đã được thanh toán");
+        }
+        if (order.getPaymentExpiresAt() != null && order.getPaymentExpiresAt().isBefore(Instant.now())) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng đã quá hạn thanh toán");
         }
 
         String gateway = order.getPaymentMethod().name();
