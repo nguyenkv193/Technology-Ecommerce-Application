@@ -115,7 +115,7 @@ const formatPrice = (value: number) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value || 0)
 
 const submitSimulated = async (status: 'SUCCESS' | 'FAILED') => {
-  if (!orderCode.value) return
+  if (!orderCode.value || processing.value) return
   processing.value = true
   try {
     await orderApi.confirmSandboxPayment(orderCode.value, status)
