@@ -299,6 +299,8 @@ public class OrderService {
         OrderStatus newStatus = request.getOrderStatus();
         PaymentStatus oldPaymentStatus = order.getPaymentStatus();
 
+        validateStatusTransition(oldStatus, newStatus);
+
         // Nếu admin chuyển trạng thái sang CANCELLED mà trước đó chưa hủy -> hoàn tồn kho
         if (newStatus == OrderStatus.CANCELLED && oldStatus != OrderStatus.CANCELLED) {
             restoreOrderStock(order);
@@ -307,6 +309,13 @@ public class OrderService {
         order.setOrderStatus(newStatus);
         if (request.getPaymentStatus() != null) {
             order.setPaymentStatus(request.getPaymentStatus());
+            if (request.getPaymentStatus() == PaymentStatus.PAID && order.getPaidAt() == null) {
+                order.setPaidAt(Instant.now());
+            }
+        } else if (newStatus == OrderStatus.CANCELLED
+                && oldStatus != OrderStatus.CANCELLED
+                && order.getPaymentStatus() == PaymentStatus.PAID) {
+            order.setPaymentStatus(PaymentStatus.REFUNDED);
         }
 
         Order saved = orderRepository.save(order);
@@ -320,6 +329,25 @@ public class OrderService {
         }
         log.info("Admin đã cập nhật trạng thái đơn hàng mã={} từ {} sang {}", order.getOrderCode(), oldStatus, newStatus);
         return OrderResponse.from(saved);
+    }
+
+    private void validateStatusTransition(OrderStatus oldStatus, OrderStatus newStatus) {
+        if (oldStatus == newStatus) {
+            return;
+        }
+        if (oldStatus == OrderStatus.CANCELLED) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Không thể thay đổi trạng thái của đơn hàng đã hủy");
+        }
+        if (oldStatus == OrderStatus.DELIVERED) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Không thể thay đổi trạng thái của đơn hàng đã giao");
+        }
+        if (oldStatus == OrderStatus.CONFIRMED && newStatus == OrderStatus.PENDING) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Không thể chuyển lùi trạng thái đơn hàng");
+        }
+        if (oldStatus == OrderStatus.SHIPPING
+                && (newStatus == OrderStatus.PENDING || newStatus == OrderStatus.CONFIRMED)) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Không thể chuyển lùi trạng thái đơn hàng");
+        }
     }
 
     @Transactional
