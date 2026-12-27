@@ -75,6 +75,9 @@ public class PaymentGatewayService {
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng này đã được thanh toán");
         }
+        if (order.getPaymentExpiresAt() != null && order.getPaymentExpiresAt().isBefore(Instant.now())) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng đã quá hạn thanh toán");
+        }
 
         if (order.getPaymentMethod() == PaymentMethod.VNPAY) {
             return createVnPayUrl(order, clientIp);
@@ -152,6 +155,9 @@ public class PaymentGatewayService {
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             return Map.of("RspCode", "02", "Message", "Order already confirmed");
         }
+        if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+            return Map.of("RspCode", "02", "Message", "Order already cancelled");
+        }
 
         String txNo = queryParams.getOrDefault("vnp_TransactionNo", orderCode + "-" + System.currentTimeMillis());
         String gatewayTxId = "VNPAY-" + txNo;
@@ -178,7 +184,14 @@ public class PaymentGatewayService {
                 && "00".equals(queryParams.get("vnp_TransactionStatus"));
 
         if (success) {
-            processVnPayIpn(queryParams);
+            Map<String, String> ipnResult = processVnPayIpn(queryParams);
+            String rspCode = ipnResult.get("RspCode");
+            if (!"00".equals(rspCode)) {
+                success = "02".equals(rspCode)
+                        && orderRepository.findWithDetailsByNormalizedOrderCode(orderCode)
+                                .map(o -> o.getPaymentStatus() == PaymentStatus.PAID)
+                                .orElse(false);
+            }
         }
 
         return frontendReturnUrl
@@ -202,6 +215,12 @@ public class PaymentGatewayService {
         }
         if (order.getOrderStatus() == OrderStatus.CANCELLED) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng đã bị hủy");
+        }
+        if (order.getPaymentStatus() == PaymentStatus.PAID) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng này đã được thanh toán");
+        }
+        if (order.getPaymentExpiresAt() != null && order.getPaymentExpiresAt().isBefore(Instant.now())) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Đơn hàng đã quá hạn thanh toán");
         }
 
         String gateway = order.getPaymentMethod().name();
