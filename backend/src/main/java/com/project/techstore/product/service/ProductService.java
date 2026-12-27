@@ -55,15 +55,16 @@ public class ProductService {
         Specification<Product> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            // 1. Lọc theo trạng thái (mặc định ACTIVE cho khách, hoặc theo filter)
+            // 1. Lọc theo trạng thái (mặc định ACTIVE cho khách, fallback ACTIVE nếu không hợp lệ)
+            ProductStatus status = ProductStatus.ACTIVE;
             if (StringUtils.hasText(filter.getStatus())) {
                 try {
-                    ProductStatus status = ProductStatus.valueOf(filter.getStatus().toUpperCase());
-                    predicates.add(cb.equal(root.get("status"), status));
-                } catch (IllegalArgumentException ignored) {}
-            } else {
-                predicates.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
+                    status = ProductStatus.valueOf(filter.getStatus().toUpperCase());
+                } catch (IllegalArgumentException ignored) {
+                    status = ProductStatus.ACTIVE;
+                }
             }
+            predicates.add(cb.equal(root.get("status"), status));
 
             // 2. Tìm kiếm từ khóa theo tên, mô tả, danh mục hoặc thương hiệu
             if (StringUtils.hasText(filter.getKeyword())) {
@@ -92,6 +93,7 @@ public class ProductService {
                 subquery.select(variantRoot.get("product").get("id"));
 
                 List<Predicate> subPredicates = new ArrayList<>();
+                subPredicates.add(cb.equal(variantRoot.get("status"), "ACTIVE"));
                 if (filter.getMinPrice() != null) {
                     subPredicates.add(cb.greaterThanOrEqualTo(variantRoot.get("price"), filter.getMinPrice()));
                 }
