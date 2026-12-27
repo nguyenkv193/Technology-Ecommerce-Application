@@ -127,14 +127,14 @@
           class="bg-white border border-zinc-200/90 rounded-xl p-6 sm:p-8 aspect-[4/3] sm:aspect-square flex items-center justify-center relative overflow-hidden shadow-xs group select-none"
         >
           <!-- Top Left Tag Badges -->
-          <div class="absolute top-4 left-4 z-10 flex flex-col gap-2">
-            <span v-if="activeInstallmentPlans.length" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-red-600 text-white shadow-xs">
-              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <div class="absolute top-4 left-4 z-10 flex flex-col items-start gap-2 max-w-[calc(100%-6.5rem)]">
+            <span v-if="activeInstallmentPlans.length" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-red-600 text-white shadow-xs w-fit">
+              <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
               <span>Trả góp</span>
             </span>
-            <span v-if="primaryPromotion" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-500 text-white shadow-xs">
+            <span v-if="primaryPromotion" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-500 text-white shadow-xs max-w-full">
               <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-              <span>{{ primaryPromotion.title }}</span>
+              <span class="truncate">{{ primaryPromotion.title }}</span>
             </span>
           </div>
 
