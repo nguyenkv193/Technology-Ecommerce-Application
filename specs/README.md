@@ -35,3 +35,7 @@ This is a directory for test plans.
 [ADM-USER test cases](admin-user-test-cases.md)
 
 [ADM-USER results](admin-user-results.md)
+
+[CAT test cases](cat-test-cases.md)
+
+[CAT results](cat-results.md)

@@ -166,13 +166,14 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { SlidersHorizontal, X } from 'lucide-vue-next'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import CatalogSortMenu from '@/components/CatalogSortMenu.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import { catalogApi } from '@/api/catalogApi'
 import type { Product, Category, Brand } from '@/types'
 
 const route = useRoute()
+const router = useRouter()
 
 const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
@@ -192,16 +193,70 @@ interface FilterState {
   sortDirection: string
 }
 
+function parseNumberQuery(value: unknown): number | null {
+  if (value === undefined || value === null || value === '') return null
+  const num = Number(value)
+  return Number.isFinite(num) ? num : null
+}
+
+function defaultSortBy(keyword: string): string {
+  return keyword.trim() ? 'relevance' : 'createdAt'
+}
+
+function syncFiltersFromQuery(q: Record<string, any>) {
+  const kw = (q.keyword as string) || ''
+  filters.keyword = kw
+  filters.categoryId = parseNumberQuery(q.categoryId)
+  filters.brandId = parseNumberQuery(q.brandId)
+  filters.minPrice = parseNumberQuery(q.minPrice)
+  filters.maxPrice = parseNumberQuery(q.maxPrice)
+  filters.sortBy = (q.sortBy as string) || defaultSortBy(kw)
+  filters.sortDirection = (q.sortDirection as string) || 'DESC'
+  const pageNum = parseNumberQuery(q.page)
+  filters.page = pageNum !== null && pageNum >= 0 ? pageNum : 0
+}
+
+function buildRouteQuery(): Record<string, string> {
+  const query: Record<string, string> = {}
+  const kw = filters.keyword.trim()
+  if (kw) query.keyword = kw
+  if (filters.categoryId != null) query.categoryId = String(filters.categoryId)
+  if (filters.brandId != null) query.brandId = String(filters.brandId)
+  if (filters.minPrice != null) query.minPrice = String(filters.minPrice)
+  if (filters.maxPrice != null) query.maxPrice = String(filters.maxPrice)
+  if (filters.sortBy && filters.sortBy !== defaultSortBy(kw)) query.sortBy = filters.sortBy
+  if (filters.sortDirection && filters.sortDirection !== 'DESC') query.sortDirection = filters.sortDirection
+  if (filters.page > 0) query.page = String(filters.page)
+  return query
+}
+
+function isSameQuery(a: Record<string, any>, b: Record<string, string>): boolean {
+  const keysA = Object.keys(a).filter(k => a[k] !== undefined && a[k] !== null && a[k] !== '')
+  const keysB = Object.keys(b)
+  if (keysA.length !== keysB.length) return false
+  return keysB.every(k => String(a[k]) === b[k])
+}
+
+function syncQueryToRoute() {
+  const nextQuery = buildRouteQuery()
+  if (typeof router?.replace === 'function' && !isSameQuery(route.query as Record<string, any>, nextQuery)) {
+    void router.replace({ query: nextQuery })
+  }
+}
+
 const filters = reactive<FilterState>({
   keyword: (route.query.keyword as string) || '',
-  categoryId: route.query.categoryId ? Number(route.query.categoryId) : null,
-  brandId: route.query.brandId ? Number(route.query.brandId) : null,
-  minPrice: null,
-  maxPrice: null,
-  page: 0,
+  categoryId: parseNumberQuery(route.query.categoryId),
+  brandId: parseNumberQuery(route.query.brandId),
+  minPrice: parseNumberQuery(route.query.minPrice),
+  maxPrice: parseNumberQuery(route.query.maxPrice),
+  page: (() => {
+    const p = parseNumberQuery(route.query.page)
+    return p !== null && p >= 0 ? p : 0
+  })(),
   size: 9,
-  sortBy: (route.query.keyword as string) ? 'relevance' : 'createdAt',
-  sortDirection: 'DESC'
+  sortBy: (route.query.sortBy as string) || defaultSortBy((route.query.keyword as string) || ''),
+  sortDirection: (route.query.sortDirection as string) || 'DESC'
 })
 
 const sortOptions = computed(() => [
@@ -245,6 +300,7 @@ function applyFilters() {
   snapshot = null
   if (panel.value instanceof HTMLDialogElement) panel.value.close()
   filters.page = 0
+  syncQueryToRoute()
   void fetchProducts()
 }
 
@@ -291,6 +347,7 @@ const resetFilters = () => {
 
 const changePage = (newPage: number) => {
   filters.page = newPage
+  syncQueryToRoute()
   fetchProducts()
 }
 
@@ -335,12 +392,9 @@ const fetchFilterOptions = async () => {
 }
 
 watch(() => route.query, (newQuery) => {
+  if (isSameQuery(newQuery as Record<string, any>, buildRouteQuery())) return
   cancelFilters()
-  filters.keyword = (newQuery.keyword as string) || ''
-  filters.categoryId = newQuery.categoryId ? Number(newQuery.categoryId) : null
-  filters.brandId = newQuery.brandId ? Number(newQuery.brandId) : null
-  filters.sortBy = filters.keyword.trim() ? 'relevance' : 'createdAt'
-  filters.page = 0
+  syncFiltersFromQuery(newQuery as Record<string, any>)
   fetchProducts()
 })
 
