@@ -152,6 +152,9 @@ public class PaymentGatewayService {
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             return Map.of("RspCode", "02", "Message", "Order already confirmed");
         }
+        if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+            return Map.of("RspCode", "02", "Message", "Order already cancelled");
+        }
 
         String txNo = queryParams.getOrDefault("vnp_TransactionNo", orderCode + "-" + System.currentTimeMillis());
         String gatewayTxId = "VNPAY-" + txNo;
@@ -178,7 +181,14 @@ public class PaymentGatewayService {
                 && "00".equals(queryParams.get("vnp_TransactionStatus"));
 
         if (success) {
-            processVnPayIpn(queryParams);
+            Map<String, String> ipnResult = processVnPayIpn(queryParams);
+            String rspCode = ipnResult.get("RspCode");
+            if (!"00".equals(rspCode)) {
+                success = "02".equals(rspCode)
+                        && orderRepository.findWithDetailsByNormalizedOrderCode(orderCode)
+                                .map(o -> o.getPaymentStatus() == PaymentStatus.PAID)
+                                .orElse(false);
+            }
         }
 
         return frontendReturnUrl
