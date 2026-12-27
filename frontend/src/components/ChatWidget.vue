@@ -301,57 +301,14 @@
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { ArrowUpRight, Bot, Headset, MessageCircleMore, Package, Phone, RotateCcw, Send, Sparkles, X } from 'lucide-vue-next'
 import { chatApi, type ChatMessage, type ChatProductCard } from '@/api/chatApi'
+import { initCrisp, isCrispEnabled, openCrispChat } from '@/utils/crisp'
 
-declare global {
-  interface Window {
-    $crisp?: unknown[][]
-    CRISP_WEBSITE_ID?: string
-    CRISP_RUNTIME_CONFIG?: {
-      locale?: string
-    }
-  }
-}
-
-import { storeConfig } from '@/storeConfig'
-const crispWebsiteId = (storeConfig.crisp || '').trim()
-const crispEnabled = Boolean(crispWebsiteId)
-const crispGreeted = ref(false)
-
-function initCrisp() {
-  if (!crispEnabled || document.getElementById('crisp-script')) return
-
-  window.$crisp = window.$crisp || []
-  window.CRISP_WEBSITE_ID = crispWebsiteId
-  window.CRISP_RUNTIME_CONFIG = { locale: 'vi' }
-  window.$crisp.push(['do', 'chat:hide'])
-  window.$crisp.push([
-    'on',
-    'chat:closed',
-    () => {
-      window.$crisp?.push(['do', 'chat:hide'])
-    }
-  ])
-
-  const script = document.createElement('script')
-  script.id = 'crisp-script'
-  script.async = true
-  script.src = 'https://client.crisp.chat/l.js'
-  document.head.appendChild(script)
-}
+const crispEnabled = isCrispEnabled()
 
 function openLiveSupport() {
   menuOpen.value = false
   isOpen.value = false
-  window.$crisp?.push(['do', 'chat:show'])
-  window.$crisp?.push(['do', 'chat:open'])
-  if (!crispGreeted.value) {
-    crispGreeted.value = true
-    window.$crisp?.push([
-      'do',
-      'message:show',
-      ['text', 'Xin chào! Nhân viên TechStore sẵn sàng hỗ trợ bạn. Bạn cần tư vấn sản phẩm hay đơn hàng nào ạ?']
-    ])
-  }
+  openCrispChat()
 }
 
 const menuOpen = ref(false)

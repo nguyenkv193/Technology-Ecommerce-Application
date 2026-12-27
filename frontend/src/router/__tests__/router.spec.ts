@@ -20,6 +20,12 @@ describe('Router Configuration & Navigation Guards', () => {
     expect(routeNames).toContain('wishlist')
     expect(routeNames).toContain('login')
     expect(routeNames).toContain('register')
+    expect(routeNames).toContain('not-found')
+  })
+
+  it('resolves unknown paths to the not-found route', () => {
+    const resolved = router.resolve('/duong-dan-khong-ton-tai')
+    expect(resolved.name).toBe('not-found')
   })
 
   it('scrollBehavior returns { top: 0 }', () => {

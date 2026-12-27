@@ -127,14 +127,14 @@
           class="bg-white border border-zinc-200/90 rounded-xl p-6 sm:p-8 aspect-[4/3] sm:aspect-square flex items-center justify-center relative overflow-hidden shadow-xs group select-none"
         >
           <!-- Top Left Tag Badges -->
-          <div class="absolute top-4 left-4 z-10 flex flex-col gap-2">
-            <span v-if="activeInstallmentPlans.length" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-red-600 text-white shadow-xs">
-              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <div class="absolute top-4 left-4 z-10 flex flex-col items-start gap-2 max-w-[calc(100%-6.5rem)]">
+            <span v-if="activeInstallmentPlans.length" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg bg-red-600 text-white shadow-xs w-fit">
+              <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
               <span>Trả góp</span>
             </span>
-            <span v-if="primaryPromotion" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-500 text-white shadow-xs">
+            <span v-if="primaryPromotion" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-500 text-white shadow-xs max-w-full">
               <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-              <span>{{ primaryPromotion.title }}</span>
+              <span class="truncate">{{ primaryPromotion.title }}</span>
             </span>
           </div>
 
@@ -357,9 +357,9 @@
         <div class="rounded-xl border p-5 sm:p-6 shadow-sm space-y-4" :class="primaryPromotion ? 'border-red-200/90 bg-gradient-to-br from-red-50/50 via-white to-red-50/30' : 'border-zinc-200/90 bg-white'">
           
           <!-- Flash Sale Header with Animated Fire & Live Countdown -->
-          <div class="flex items-center justify-between pb-3 border-b border-red-100">
-            <div class="flex items-center gap-2">
-              <span class="flex h-6 px-2.5 rounded-lg text-white font-extrabold text-[11px] uppercase items-center gap-1 shadow-xs" :class="primaryPromotion ? 'bg-red-600' : 'bg-zinc-700'">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-red-100">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="inline-flex min-h-6 px-2.5 py-1 rounded-lg text-white font-extrabold text-[11px] uppercase items-center gap-1.5 leading-snug shadow-xs" :class="primaryPromotion ? 'bg-red-600' : 'bg-zinc-700'">
                 <svg v-if="primaryPromotion" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                 <span>{{ primaryPromotion?.title || 'Giá bán' }}</span>
               </span>
@@ -648,10 +648,20 @@
           </div>
 
           <!-- Hotline Consultation Assistance -->
-          <div v-if="storefront.storePolicy.hotline" class="text-center text-xs text-zinc-500 pt-1">
+          <div v-if="storefront.storePolicy.hotline || crispEnabled" class="text-center text-xs text-zinc-500 pt-1">
             <span>Tư vấn mua hàng: </span>
-            <a :href="`tel:${storefront.storePolicy.hotline}`" class="font-bold text-red-600 hover:underline">{{ storefront.storePolicy.hotline }}</a>
-            <span v-if="storefront.storePolicy.hotlineHours"> ({{ storefront.storePolicy.hotlineHours }})</span>
+            <a v-if="storefront.storePolicy.hotline" :href="`tel:${storefront.storePolicy.hotline}`" class="font-bold text-red-600 hover:underline">{{ storefront.storePolicy.hotline }}</a>
+            <span v-if="storefront.storePolicy.hotline && storefront.storePolicy.hotlineHours"> ({{ storefront.storePolicy.hotlineHours }})</span>
+            <template v-if="crispEnabled">
+              <span v-if="storefront.storePolicy.hotline" class="mx-1.5 text-zinc-300">·</span>
+              <button
+                type="button"
+                @click="handleProductConsultation"
+                class="font-bold text-red-600 hover:underline cursor-pointer"
+              >
+                Chat tư vấn
+              </button>
+            </template>
           </div>
         </div>
       </div>
@@ -1024,9 +1034,9 @@
             </div>
           </div>
           <div v-else class="text-xs text-zinc-500">Chưa có chương trình thu cũ đổi mới được cập nhật.</div>
-          <a v-if="storefront.storePolicy.hotline" :href="`tel:${storefront.storePolicy.hotline}`" class="block text-center w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+          <button v-if="crispEnabled || storefront.storePolicy.hotline" type="button" @click="handleTradeInConsultation" class="block text-center w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition cursor-pointer">
             Liên hệ tư vấn
-          </a>
+          </button>
           <button v-else @click="showTradeInModal = false" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs transition">Đóng</button>
         </div>
       </div>
@@ -1063,7 +1073,7 @@
             <div v-if="activeInstallmentPlans.length === 0" class="text-[11px] text-zinc-500 leading-normal">Chưa có phương án trả góp được cập nhật.</div>
           </div>
 
-          <a v-if="storefront.storePolicy.hotline" :href="`tel:${storefront.storePolicy.hotline}`" class="block text-center w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs transition">Liên hệ tư vấn</a>
+          <button v-if="crispEnabled || storefront.storePolicy.hotline" type="button" @click="handleInstallmentConsultation" class="block text-center w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs transition cursor-pointer">Liên hệ tư vấn</button>
           <button v-else @click="showInstallmentModal = false" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs transition">Đóng</button>
         </div>
       </div>
@@ -1118,6 +1128,7 @@ import { catalogApi } from '@/api/catalogApi'
 import { recommendationApi } from '@/api/recommendationApi'
 import { behaviorApi } from '@/api/behaviorApi'
 import { useCartStore } from '@/stores/cart'
+import { isCrispEnabled, openCrispChat } from '@/utils/crisp'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useAuthStore } from '@/stores/auth'
 import type { Product, ProductVariant, ProductReview, ProductReviewSummary, ProductStorefrontContent } from '@/types'
@@ -1127,6 +1138,33 @@ const router = useRouter()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
 const authStore = useAuthStore()
+const crispEnabled = isCrispEnabled()
+
+const openConsultationChat = (message: string) => {
+  showTradeInModal.value = false
+  showInstallmentModal.value = false
+  if (openCrispChat(message)) return
+  if (storefront.value.storePolicy.hotline) {
+    window.location.href = `tel:${storefront.value.storePolicy.hotline}`
+    return
+  }
+  toast.info('Vui lòng liên hệ cửa hàng để được tư vấn')
+}
+
+const handleTradeInConsultation = () => {
+  const devicePart = selectedTradeInOffer.value?.deviceModel
+    ? ` (máy cũ: ${selectedTradeInOffer.value.deviceModel})`
+    : ''
+  openConsultationChat(`Tôi muốn tư vấn thu cũ đổi mới cho sản phẩm "${product.value?.name || ''}"${devicePart}.`)
+}
+
+const handleInstallmentConsultation = () => {
+  openConsultationChat(`Tôi muốn tư vấn trả góp cho sản phẩm "${product.value?.name || ''}" (giá ${formatPrice(currentPrice.value)}).`)
+}
+
+const handleProductConsultation = () => {
+  openConsultationChat(`Tôi muốn tư vấn mua sản phẩm "${product.value?.name || ''}".`)
+}
 
 type EnrichedProduct = Product & { reason?: string; aiScore?: number }
 
@@ -1631,8 +1669,15 @@ const handleToggleWishlist = async () => {
   }
 }
 
-const handleAddToCart = async () => {
-  if (!product.value) return
+const addCurrentVariantToCart = async (redirectToCart: boolean): Promise<boolean> => {
+  if (!product.value) return false
+  if (!authStore.isAuthenticated) {
+    toast.info('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng')
+    authStore.openLoginModal(() => {
+      void addCurrentVariantToCart(redirectToCart)
+    })
+    return false
+  }
   const variantId = selectedVariant.value?.id
   if (!variantId) {
     toast.error('Sản phẩm chưa có phiên bản để thêm vào giỏ hàng')
@@ -1648,6 +1693,9 @@ const handleAddToCart = async () => {
     toastMessage.value = `Đã thêm ${quantity.value} sản phẩm vào giỏ hàng thành công!`
     toast.success(`Đã thêm ${quantity.value} sản phẩm vào giỏ hàng!`)
     setTimeout(() => { toastMessage.value = '' }, 3000)
+    if (redirectToCart) {
+      router.push('/cart')
+    }
     return true
   } catch (err: any) {
     toastMessage.value = err.message
@@ -1658,9 +1706,8 @@ const handleAddToCart = async () => {
   }
 }
 
-const handleBuyNow = async () => {
-  if (await handleAddToCart()) router.push('/cart')
-}
+const handleAddToCart = () => addCurrentVariantToCart(false)
+const handleBuyNow = () => addCurrentVariantToCart(true)
 
 const openVideoModal = () => {
   showVideoModal.value = true

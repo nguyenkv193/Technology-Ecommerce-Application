@@ -1,14 +1,22 @@
 <template>
-  <header class="h-14 bg-white/80 backdrop-blur-md border-b border-zinc-200 px-6 flex items-center justify-between shrink-0 relative z-10">
-    <!-- Left: Breadcrumb Navigation -->
-    <div class="flex items-center gap-2 text-xs">
-      <span class="text-zinc-400">TechStore</span>
-      <ChevronRight class="w-3.5 h-3.5 text-zinc-400" />
-      <h2 class="font-semibold text-zinc-900 tracking-tight">{{ currentTitle }}</h2>
+  <header class="h-14 bg-white/80 backdrop-blur-md border-b border-zinc-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 relative z-10">
+    <!-- Left: Mobile Menu & Breadcrumb Navigation -->
+    <div class="flex items-center gap-2 text-xs min-w-0">
+      <button
+        type="button"
+        aria-label="Mở menu điều hướng"
+        class="lg:hidden p-1.5 -ml-1 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0"
+        @click="emit('toggle-sidebar')"
+      >
+        <Menu class="w-5 h-5" />
+      </button>
+      <span class="hidden sm:inline text-zinc-400 shrink-0">TechStore</span>
+      <ChevronRight class="hidden sm:block w-3.5 h-3.5 text-zinc-400 shrink-0" />
+      <h2 class="font-semibold text-zinc-900 tracking-tight truncate">{{ currentTitle }}</h2>
     </div>
 
     <!-- Right: Storefront Link & User Info -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <!-- View Storefront Link -->
       <a
         :href="storefrontUrl"
@@ -32,8 +40,12 @@
 const storefrontUrl = import.meta.env.VITE_STOREFRONT_URL || 'http://localhost:3000'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { ExternalLink, ChevronRight } from 'lucide-vue-next'
+import { ExternalLink, ChevronRight, Menu } from 'lucide-vue-next'
 import { useAdminAuthStore } from '@/stores/auth'
+
+const emit = defineEmits<{
+  (e: 'toggle-sidebar'): void
+}>()
 
 const route = useRoute()
 const authStore = useAdminAuthStore()

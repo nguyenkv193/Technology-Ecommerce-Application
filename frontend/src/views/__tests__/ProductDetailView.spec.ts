@@ -209,6 +209,8 @@ describe('ProductDetailView.vue', () => {
   })
 
   it('adds product variant to cart on button click', async () => {
+    const authStore = useAuthStore()
+    authStore.token = 'test-token'
     const cartStore = useCartStore()
     const addToCartSpy = vi.spyOn(cartStore, 'addToCart').mockResolvedValue({} as any)
 
@@ -229,6 +231,33 @@ describe('ProductDetailView.vue', () => {
     await flushPromises()
 
     expect(addToCartSpy).toHaveBeenCalledWith(201, 1, 1)
+  })
+
+  it('prompts login modal and does not add to cart when unauthenticated', async () => {
+    const authStore = useAuthStore()
+    authStore.token = null
+    const cartStore = useCartStore()
+    const addToCartSpy = vi.spyOn(cartStore, 'addToCart').mockResolvedValue({} as any)
+
+    const wrapper = mount(ProductDetailView, {
+      global: {
+        stubs: {
+          routerLink: { template: '<a><slot /></a>' },
+          HardwareSpecsTable: { props: ['attributes'], template: '<div>HardwareSpecsTable</div>' },
+          RecommendationCarousel: true
+        }
+      }
+    })
+    await flushPromises()
+
+    const addBtn = wrapper.findAll('button').find(b => b.text().includes('Thêm vào giỏ'))
+    expect(addBtn).toBeDefined()
+    await addBtn!.trigger('click')
+    await flushPromises()
+
+    expect(addToCartSpy).not.toHaveBeenCalled()
+    expect(authStore.isAuthModalOpen).toBe(true)
+    expect(authStore.authModalMode).toBe('login')
   })
 
   it('renders "Không tìm thấy thông tin sản phẩm" when product is null', async () => {

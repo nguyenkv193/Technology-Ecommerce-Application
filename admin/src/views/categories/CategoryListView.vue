@@ -198,7 +198,7 @@
             <!-- Promo Banner Card -->
             <div class="p-3 rounded-lg bg-zinc-50 border border-zinc-200/80 space-y-2">
               <div class="text-[11px] font-medium text-zinc-700">Card nổi bật góc phải</div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   v-model="modalForm.promoTag"
                   type="text"
@@ -218,7 +218,7 @@
                 placeholder="Mô tả ngắn (vd: Chip M3 Pro, pin 18h)"
                 class="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900"
               />
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   v-model="modalForm.promoImageUrl"
                   type="text"

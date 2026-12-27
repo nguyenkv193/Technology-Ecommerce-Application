@@ -36,4 +36,24 @@ describe('AdminSidebar', () => {
     expect(text).toContain('Đơn hàng')
     expect(text).toContain('Người dùng')
   })
+
+  it('toggles mobile drawer visibility and emits close when close button is clicked', async () => {
+    const wrapper = mount(AdminSidebar, {
+      props: { open: false },
+      global: {
+        plugins: [router]
+      }
+    })
+
+    const aside = wrapper.find('aside')
+    expect(aside.classes()).toContain('-translate-x-full')
+
+    await wrapper.setProps({ open: true })
+    expect(aside.classes()).toContain('translate-x-0')
+
+    const closeBtn = wrapper.find('button[aria-label="Đóng menu"]')
+    expect(closeBtn.exists()).toBe(true)
+    await closeBtn.trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
+  })
 })

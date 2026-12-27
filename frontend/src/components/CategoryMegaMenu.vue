@@ -48,11 +48,12 @@
 
     <!-- Mega Menu Dropdown Panel -->
     <Transition name="mega-dropdown">
-      <div 
+      <div
         v-if="isOpen"
-        class="fixed max-lg:top-full left-4 right-4 sm:left-6 sm:right-6 lg:left-auto lg:right-auto lg:absolute lg:top-full lg:mt-2.5 lg:left-0 w-auto lg:w-[980px] xl:w-[1120px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-amber-200/90 shadow-2xl z-50 overflow-hidden before:absolute before:-top-3 before:inset-x-0 before:h-4 before:content-['']"
+        class="fixed max-lg:top-full left-4 right-4 sm:left-6 sm:right-6 lg:left-auto lg:right-auto lg:absolute lg:top-full lg:pt-2.5 lg:left-0 w-auto lg:w-[980px] xl:w-[1120px] max-w-[calc(100vw-2rem)] z-50"
       >
-        <div class="h-1 w-full bg-gradient-to-r from-[#8e1717] via-amber-400 to-[#8e1717]"></div>
+        <div class="bg-white rounded-2xl border border-amber-200/90 shadow-2xl overflow-hidden">
+          <div class="h-1 w-full bg-gradient-to-r from-[#8e1717] via-amber-400 to-[#8e1717]"></div>
         <div class="grid grid-cols-1 lg:grid-cols-12 lg:min-h-[500px] max-h-[calc(100dvh-8rem)] overflow-y-auto lg:overflow-hidden">
           
           <!-- COLUMN 1: Categories Left Sidebar (3 cols = 25%) -->
@@ -68,11 +69,11 @@
                   Đang tải danh mục...
                 </div>
 
-                <div v-else class="space-y-0.5 max-h-[260px] overflow-y-auto pr-1">
+                <div v-else class="space-y-0.5 max-h-[260px] overflow-y-auto pr-1" @mouseleave="cancelCategoryHover">
                   <button
                     v-for="cat in categories"
                     :key="cat.id"
-                    @mouseenter="selectCategory(cat.id)"
+                    @mouseenter="scheduleCategorySelect(cat.id)"
                     @click="selectCategory(cat.id)"
                     class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors text-left cursor-pointer"
                     :class="activeCatId === cat.id 
@@ -352,6 +353,7 @@
           </div>
 
         </div>
+        </div>
       </div>
     </Transition>
   </div>
@@ -373,7 +375,25 @@ const brands = ref<Brand[]>([])
 const productsByCategory = reactive<Record<number, Product[]>>({})
 const loadingCategoryProducts = reactive<Record<number, boolean>>({})
 
+let openTimer: ReturnType<typeof setTimeout> | null = null
 let closeTimer: ReturnType<typeof setTimeout> | null = null
+let categoryHoverTimer: ReturnType<typeof setTimeout> | null = null
+let openedByHoverAt = 0
+
+const clearHoverTimers = () => {
+  if (openTimer) {
+    clearTimeout(openTimer)
+    openTimer = null
+  }
+  if (closeTimer) {
+    clearTimeout(closeTimer)
+    closeTimer = null
+  }
+  if (categoryHoverTimer) {
+    clearTimeout(categoryHoverTimer)
+    categoryHoverTimer = null
+  }
+}
 
 const loadMenuMetadata = async () => {
   if (loadingMeta.value || categories.value.length > 0) return
@@ -417,46 +437,82 @@ const ensureCategoryProducts = async (catId: number) => {
   }
 }
 
+const cancelCategoryHover = () => {
+  if (categoryHoverTimer) {
+    clearTimeout(categoryHoverTimer)
+    categoryHoverTimer = null
+  }
+}
+
+const scheduleCategorySelect = (catId: number) => {
+  cancelCategoryHover()
+  categoryHoverTimer = setTimeout(() => {
+    categoryHoverTimer = null
+    selectCategory(catId)
+  }, 80)
+}
+
 const selectCategory = (catId: number) => {
+  cancelCategoryHover()
   activeCatId.value = catId
   void ensureCategoryProducts(catId)
 }
 
 const handleMouseEnter = () => {
-  if (!window.matchMedia('(hover: hover)').matches) return
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
   if (closeTimer) {
     clearTimeout(closeTimer)
     closeTimer = null
   }
-  isOpen.value = true
-  void loadMenuMetadata()
+  if (isOpen.value || openTimer) return
+  openTimer = setTimeout(() => {
+    openTimer = null
+    isOpen.value = true
+    openedByHoverAt = Date.now()
+    void loadMenuMetadata()
+  }, 180)
 }
 
 const handleMouseLeave = () => {
+  if (openTimer) {
+    clearTimeout(openTimer)
+    openTimer = null
+  }
+  cancelCategoryHover()
+  if (!isOpen.value) return
   if (closeTimer) {
     clearTimeout(closeTimer)
   }
   closeTimer = setTimeout(() => {
+    closeTimer = null
     isOpen.value = false
-  }, 200)
+    openedByHoverAt = 0
+  }, 250)
 }
 
 const toggleMenu = () => {
+  if (openTimer) {
+    clearTimeout(openTimer)
+    openTimer = null
+  }
   if (closeTimer) {
     clearTimeout(closeTimer)
     closeTimer = null
   }
+  if (isOpen.value && openedByHoverAt > 0 && Date.now() - openedByHoverAt < 400) {
+    openedByHoverAt = 0
+    return
+  }
   isOpen.value = !isOpen.value
+  openedByHoverAt = 0
   if (isOpen.value) {
     void loadMenuMetadata()
   }
 }
 
 const closeMenu = () => {
-  if (closeTimer) {
-    clearTimeout(closeTimer)
-    closeTimer = null
-  }
+  clearHoverTimers()
+  openedByHoverAt = 0
   isOpen.value = false
 }
 
@@ -483,10 +539,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  if (closeTimer) {
-    clearTimeout(closeTimer)
-    closeTimer = null
-  }
+  clearHoverTimers()
+  openedByHoverAt = 0
   document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
 })

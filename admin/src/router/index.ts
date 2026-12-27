@@ -72,12 +72,14 @@ const routes: Array<RouteRecordRaw> = [
         name: 'users',
         component: () => import('@/views/users/UserListView.vue'),
         meta: { title: 'Quản lý Người dùng' }
+      },
+      {
+        path: ':pathMatch(.*)*',
+        name: 'not-found',
+        component: () => import('@/views/NotFoundView.vue'),
+        meta: { title: 'Không tìm thấy trang' }
       }
     ]
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    redirect: '/'
   }
 ]
 
