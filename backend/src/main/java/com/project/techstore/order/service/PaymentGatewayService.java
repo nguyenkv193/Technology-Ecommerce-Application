@@ -14,6 +14,7 @@ import com.project.techstore.order.repository.OrderRepository;
 import com.project.techstore.order.repository.PaymentTransactionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +46,9 @@ public class PaymentGatewayService {
     private final OrderRepository orderRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private OrderService orderService;
 
     @Value("${payment.frontend-return-url:http://localhost:3000/payment/result}")
     private String frontendReturnUrl;
@@ -250,6 +254,9 @@ public class PaymentGatewayService {
         }
         orderRepository.save(order);
         saveTransaction(order, gateway, gatewayTxId, amount, "PAID", content, rawPayload);
+        if (orderService != null) {
+            orderService.awardPointsIfEligible(order);
+        }
         log.info("Đã xác nhận thanh toán {} cho đơn hàng mã={}", gateway, order.getOrderCode());
     }
 

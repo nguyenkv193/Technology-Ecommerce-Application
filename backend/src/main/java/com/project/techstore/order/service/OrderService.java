@@ -430,7 +430,8 @@ public class OrderService {
                 .build());
     }
 
-    private void awardPointsIfEligible(Order order) {
+    @Transactional
+    public void awardPointsIfEligible(Order order) {
         if (order.getOrderStatus() != OrderStatus.DELIVERED || order.getPaymentStatus() != PaymentStatus.PAID) {
             return;
         }
