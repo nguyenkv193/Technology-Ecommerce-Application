@@ -8,6 +8,7 @@ import com.project.techstore.cart.repository.CartItemRepository;
 import com.project.techstore.cart.repository.CartRepository;
 import com.project.techstore.common.exception.AppException;
 import com.project.techstore.common.exception.ErrorCode;
+import com.project.techstore.product.entity.ProductStatus;
 import com.project.techstore.product.entity.ProductVariant;
 import com.project.techstore.product.repository.ProductVariantRepository;
 import com.project.techstore.user.entity.User;
@@ -57,6 +58,13 @@ public class CartService {
 
         ProductVariant variant = productVariantRepository.findById(request.getVariantId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND, "Không tìm thấy phiên bản sản phẩm với ID: " + request.getVariantId()));
+
+        if (!"ACTIVE".equalsIgnoreCase(variant.getStatus())
+                || (variant.getProduct() != null
+                    && variant.getProduct().getStatus() != null
+                    && variant.getProduct().getStatus() != ProductStatus.ACTIVE)) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Sản phẩm hoặc phiên bản này hiện không khả dụng");
+        }
 
         if (variant.getStock() < request.getQuantity()) {
             throw new AppException(ErrorCode.OUT_OF_STOCK, "Số lượng trong kho không đủ (" + variant.getStock() + " sản phẩm còn lại)");
