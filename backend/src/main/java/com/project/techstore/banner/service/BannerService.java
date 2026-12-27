@@ -4,6 +4,8 @@ import com.project.techstore.banner.dto.BannerRequest;
 import com.project.techstore.banner.dto.BannerResponse;
 import com.project.techstore.banner.entity.Banner;
 import com.project.techstore.banner.repository.BannerRepository;
+import com.project.techstore.common.exception.AppException;
+import com.project.techstore.common.exception.ErrorCode;
 import com.project.techstore.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,6 +49,7 @@ public class BannerService {
 
     @Transactional
     public BannerResponse create(BannerRequest request) {
+        validateDateRange(request.getStartDate(), request.getEndDate());
         Banner banner = Banner.builder()
                 .title(request.getTitle())
                 .imageUrl(request.getImageUrl())
@@ -68,6 +71,7 @@ public class BannerService {
 
     @Transactional
     public BannerResponse update(Long id, BannerRequest request) {
+        validateDateRange(request.getStartDate(), request.getEndDate());
         Banner banner = bannerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Banner", "id", id));
 
@@ -107,5 +111,11 @@ public class BannerService {
     @Transactional
     public void recordClick(Long id) {
         bannerRepository.incrementClickCount(id);
+    }
+
+    private void validateDateRange(Instant startDate, Instant endDate) {
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Ngày bắt đầu không được lớn hơn ngày kết thúc");
+        }
     }
 }
