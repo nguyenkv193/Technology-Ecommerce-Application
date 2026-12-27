@@ -132,8 +132,11 @@ public class OrderService {
         String shortId = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         String orderCode = "ORD" + timestamp + shortId;
 
-        boolean isQrPayment = request.getPaymentMethod() == PaymentMethod.BANK_TRANSFER
-                || request.getPaymentMethod() == PaymentMethod.VNPAY;
+        PaymentMethod paymentMethod = request.getPaymentMethod() != null
+                ? request.getPaymentMethod()
+                : PaymentMethod.COD;
+        boolean isQrPayment = paymentMethod == PaymentMethod.BANK_TRANSFER
+                || paymentMethod == PaymentMethod.VNPAY;
         Instant paymentExpiresAt = isQrPayment
                 ? Instant.now().plus(Math.max(1, vietQrExpireMinutes), ChronoUnit.MINUTES)
                 : null;
@@ -153,7 +156,7 @@ public class OrderService {
                 .pointsUsed(pointsToUse)
                 .pointsEarned(pointsEarned)
                 .orderStatus(OrderStatus.PENDING)
-                .paymentMethod(request.getPaymentMethod())
+                .paymentMethod(paymentMethod)
                 .paymentStatus(PaymentStatus.PENDING)
                 .paymentExpiresAt(paymentExpiresAt)
                 .items(new ArrayList<>())
