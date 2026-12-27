@@ -18,6 +18,7 @@ import com.project.techstore.order.entity.PaymentStatus;
 import com.project.techstore.order.repository.OrderRepository;
 import com.project.techstore.product.entity.Product;
 import com.project.techstore.product.entity.ProductImage;
+import com.project.techstore.product.entity.ProductStatus;
 import com.project.techstore.product.entity.ProductVariant;
 import com.project.techstore.product.repository.ProductVariantRepository;
 import com.project.techstore.user.entity.PointTransaction;
@@ -84,6 +85,13 @@ public class OrderService {
 
         for (CartItem item : sortedItems) {
             ProductVariant variant = item.getVariant();
+            if (!"ACTIVE".equalsIgnoreCase(variant.getStatus())
+                    || (variant.getProduct() != null
+                        && variant.getProduct().getStatus() != null
+                        && variant.getProduct().getStatus() != ProductStatus.ACTIVE)) {
+                throw new AppException(ErrorCode.INVALID_REQUEST,
+                        "Sản phẩm " + variant.getName() + " (SKU: " + variant.getSku() + ") hiện không khả dụng");
+            }
             int updated = productVariantRepository.decrementStockIfAvailable(variant.getId(), item.getQuantity());
             if (updated == 0) {
                 throw new AppException(ErrorCode.OUT_OF_STOCK,
@@ -124,8 +132,11 @@ public class OrderService {
         String shortId = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         String orderCode = "ORD" + timestamp + shortId;
 
-        boolean isQrPayment = request.getPaymentMethod() == PaymentMethod.BANK_TRANSFER
-                || request.getPaymentMethod() == PaymentMethod.VNPAY;
+        PaymentMethod paymentMethod = request.getPaymentMethod() != null
+                ? request.getPaymentMethod()
+                : PaymentMethod.COD;
+        boolean isQrPayment = paymentMethod == PaymentMethod.BANK_TRANSFER
+                || paymentMethod == PaymentMethod.VNPAY;
         Instant paymentExpiresAt = isQrPayment
                 ? Instant.now().plus(Math.max(1, vietQrExpireMinutes), ChronoUnit.MINUTES)
                 : null;
@@ -145,7 +156,7 @@ public class OrderService {
                 .pointsUsed(pointsToUse)
                 .pointsEarned(pointsEarned)
                 .orderStatus(OrderStatus.PENDING)
-                .paymentMethod(request.getPaymentMethod())
+                .paymentMethod(paymentMethod)
                 .paymentStatus(PaymentStatus.PENDING)
                 .paymentExpiresAt(paymentExpiresAt)
                 .items(new ArrayList<>())
