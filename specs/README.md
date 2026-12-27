@@ -15,3 +15,7 @@ This is a directory for test plans.
 [CART test cases](cart-test-cases.md)
 
 [CART results](cart-results.md)
+
+[PAY test cases](payment-test-cases.md)
+
+[PAY results](payment-results.md)
