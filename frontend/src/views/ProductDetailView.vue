@@ -648,10 +648,20 @@
           </div>
 
           <!-- Hotline Consultation Assistance -->
-          <div v-if="storefront.storePolicy.hotline" class="text-center text-xs text-zinc-500 pt-1">
+          <div v-if="storefront.storePolicy.hotline || crispEnabled" class="text-center text-xs text-zinc-500 pt-1">
             <span>Tư vấn mua hàng: </span>
-            <a :href="`tel:${storefront.storePolicy.hotline}`" class="font-bold text-red-600 hover:underline">{{ storefront.storePolicy.hotline }}</a>
-            <span v-if="storefront.storePolicy.hotlineHours"> ({{ storefront.storePolicy.hotlineHours }})</span>
+            <a v-if="storefront.storePolicy.hotline" :href="`tel:${storefront.storePolicy.hotline}`" class="font-bold text-red-600 hover:underline">{{ storefront.storePolicy.hotline }}</a>
+            <span v-if="storefront.storePolicy.hotline && storefront.storePolicy.hotlineHours"> ({{ storefront.storePolicy.hotlineHours }})</span>
+            <template v-if="crispEnabled">
+              <span v-if="storefront.storePolicy.hotline" class="mx-1.5 text-zinc-300">·</span>
+              <button
+                type="button"
+                @click="handleProductConsultation"
+                class="font-bold text-red-600 hover:underline cursor-pointer"
+              >
+                Chat tư vấn
+              </button>
+            </template>
           </div>
         </div>
       </div>
@@ -1024,9 +1034,9 @@
             </div>
           </div>
           <div v-else class="text-xs text-zinc-500">Chưa có chương trình thu cũ đổi mới được cập nhật.</div>
-          <a v-if="storefront.storePolicy.hotline" :href="`tel:${storefront.storePolicy.hotline}`" class="block text-center w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+          <button v-if="crispEnabled || storefront.storePolicy.hotline" type="button" @click="handleTradeInConsultation" class="block text-center w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition cursor-pointer">
             Liên hệ tư vấn
-          </a>
+          </button>
           <button v-else @click="showTradeInModal = false" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs transition">Đóng</button>
         </div>
       </div>
@@ -1063,7 +1073,7 @@
             <div v-if="activeInstallmentPlans.length === 0" class="text-[11px] text-zinc-500 leading-normal">Chưa có phương án trả góp được cập nhật.</div>
           </div>
 
-          <a v-if="storefront.storePolicy.hotline" :href="`tel:${storefront.storePolicy.hotline}`" class="block text-center w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs transition">Liên hệ tư vấn</a>
+          <button v-if="crispEnabled || storefront.storePolicy.hotline" type="button" @click="handleInstallmentConsultation" class="block text-center w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs transition cursor-pointer">Liên hệ tư vấn</button>
           <button v-else @click="showInstallmentModal = false" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs transition">Đóng</button>
         </div>
       </div>
@@ -1118,6 +1128,7 @@ import { catalogApi } from '@/api/catalogApi'
 import { recommendationApi } from '@/api/recommendationApi'
 import { behaviorApi } from '@/api/behaviorApi'
 import { useCartStore } from '@/stores/cart'
+import { isCrispEnabled, openCrispChat } from '@/utils/crisp'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useAuthStore } from '@/stores/auth'
 import type { Product, ProductVariant, ProductReview, ProductReviewSummary, ProductStorefrontContent } from '@/types'
@@ -1127,6 +1138,33 @@ const router = useRouter()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
 const authStore = useAuthStore()
+const crispEnabled = isCrispEnabled()
+
+const openConsultationChat = (message: string) => {
+  showTradeInModal.value = false
+  showInstallmentModal.value = false
+  if (openCrispChat(message)) return
+  if (storefront.value.storePolicy.hotline) {
+    window.location.href = `tel:${storefront.value.storePolicy.hotline}`
+    return
+  }
+  toast.info('Vui lòng liên hệ cửa hàng để được tư vấn')
+}
+
+const handleTradeInConsultation = () => {
+  const devicePart = selectedTradeInOffer.value?.deviceModel
+    ? ` (máy cũ: ${selectedTradeInOffer.value.deviceModel})`
+    : ''
+  openConsultationChat(`Tôi muốn tư vấn thu cũ đổi mới cho sản phẩm "${product.value?.name || ''}"${devicePart}.`)
+}
+
+const handleInstallmentConsultation = () => {
+  openConsultationChat(`Tôi muốn tư vấn trả góp cho sản phẩm "${product.value?.name || ''}" (giá ${formatPrice(currentPrice.value)}).`)
+}
+
+const handleProductConsultation = () => {
+  openConsultationChat(`Tôi muốn tư vấn mua sản phẩm "${product.value?.name || ''}".`)
+}
 
 type EnrichedProduct = Product & { reason?: string; aiScore?: number }
 
