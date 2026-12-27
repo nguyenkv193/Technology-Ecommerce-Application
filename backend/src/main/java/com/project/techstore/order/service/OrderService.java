@@ -122,8 +122,12 @@ public class OrderService {
                         "Số điểm sử dụng tối đa cho đơn hàng này là " + maxRedeemablePoints + " điểm");
             }
             discountAmount = BigDecimal.valueOf(pointsToUse).multiply(BigDecimal.valueOf(POINT_VALUE_VND));
+            int deducted = userRepository.decrementRewardPointsIfAvailable(userId, pointsToUse);
+            if (deducted == 0) {
+                throw new AppException(ErrorCode.INVALID_REQUEST,
+                        "Số dư điểm thưởng không đủ (hiện có " + availablePoints + " điểm)");
+            }
             user.setRewardPoints(availablePoints - pointsToUse);
-            userRepository.save(user);
         }
         BigDecimal finalAmount = totalAmount.subtract(discountAmount).max(BigDecimal.ZERO);
 
@@ -458,7 +462,8 @@ public class OrderService {
                 .build());
     }
 
-    private void awardPointsIfEligible(Order order) {
+    @Transactional
+    public void awardPointsIfEligible(Order order) {
         if (order.getOrderStatus() != OrderStatus.DELIVERED || order.getPaymentStatus() != PaymentStatus.PAID) {
             return;
         }

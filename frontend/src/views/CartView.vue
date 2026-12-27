@@ -507,6 +507,12 @@ const clampPointsToUse = () => {
   checkoutForm.pointsToUse = Math.min(Math.max(0, raw), maxUsablePoints.value)
 }
 
+watch(maxUsablePoints, (max) => {
+  if ((checkoutForm.pointsToUse || 0) > max) {
+    checkoutForm.pointsToUse = max
+  }
+})
+
 const toggleMaxPoints = () => {
   checkoutForm.pointsToUse = (checkoutForm.pointsToUse || 0) > 0 ? 0 : maxUsablePoints.value
 }

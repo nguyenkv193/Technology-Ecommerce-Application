@@ -14,6 +14,7 @@ import com.project.techstore.order.repository.OrderRepository;
 import com.project.techstore.order.repository.PaymentTransactionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,9 @@ public class SepayWebhookService {
     private final OrderRepository orderRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private OrderService orderService;
 
     @Value("${payment.sepay.webhook-api-key:}")
     private String webhookApiKey;
@@ -144,6 +148,9 @@ public class SepayWebhookService {
         orderRepository.save(order);
 
         saveTransaction(order, gatewayTxId, request, rawBody, "MATCHED");
+        if (orderService != null) {
+            orderService.awardPointsIfEligible(order);
+        }
         log.info("Đối soát tự động SePay thành công cho đơn hàng mã={}, số tiền={}, gatewayTxId={}",
                 order.getOrderCode(), receivedAmount, gatewayTxId);
 
