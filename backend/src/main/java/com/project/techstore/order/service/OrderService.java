@@ -305,6 +305,13 @@ public class OrderService {
         order.setOrderStatus(newStatus);
         if (request.getPaymentStatus() != null) {
             order.setPaymentStatus(request.getPaymentStatus());
+            if (request.getPaymentStatus() == PaymentStatus.PAID && order.getPaidAt() == null) {
+                order.setPaidAt(Instant.now());
+            }
+        } else if (newStatus == OrderStatus.CANCELLED
+                && oldStatus != OrderStatus.CANCELLED
+                && order.getPaymentStatus() == PaymentStatus.PAID) {
+            order.setPaymentStatus(PaymentStatus.REFUNDED);
         }
 
         Order saved = orderRepository.save(order);
