@@ -1,25 +1,25 @@
-# CART — Kết quả kiểm thử local (baseline)
+# CART — Kết quả kiểm thử local
 
-Branch `fixbug/shopping-cart-module`. [12 ca gốc](cart-test-cases.md). Chưa sửa nghiệp vụ. **Chưa đạt tiêu chí P0** do `C1`, `C2`, `C3`.
+Mốc `b22744e` trên branch `fixbug/shopping-cart-module`. [12 ca gốc](cart-test-cases.md). Đã xử lý toàn bộ 4 nhóm phát hiện (3 P0, 1 P1) và chạy regression đầy đủ. **Đã đạt tiêu chí P0**.
 
 | Lớp | Đạt | Không đạt | Phạm vi |
 |---|---:|---:|---|
-| [Spring CART](../backend/src/test/java/com/project/techstore/cart/CartFlowTest.java) | 16 | 1 | `CartControllerTest` (7), `CartServiceTest` (3), `CartFlowTest` (7: 6 đạt, 1 lỗi chủ đích `C3`) |
-| [Vitest frontend](../frontend/src/views/__tests__/CartFlow.spec.ts) | 14 | 3 | `cart.spec.ts` (7), `CartView.spec.ts` (4), `UserProfileAndCart.spec.ts` (3), `CartFlow.spec.ts` (3: 3 lỗi chủ đích `C1`, `C2`, `C4`) |
-| [Playwright E2E](../e2e/tests/cart-flows.spec.ts) | 2 | 6 | 4 kịch bản × 2 cấu hình Chromium (`desktop` và `mobile`) |
-| Tổng lượt | 32 | 10 | 42 lượt, khoanh vùng đúng 4 lỗi thật (`C1`–`C4`) |
+| [Spring CART](../backend/src/test/java/com/project/techstore/cart/CartFlowTest.java) | 17 | 0 | `CartControllerTest` (7), `CartServiceTest` (3), `CartFlowTest` (7) |
+| [Vitest frontend](../frontend/src/views/__tests__/CartFlow.spec.ts) | 142 | 0 | Toàn bộ 27/27 file test frontend, gồm `CartFlow`, `CartView`, `cart.spec`, `UserProfileAndCart` |
+| [Playwright E2E](../e2e/tests/cart-flows.spec.ts) | 8 | 0 | 4 kịch bản × 2 cấu hình Chromium (`desktop` và `mobile`), chạy trên container Docker đã rebuild (`frontend`, `backend`) |
+| Tổng lượt | 167 | 0 | Không còn test lỗi ở cả 3 tầng |
 
-## 4 nhóm phát hiện cần xử lý
+## 4 nhóm phát hiện đã xử lý
 
-| Bug | Ưu tiên | Ca | Thực tế khi tái hiện | Tiêu chí retest |
-|---|---|---|---|---|
-| **BUG-01** | **P0** | `CART-06` (`C1`) | Bấm `-` khi số lượng = 1 gọi `PUT /cart/items/{id}` với `quantity: 0`, backend trả 400. | Bấm `-` ở SL 1 gọi `removeItem` để xóa món khỏi giỏ. |
-| **BUG-02** | **P0** | `CART-08` (`C2`) | Nút `+` không disable khi `quantity >= stock` và không bắt lỗi hiện toast khi API trả lỗi. | Disable `+` khi đạt trần `stock`; bọc `try/catch` hiện `toast.error` cho các thao tác số lượng/xóa. |
-| **BUG-03** | **P0** | `CART-05` (`C3`) | `CartService.addToCart` vẫn cho thêm biến thể hoặc sản phẩm `INACTIVE` vào giỏ (trả 200). | Trả 400 khi `variant.status != ACTIVE` hoặc `product.status != ACTIVE`. |
-| **BUG-04** | **P1** | `CART-12` (`C4`) | `CartView.vue` không hiển thị cảnh báo khi `stock < quantity` hoặc hết hàng (`stock === 0`). | Hiển thị `[data-testid="cart-stock-warning"]` rõ ràng dưới thông tin biến thể. |
+| Bug | Ưu tiên | Ca | Trạng thái | Commit | Nội dung xử lý |
+|---|---|---|---|---|---|
+| **BUG-01** | **P0** | `CART-06` (`C1`) | Đã đạt | `1a5057c` | Bấm `-` khi số lượng = 1 gọi `removeItem` thay vì gửi `quantity: 0` |
+| **BUG-02** | **P0** | `CART-08` (`C2`) | Đã đạt | `1a5057c` | Disable nút `+` khi `quantity >= stock` và bọc `try/catch` hiện `toast.error` |
+| **BUG-03** | **P0** | `CART-05` (`C3`) | Đã đạt | `b567776` | Từ chối thêm biến thể hoặc sản phẩm `INACTIVE` vào giỏ hàng |
+| **BUG-04** | **P1** | `CART-12` (`C4`) | Đã đạt | `b22744e` | Hiển thị cảnh báo `[data-testid="cart-stock-warning"]` khi `stock < quantity` hoặc hết hàng |
 
 ## Chạy lại
 
 - Trong `backend/` dùng JDK 21: `.\gradlew.bat test --tests "com.project.techstore.cart.*"`.
-- Trong `frontend/`: `npm test -- CartFlow CartView cart.spec`.
+- Trong `frontend/`: `npm test`.
 - Trong `e2e/`: `npx playwright test tests/cart-flows.spec.ts --workers=2`.
