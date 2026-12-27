@@ -23,3 +23,7 @@ This is a directory for test plans.
 [PAY test cases](payment-test-cases.md)
 
 [PAY results](payment-results.md)
+
+[ORDER test cases](order-test-cases.md)
+
+[ORDER results](order-results.md)
