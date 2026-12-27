@@ -634,6 +634,7 @@ const formatPrice = (value?: number | null): string => {
 }
 
 const handleCheckout = async () => {
+  if (submitting.value) return
   if (!authStore.isAuthenticated) {
     authStore.openLoginModal()
     return
