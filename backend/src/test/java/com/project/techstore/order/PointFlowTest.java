@@ -121,6 +121,16 @@ class PointFlowTest {
             userStore.put(u.getId(), u);
             return u;
         });
+        when(users.decrementRewardPointsIfAvailable(anyLong(), anyInt())).thenAnswer(i -> {
+            Long id = i.getArgument(0);
+            int pts = i.getArgument(1);
+            User u = userStore.get(id);
+            if (u != null && u.getRewardPoints() != null && u.getRewardPoints() >= pts) {
+                u.setRewardPoints(u.getRewardPoints() - pts);
+                return 1;
+            }
+            return 0;
+        });
 
         when(carts.findWithDetailsByUserId(any())).thenAnswer(i -> Optional.ofNullable(cartStore.get(i.getArgument(0))));
         when(carts.save(any(Cart.class))).thenAnswer(i -> {
