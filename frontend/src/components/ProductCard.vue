@@ -97,25 +97,29 @@
           </svg>
         </button>
 
-        <!-- Brand Badge -->
-        <div v-if="brandDisplayName" class="absolute bottom-2.5 left-2.5 max-w-[52%]">
-          <span class="block truncate text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
-            {{ brandDisplayName }}
-          </span>
-        </div>
-
-        <!-- Best-Seller Flame Badge -->
+        <!-- Bottom Badges Row (Brand + Best-Seller) -->
         <div
-          v-if="showBestSellerBadge && (product.soldCount ?? 0) > 0"
-          data-testid="product-bestseller-badge"
-          class="absolute z-10 bottom-2.5 right-2.5 pointer-events-none select-none"
+          v-if="brandDisplayName || (showBestSellerBadge && (product.soldCount ?? 0) > 0)"
+          class="absolute z-10 inset-x-2 bottom-2 sm:inset-x-2.5 sm:bottom-2.5 flex items-center justify-between gap-1.5 pointer-events-none select-none"
         >
-          <span
-            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide text-white bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#f97316] shadow-sm ring-1 ring-white/50"
+          <div v-if="brandDisplayName" class="min-w-0">
+            <span class="block truncate text-[9px] sm:text-[10px] font-semibold uppercase px-1.5 sm:px-2 py-0.5 rounded-md bg-white/95 text-zinc-700 border border-zinc-200/80 shadow-xs">
+              {{ brandDisplayName }}
+            </span>
+          </div>
+
+          <div
+            v-if="showBestSellerBadge && (product.soldCount ?? 0) > 0"
+            data-testid="product-bestseller-badge"
+            class="shrink-0 ml-auto"
           >
-            <Flame class="w-3 h-3 text-amber-100 fill-amber-200/90 shrink-0" :stroke-width="2.2" aria-hidden="true" />
-            <span>Bán chạy</span>
-          </span>
+            <span
+              class="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wide text-white bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#f97316] shadow-sm ring-1 ring-white/50 whitespace-nowrap"
+            >
+              <Flame class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-100 fill-amber-200/90 shrink-0" :stroke-width="2.2" aria-hidden="true" />
+              <span>Bán chạy</span>
+            </span>
+          </div>
         </div>
       </div>
 
