@@ -94,4 +94,61 @@ describe('CategoryMegaMenu.vue', () => {
     expect(wrapper.text()).not.toContain('Danh mục sản phẩm')
     wrapper.unmount()
   })
+
+  it('applies hover-intent delay and avoids closing on click right after hover open', async () => {
+    vi.useFakeTimers()
+    const origMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn()
+    }))
+
+    try {
+      const wrapper = mount(CategoryMegaMenu, {
+        global: {
+          stubs: {
+            routerLink: { template: '<a><slot /></a>' },
+            teleport: true
+          }
+        }
+      })
+
+      const container = wrapper.find('.category-menu')
+      const triggerBtn = wrapper.find('button[aria-label="Mở danh mục thiết bị"]')
+
+      // Brief pass-through before 180ms should not open the menu
+      await container.trigger('mouseenter')
+      vi.advanceTimersByTime(100)
+      await container.trigger('mouseleave')
+      vi.advanceTimersByTime(200)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.text()).not.toContain('Danh mục sản phẩm')
+
+      // Sustained hover >= 180ms opens the menu
+      await container.trigger('mouseenter')
+      vi.advanceTimersByTime(180)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.text()).toContain('Danh mục sản phẩm')
+
+      // Immediate click right after hover-open keeps it open
+      vi.advanceTimersByTime(50)
+      await triggerBtn.trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.text()).toContain('Danh mục sản phẩm')
+
+      // Subsequent click closes it normally
+      await triggerBtn.trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.text()).not.toContain('Danh mục sản phẩm')
+    } finally {
+      window.matchMedia = origMatchMedia
+      vi.useRealTimers()
+    }
+  })
 })
